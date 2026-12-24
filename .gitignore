@@ -76,6 +76,7 @@ typings/
 
 # Nuxt generate
 dist
+.output
 
 # vuepress build output
 .vuepress/dist
@@ -95,5 +96,5 @@ sw.*
 # Vim swap files
 *.swp
 
-# Local Netlify folder
-.netlify
+# Local Vercel folder
+.vercel

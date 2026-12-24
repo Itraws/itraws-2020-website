@@ -1,0 +1,2 @@
+User-agent: *
+Sitemap: https://www.itraws.com/sitemap.xml
