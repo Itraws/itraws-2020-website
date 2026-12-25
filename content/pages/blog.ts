@@ -80,7 +80,6 @@ export const blogPostPageContent: Localized<BlogPostPageContent> = {
     shareChannels: ['Facebook', 'Twitter', 'LinkedIn'],
     relatedHeading: 'Read more on our blog',
     viewAllLabel: 'VIEW ALL POSTS ↗',
-    readPostLabel: 'Read article',
     illustrationAlt: 'Editorial illustration of layered mesas beneath a rising sun',
   },
   fr: {
@@ -91,7 +90,6 @@ export const blogPostPageContent: Localized<BlogPostPageContent> = {
     shareChannels: ['Facebook', 'Twitter', 'LinkedIn'],
     relatedHeading: 'Lire plus sur notre blog',
     viewAllLabel: 'TOUS LES ARTICLES ↗',
-    readPostLabel: 'Lire l’article',
     illustrationAlt: 'Illustration éditoriale de mesas superposées sous un soleil levant',
   },
 }

@@ -69,7 +69,7 @@ export const footerContent: Localized<SiteFooterContent> = {
   },
   fr: {
     tagline: 'Des outils logiciels et métier pour l’Afrique.',
-    slogan: 'Rise Higher.',
+    slogan: 'Viser plus haut.',
     findLabel: 'TROUVER ITRAWS',
     socials: [
       { label: 'LinkedIn', href: 'https://linkedin.com/company/itraws' },

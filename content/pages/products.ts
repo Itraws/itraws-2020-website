@@ -94,7 +94,7 @@ export const productsContent: Localized<ProductsContent> = {
     },
     journal: {
       label: 'DU JOURNAL',
-      title: 'Introducing Victoria Analytica',
+      title: 'Présentation de Victoria Analytica',
       action: {
         label: 'LIRE L’INTRODUCTION  →',
         href: '/blog/introducing-victoria-analytica',

@@ -141,7 +141,6 @@ export interface BlogPostPageContent {
   shareChannels: string[]
   relatedHeading: string
   viewAllLabel: string
-  readPostLabel: string
   illustrationAlt: string
 }
 
