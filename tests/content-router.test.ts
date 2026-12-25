@@ -22,9 +22,7 @@ let handler: StrapiFetchHandler
 const createCaller = createCallerFactory(appRouter)
 
 function caller(previewToken?: string) {
-  return createCaller(
-    createTRPCContext({ headers: new Headers({ 'x-test': '1' }), previewToken }),
-  )
+  return createCaller(createTRPCContext({ headers: new Headers({ 'x-test': '1' }), previewToken }))
 }
 
 beforeEach(() => {
@@ -315,9 +313,9 @@ describe('content tRPC router contract', () => {
     expect(
       await caller(previewToken).content.getArticleAlternates({ locale: 'en', slug: 'draft-en' }),
     ).toEqual({ en: 'draft-en', fr: 'draft-fr' })
-    expect(
-      await caller().content.getArticleAlternates({ locale: 'en', slug: 'draft-en' }),
-    ).toEqual({ en: 'draft-en' })
+    expect(await caller().content.getArticleAlternates({ locale: 'en', slug: 'draft-en' })).toEqual(
+      { en: 'draft-en' },
+    )
   })
 
   test('invalid, tampered, expired or wrong-secret tokens never read drafts', async () => {

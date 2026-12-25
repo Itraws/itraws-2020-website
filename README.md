@@ -92,7 +92,7 @@ Admin URL: `https://strapi-7nqfttxqa8e2c0izi9td905q.sambea.ca/admin`. Everything
 | Home / About / Products / Blog page / Blog post labels / Privacy copy | **Home**, **About**, **Products Page**, **Blog Page**, **Blog Post Page**, **Privacy** single types | Pick the locale in the entry header. Components (`hero`, `mission`, `products`, `benefits`, `categoryLabels`, `shareChannels`, etc.) repeat inline. Saving is live immediately.                                                                                                                                                                                                                                                                                                                                    |
 | Blog articles                                                         | **Article** collection type                                                                         | Draft & publish enabled. Create/edit the **EN** entry (`title`, `slug` — unique per locale, `excerpt`, `date`, `featured`, `cover`, `content` Markdown, `tags`, `authors`), then create or localize the **FR** entry with the same slug and translated copy. `tags[0]` is the primary category chip, `tags[1]` the secondary topic; `canonicalName` keeps the English tag so search matches both locales. Click **Publish** to make it live; **Unpublish** removes it from `/blog`, article pages and the sitemap. |
 | Images / media                                                        | **Media Library**                                                                                   | Upload images and set `alternativeText` (used as the image alt text). Article covers and page images are referenced from entries. Strapi's upload denylist rejects SVG; upload PNG/JPG (GoLooka logos use the pre-rendered PNGs in `public/images/products/`).                                                                                                                                                                                                                                                     |
-| Previewing drafts                                                     | **Preview** button (see Strapi-side setup below)                                                    | Opens `/api/preview?secret=...&url=<path>`. Articles preview draft versions; single types are not draft-enabled, so their preview shows the latest saved content uncached. The preview session/token expires after 15 minutes; reopening from Strapi renews it. The preview URL itself embeds the permanent shared `PREVIEW_SECRET` and does not expire, so never share or bookmark it.                                                                                                                                                                                               |
+| Previewing drafts                                                     | **Preview** button (see Strapi-side setup below)                                                    | Opens `/api/preview?secret=...&url=<path>`. Articles preview draft versions; single types are not draft-enabled, so their preview shows the latest saved content uncached. The preview session/token expires after 15 minutes; reopening from Strapi renews it. The preview URL itself embeds the permanent shared `PREVIEW_SECRET` and does not expire, so never share or bookmark it.                                                                                                                            |
 
 ### Editing content for agents (no code changes)
 
@@ -163,22 +163,22 @@ Both scripts read `STRAPI_ADMIN_TOKEN` (Content-Type Builder + Content Manager) 
 
 ## Routes
 
-| Route                         | Description                                                           |
-| ----------------------------- | --------------------------------------------------------------------- |
-| `/`                           | Home: hero, mission, GoLooka featured product, latest journal         |
-| `/about`                      | About: mission, how we build, our work                                |
-| `/products`                   | Products: Victoria Analytica, GoLooka (`#overview`, `#golooka`)       |
-| `/blog`                       | Journal archive: featured story, category chips, search               |
-| `/blog/<slug>`                | Article page for each published article in Strapi                     |
-| `/privacy`                    | Privacy policy (`prose-journal prose-legal`)                          |
-| `/fr/...`                     | French equivalents of every route above                               |
-| `/design-system`              | Noindex static design-system showcase (excluded from sitemap)         |
-| `/sitemap.xml`, `/robots.txt` | Dynamic sitemap from Strapi articles and robots route                 |
-| `/api/trpc/*`                 | tRPC HTTP endpoint (batch link + superjson)                           |
-| `/api/preview`                | Strapi preview entry/exit (signed secret, draft cookie, redirect)     |
-| `/api/revalidate`             | Strapi webhook: revalidates the `strapi` cache tag                    |
-| `/api/subscribe`              | POST newsletter endpoint (Resend integration)                         |
-| unknown paths                 | Localized 404 page (`app/[locale]/(site)/not-found.tsx`)              |
+| Route                         | Description                                                       |
+| ----------------------------- | ----------------------------------------------------------------- |
+| `/`                           | Home: hero, mission, GoLooka featured product, latest journal     |
+| `/about`                      | About: mission, how we build, our work                            |
+| `/products`                   | Products: Victoria Analytica, GoLooka (`#overview`, `#golooka`)   |
+| `/blog`                       | Journal archive: featured story, category chips, search           |
+| `/blog/<slug>`                | Article page for each published article in Strapi                 |
+| `/privacy`                    | Privacy policy (`prose-journal prose-legal`)                      |
+| `/fr/...`                     | French equivalents of every route above                           |
+| `/design-system`              | Noindex static design-system showcase (excluded from sitemap)     |
+| `/sitemap.xml`, `/robots.txt` | Dynamic sitemap from Strapi articles and robots route             |
+| `/api/trpc/*`                 | tRPC HTTP endpoint (batch link + superjson)                       |
+| `/api/preview`                | Strapi preview entry/exit (signed secret, draft cookie, redirect) |
+| `/api/revalidate`             | Strapi webhook: revalidates the `strapi` cache tag                |
+| `/api/subscribe`              | POST newsletter endpoint (Resend integration)                     |
+| unknown paths                 | Localized 404 page (`app/[locale]/(site)/not-found.tsx`)          |
 
 ## Page designs
 
