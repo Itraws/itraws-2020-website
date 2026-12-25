@@ -1,0 +1,43 @@
+{
+  "nav": {
+    "menu": "Menu",
+    "language": "English"
+  },
+  "articles": {
+    "heading": "Derniers articles",
+    "relatedHeading": "Articles similaires"
+  },
+  "newsletter": {
+    "nameLabel": "Nom",
+    "namePlaceholder": "Entrez votre nom",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "Entrez votre E-mail",
+    "honeypotLabel": "Site web",
+    "submit": "S'abonner",
+    "submitting": "Abonnement en cours...",
+    "success": "Merci pour votre abonnement.",
+    "error": "L'abonnement a échoué. Veuillez réessayer plus tard.",
+    "invalidName": "Veuillez saisir votre nom.",
+    "invalidEmail": "Veuillez saisir une adresse e-mail valide."
+  },
+  "blog": {
+    "title": "Blog",
+    "introduction": "Notes sur nos produits, notre ingénierie et notre façon de travailler.",
+    "featured": "À la une",
+    "readPost": "Lire l'article",
+    "searchLabel": "Rechercher",
+    "searchPlaceholder": "Rechercher des articles",
+    "postCount": "{count, plural, one {# article} other {# articles}}",
+    "empty": "Aucun article ne correspond à votre recherche.",
+    "author": "auteur",
+    "authors": "auteurs",
+    "share": "Partager",
+    "breadcrumb": "Blog"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "code": "404",
+    "headline": "Oopsss",
+    "message": "La page que vous recherchez est introuvable."
+  }
+}

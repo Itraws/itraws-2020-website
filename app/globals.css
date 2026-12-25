@@ -1,0 +1,141 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #ffffff;
+  color: #0f172a;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+
+/* Readable typography for rendered markdown (.blog-post). */
+.blog-post {
+  max-width: 68ch;
+  color: #334155;
+  line-height: 1.75;
+}
+
+.blog-post > :first-child {
+  margin-top: 0;
+}
+
+.blog-post h2 {
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.blog-post h3 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.blog-post h4 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.blog-post p {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.blog-post ul,
+.blog-post ol {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  padding-left: 1.5rem;
+}
+
+.blog-post ul {
+  list-style: disc;
+}
+
+.blog-post ol {
+  list-style: decimal;
+}
+
+.blog-post li {
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.blog-post li > ul,
+.blog-post li > ol {
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.blog-post a {
+  color: #0369a1;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.blog-post a:hover {
+  color: #075985;
+}
+
+.blog-post strong {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.blog-post blockquote {
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid #cbd5e1;
+  padding-left: 1rem;
+  color: #475569;
+  font-style: italic;
+}
+
+.blog-post code {
+  border-radius: 0.25rem;
+  background-color: #f1f5f9;
+  padding: 0.125rem 0.3rem;
+  font-size: 0.875em;
+}
+
+.blog-post pre {
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background-color: #0f172a;
+  padding: 1rem;
+  color: #f8fafc;
+}
+
+.blog-post pre code {
+  background-color: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.blog-post hr {
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  border-color: #e2e8f0;
+}
