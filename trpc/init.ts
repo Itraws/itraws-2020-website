@@ -3,10 +3,17 @@ import superjson from 'superjson'
 
 export interface TRPCContext {
   headers: Headers
+  previewToken?: string
 }
 
-export function createTRPCContext({ headers }: { headers: Headers }): TRPCContext {
-  return { headers }
+export function createTRPCContext({
+  headers,
+  previewToken,
+}: {
+  headers: Headers
+  previewToken?: string
+}): TRPCContext {
+  return { headers, previewToken }
 }
 
 const t = initTRPC.context<TRPCContext>().create({

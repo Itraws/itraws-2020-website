@@ -21,14 +21,12 @@ interface HeaderProps {
   navigation: NavigationItem[]
   languageLabel: string
   initialArticleAlternates?: ArticleAlternatesSeed
-  preview?: boolean
 }
 
 export default function Header({
   navigation,
   languageLabel,
   initialArticleAlternates,
-  preview = false,
 }: HeaderProps) {
   const locale = useLocale() as Locale
   const t = useTranslations('nav')
@@ -38,7 +36,7 @@ export default function Header({
   const initialAlternates = matchingInitialAlternates(initialArticleAlternates, locale, articleSlug)
   const alternatesQuery = useQuery({
     ...trpc.content.getArticleAlternates.queryOptions({ locale, slug: articleSlug ?? '' }),
-    enabled: articleSlug !== null && !preview,
+    enabled: articleSlug !== null,
     ...(initialAlternates ? { initialData: initialAlternates } : {}),
   })
   const [open, setOpen] = useState(false)

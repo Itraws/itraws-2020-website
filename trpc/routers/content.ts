@@ -22,44 +22,52 @@ const articleInput = localeInput.extend({
   slug: z.string().min(1),
 })
 
+function previewToken(input: { previewToken?: string }, context: { previewToken?: string }) {
+  return context.previewToken ?? input.previewToken
+}
+
 export const contentRouter = createTRPCRouter({
   getSiteSettings: publicProcedure
     .input(localeInput)
-    .query(({ input }) => fetchSiteSettings(input.locale, input.previewToken)),
+    .query(({ input, ctx }) => fetchSiteSettings(input.locale, previewToken(input, ctx))),
 
   getHome: publicProcedure
     .input(localeInput)
-    .query(({ input }) => fetchHome(input.locale, input.previewToken)),
+    .query(({ input, ctx }) => fetchHome(input.locale, previewToken(input, ctx))),
 
   getAbout: publicProcedure
     .input(localeInput)
-    .query(({ input }) => fetchAbout(input.locale, input.previewToken)),
+    .query(({ input, ctx }) => fetchAbout(input.locale, previewToken(input, ctx))),
 
   getProducts: publicProcedure
     .input(localeInput)
-    .query(({ input }) => fetchProducts(input.locale, input.previewToken)),
+    .query(({ input, ctx }) => fetchProducts(input.locale, previewToken(input, ctx))),
 
   getBlogPage: publicProcedure
     .input(localeInput)
-    .query(({ input }) => fetchBlogPage(input.locale, input.previewToken)),
+    .query(({ input, ctx }) => fetchBlogPage(input.locale, previewToken(input, ctx))),
 
   getBlogPostPage: publicProcedure
     .input(localeInput)
-    .query(({ input }) => fetchBlogPostPage(input.locale, input.previewToken)),
+    .query(({ input, ctx }) => fetchBlogPostPage(input.locale, previewToken(input, ctx))),
 
   getPrivacy: publicProcedure
     .input(localeInput)
-    .query(({ input }) => fetchPrivacy(input.locale, input.previewToken)),
+    .query(({ input, ctx }) => fetchPrivacy(input.locale, previewToken(input, ctx))),
 
   getPosts: publicProcedure
     .input(localeInput)
-    .query(({ input }) => fetchPostsContent(input.locale, input.previewToken)),
+    .query(({ input, ctx }) => fetchPostsContent(input.locale, previewToken(input, ctx))),
 
   getArticleBySlug: publicProcedure
     .input(articleInput)
-    .query(({ input }) => fetchArticleBySlug(input.locale, input.slug, input.previewToken)),
+    .query(({ input, ctx }) =>
+      fetchArticleBySlug(input.locale, input.slug, previewToken(input, ctx)),
+    ),
 
   getArticleAlternates: publicProcedure
     .input(articleInput)
-    .query(({ input }) => fetchArticleAlternates(input.locale, input.slug, input.previewToken)),
+    .query(({ input, ctx }) =>
+      fetchArticleAlternates(input.locale, input.slug, previewToken(input, ctx)),
+    ),
 })

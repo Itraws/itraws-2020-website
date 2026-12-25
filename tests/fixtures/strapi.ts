@@ -587,8 +587,10 @@ export interface StrapiFetchHandler {
   fetchImpl: (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 }
 
+export type StrapiFixtureArticle = StrapiArticle & { draft?: boolean }
+
 export function createStrapiFetchHandler(
-  articles: Record<Locale, StrapiArticle[]> = ARTICLE_FIXTURES,
+  articles: Record<Locale, StrapiFixtureArticle[]> = ARTICLE_FIXTURES,
 ): StrapiFetchHandler {
   const calls: StrapiFetchCall[] = []
 
@@ -605,9 +607,11 @@ export function createStrapiFetchHandler(
     const locale: Locale = localeParam
 
     if (url.pathname === '/api/articles') {
+      const preview = url.searchParams.get('status') === 'draft'
       const slug = url.searchParams.get('filters[slug][$eq]')
       const documentId = url.searchParams.get('filters[documentId][$eq]')
-      const filtered = articles[locale].filter((article) =>
+      const visible = articles[locale].filter((article) => preview || !article.draft)
+      const filtered = visible.filter((article) =>
         slug ? article.slug === slug : documentId ? article.documentId === documentId : true,
       )
       const page = Number(url.searchParams.get('pagination[page]') ?? '1')

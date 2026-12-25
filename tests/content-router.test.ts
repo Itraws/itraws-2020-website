@@ -21,8 +21,10 @@ let handler: StrapiFetchHandler
 
 const createCaller = createCallerFactory(appRouter)
 
-function caller() {
-  return createCaller(createTRPCContext({ headers: new Headers({ 'x-test': '1' }) }))
+function caller(previewToken?: string) {
+  return createCaller(
+    createTRPCContext({ headers: new Headers({ 'x-test': '1' }), previewToken }),
+  )
 }
 
 beforeEach(() => {
@@ -295,6 +297,27 @@ describe('content tRPC router contract', () => {
       expect(call.url.searchParams.get('status')).toBe('draft')
       expect(call.init?.cache).toBe('no-store')
     }
+  })
+
+  test('server-resolved preview token exposes draft-only alternates without a client token', async () => {
+    const previewToken = createPreviewToken({ secret: PREVIEW_SECRET })!
+    const enBase = ARTICLE_FIXTURES.en.find(
+      (article) => article.slug === 'introducing-victoria-analytica',
+    )!
+    const frBase = ARTICLE_FIXTURES.fr.find(
+      (article) => article.slug === 'introducing-victoria-analytica',
+    )!
+    globalThis.fetch = createStrapiFetchHandler({
+      en: [{ ...enBase, documentId: 'doc-draft', slug: 'draft-en', locale: 'en' }],
+      fr: [{ ...frBase, documentId: 'doc-draft', slug: 'draft-fr', locale: 'fr', draft: true }],
+    }).fetchImpl as unknown as typeof fetch
+
+    expect(
+      await caller(previewToken).content.getArticleAlternates({ locale: 'en', slug: 'draft-en' }),
+    ).toEqual({ en: 'draft-en', fr: 'draft-fr' })
+    expect(
+      await caller().content.getArticleAlternates({ locale: 'en', slug: 'draft-en' }),
+    ).toEqual({ en: 'draft-en' })
   })
 
   test('invalid, tampered, expired or wrong-secret tokens never read drafts', async () => {
