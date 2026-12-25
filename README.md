@@ -75,7 +75,7 @@ The marketing pages implement the Phase 3 Figma frames, adapted responsively (no
 - **Products** (`/products`): Victoria Analytica and GoLooka sections, each with a hero, "How it helps" overview, and related journal entry.
 - **About** (`/about`): mission split, How we build principles, Our work dark feature.
 - **Privacy** (`/privacy`) and **404**: restyled with the same tokens and chrome (no Figma frame).
-- **Assets**: photographs and illustration layers live under `public/images/` (copied from Figma); logo marks and canonical brand SVGs stay in `public/brand/`.
+- **Assets**: photographs, illustration layers and product logos (e.g. `public/images/products/golooka-logo.svg`) live under `public/images/` (copied from Figma); logo marks and canonical brand SVGs stay in `public/brand/`.
 
 ## Design system
 

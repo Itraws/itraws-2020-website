@@ -101,10 +101,10 @@ export const productsContent: Localized<ProductsContent> = {
           ],
         },
         journal: {
-          label: 'FROM THE JOURNAL',
+          label: 'FROM THE ARCHIVE',
           title: 'GoLooka: discovery for local commerce',
           action: {
-            label: 'READ THE STORY  →',
+            label: 'READ THE ORIGINAL STORY  →',
             href: '/blog/golooka-discovery-for-local-commerce',
           },
         },
@@ -211,10 +211,10 @@ export const productsContent: Localized<ProductsContent> = {
           ],
         },
         journal: {
-          label: 'DU JOURNAL',
+          label: 'DE NOS ARCHIVES',
           title: 'GoLooka : la découverte pour le commerce local',
           action: {
-            label: 'LIRE L’ARTICLE  →',
+            label: 'LIRE L’HISTOIRE D’ORIGINE  →',
             href: '/blog/golooka-discovery-for-local-commerce',
           },
         },
