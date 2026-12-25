@@ -5,6 +5,7 @@ import type {
   BlogPostPageContent,
   CaptionedImage,
   HomeContent,
+  Locale,
   LogoContent,
   PageLink,
   PrivacyContent,
@@ -120,11 +121,19 @@ function mapFooter(footer: StrapiSiteFooter | null | undefined): SiteFooterConte
 
 export function mapSiteSettings(raw: StrapiSiteSetting): SiteSettingsContent {
   const footer = mapFooter(raw.footer)
-  const socialLinks: SocialLink[] = footer.socials.map((social) => ({
-    name: social.label,
-    url: social.href,
-    display: true,
-  }))
+  const rawSocialLinks = raw.socialLinks ?? []
+  const socialLinks: SocialLink[] =
+    rawSocialLinks.length > 0
+      ? rawSocialLinks.map((social) => ({
+          name: social.label ?? '',
+          url: social.href ?? '',
+          display: social.display !== false,
+        }))
+      : footer.socials.map((social) => ({
+          name: social.label,
+          url: social.href,
+          display: true,
+        }))
 
   return {
     meta: {
@@ -332,9 +341,12 @@ function normalizeArticleDate(value: string | null | undefined): string {
   return match ? match[0] : raw
 }
 
-export function mapArticle(raw: StrapiArticle): BlogPost {
+export function mapArticle(raw: StrapiArticle, fallbackLocale: Locale = 'en'): BlogPost {
+  const locale: Locale = raw.locale === 'fr' || raw.locale === 'en' ? raw.locale : fallbackLocale
   return {
     slug: raw.slug ?? '',
+    documentId: raw.documentId ?? raw.slug ?? '',
+    locale,
     title: raw.title ?? '',
     excerpt: raw.excerpt ?? '',
     date: normalizeArticleDate(raw.date),

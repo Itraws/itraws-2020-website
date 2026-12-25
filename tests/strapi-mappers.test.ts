@@ -101,9 +101,37 @@ describe('single type mappers', () => {
       privacyLink: { label: 'Privacy policy ↗', href: '/privacy' },
     })
     expect(settings.socialLinks).toEqual([
-      { name: 'LinkedIn', url: 'https://linkedin.com/company/itraws', display: true },
-      { name: 'GitHub', url: 'https://github.com/itraws', display: true },
+      { name: 'Twitter', url: 'https://twitter.com/itraws', display: true },
+      { name: 'Facebook', url: 'https://facebook.com/itraws', display: false },
+      { name: 'Linkedin', url: 'https://linkedin.com/company/itraws', display: true },
+      {
+        name: 'Youtube',
+        url: 'https://www.youtube.com/channel/UCtJSf86amJEgOnVWtfgGuTA',
+        display: true,
+      },
+      { name: 'Github', url: 'https://github.com/itraws', display: true },
     ])
+  })
+
+  test('mapSiteSettings keeps hidden site social links flagged as not displayed', () => {
+    const settings = mapSiteSettings(enFixture<StrapiSiteSetting>('site-setting'))
+    expect(settings.socialLinks.find((social) => social.name === 'Facebook')?.display).toBe(false)
+    expect(settings.socialLinks.find((social) => social.name === 'Twitter')?.display).toBe(true)
+  })
+
+  test('mapSiteSettings falls back to footer socials when site socialLinks are absent or empty', () => {
+    const absent = structuredClone(enFixture<StrapiSiteSetting>('site-setting'))
+    delete absent.socialLinks
+    const empty = structuredClone(enFixture<StrapiSiteSetting>('site-setting'))
+    empty.socialLinks = []
+
+    for (const raw of [absent, empty]) {
+      const settings = mapSiteSettings(raw)
+      expect(settings.socialLinks).toEqual([
+        { name: 'LinkedIn', url: 'https://linkedin.com/company/itraws', display: true },
+        { name: 'GitHub', url: 'https://github.com/itraws', display: true },
+      ])
+    }
   })
 
   test('mapHome maps captioned images, logos and product image dimensions', () => {
@@ -221,6 +249,8 @@ describe('article mapping', () => {
     const post = mapArticle(raw)
 
     expect(post.slug).toBe('introducing-victoria-analytica')
+    expect(post.documentId).toBe('introducing-victoria-analytica')
+    expect(post.locale).toBe('en')
     expect(post.title).toBe('Introducing Victoria Analytica')
     expect(post.date).toBe('2020-06-10')
     expect(post.featured).toBe(false)
@@ -239,6 +269,8 @@ describe('article mapping', () => {
     ) as StrapiArticle
     const post = mapArticle(raw)
 
+    expect(post.documentId).toBe('designing-resilient-data-pipelines')
+    expect(post.locale).toBe('fr')
     expect(post.title).toBe('FR - Designing resilient data pipelines')
     expect(post.tags).toEqual([
       { name: 'Article', slug: 'blog-post', canonicalName: 'Blog post' },
@@ -267,6 +299,8 @@ describe('article mapping', () => {
       authors: [{ name: 'Ada Lovelace' }],
     })
     expect(post.featureImage).toBe('')
+    expect(post.documentId).toBe('fallback')
+    expect(post.locale).toBe('en')
     expect(post.tags).toEqual([{ name: 'Open Source', slug: 'open-source' }])
     expect(post.authors).toEqual([{ id: 'ada-lovelace', name: 'Ada Lovelace' }])
   })

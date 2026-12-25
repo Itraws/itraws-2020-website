@@ -60,6 +60,8 @@ export function parsePost(raw: string, slug: string): BlogPost {
 
   return {
     slug,
+    documentId: slug,
+    locale: 'en',
     title: parsed.title,
     excerpt: parsed.excerpt,
     date: parsed.date,

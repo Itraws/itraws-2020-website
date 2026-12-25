@@ -6,9 +6,11 @@ import PageContainer from '@/components/PageContainer'
 import EditorialIllustration from '@/components/EditorialIllustration'
 import PostCard from '@/components/PostCard'
 import Markdown from '@/components/Markdown'
+import type { Locale } from '@/content/types'
 import { authorInitials, formatPostDate } from '@/lib/format'
-import { resolveLocale } from '@/lib/locale'
+import { LOCALES, resolveLocale } from '@/lib/locale'
 import { absoluteLocalizedUrl, buildPageMetadata } from '@/lib/seo'
+import { buildShareLinks } from '@/lib/share'
 import { getCaller } from '@/trpc/server'
 
 export const dynamic = 'force-dynamic'
@@ -21,9 +23,10 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const { locale: rawLocale, slug } = await params
   const locale = resolveLocale(rawLocale)
   const caller = await getCaller()
-  const [articlePage, settings] = await Promise.all([
+  const [articlePage, settings, alternates] = await Promise.all([
     caller.content.getArticleBySlug({ locale, slug }),
     caller.content.getSiteSettings({ locale }),
+    caller.content.getArticleAlternates({ locale, slug }),
   ])
   const post = articlePage?.article
 
@@ -31,6 +34,12 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     return {
       title: `Page not found - ${settings.meta.title}`,
     }
+  }
+
+  const alternatePaths: Partial<Record<Locale, string>> = {}
+  for (const code of LOCALES) {
+    const alternateSlug = alternates[code]
+    if (alternateSlug) alternatePaths[code] = `/blog/${alternateSlug}`
   }
 
   return buildPageMetadata({
@@ -43,6 +52,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     publishedTime: post.date,
     authors: post.authors.map((author) => author.name),
     tags: post.tags.map((tag) => tag.name),
+    alternatePaths,
   })
 }
 
@@ -66,19 +76,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   const dateLabel = formatPostDate(post.date, locale)
   const postUrl = absoluteLocalizedUrl(locale, `/blog/${post.slug}`)
-  const encodedUrl = encodeURIComponent(postUrl)
-  const encodedTitle = encodeURIComponent(post.title)
-  const encodedDescription = encodeURIComponent(post.excerpt)
-
-  const shareLinks = [
-    { href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
-    {
-      href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}&hashtags=itraws`,
-    },
-    {
-      href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}&title=${encodedTitle}&summary=${encodedDescription}`,
-    },
-  ]
+  const shareLinks = buildShareLinks(content.shareChannels, {
+    url: postUrl,
+    title: post.title,
+    description: post.excerpt,
+  })
 
   return (
     <>
@@ -154,7 +156,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 <div className="flex flex-col items-start gap-[13px]">
                   <p className="type-label text-saddle-brown">{content.shareLabel}</p>
                   <ul className="flex flex-wrap items-start gap-[7px]">
-                    {shareLinks.map((link, index) => (
+                    {shareLinks.map((link) => (
                       <li key={link.href}>
                         <a
                           href={link.href}
@@ -162,7 +164,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                           rel="noopener noreferrer"
                           className="flex h-[32px] items-center justify-center rounded bg-white px-[9px] font-sans text-[16px] leading-[1.4] tracking-[-0.02em] text-saddle-brown transition-colors hover:bg-smoke"
                         >
-                          {content.shareChannels[index] ?? ''}
+                          {link.label}
                         </a>
                       </li>
                     ))}

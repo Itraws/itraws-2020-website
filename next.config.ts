@@ -6,7 +6,13 @@ const STRAPI_IMAGE_HOSTS = [
   'strapi.itraws.com',
 ] as const
 
-function toRemotePattern(url: URL) {
+interface RemotePattern {
+  protocol: 'http' | 'https'
+  hostname: string
+  port?: string
+}
+
+function toRemotePattern(url: URL): RemotePattern {
   return {
     protocol: url.protocol.replace(':', '') as 'http' | 'https',
     hostname: url.hostname,
@@ -14,11 +20,25 @@ function toRemotePattern(url: URL) {
   }
 }
 
-const remoteHosts = new Set<string>(STRAPI_IMAGE_HOSTS)
+const remotePatterns: RemotePattern[] = []
+const seenPatterns = new Set<string>()
+
+function addRemotePattern(url: URL): void {
+  const pattern = toRemotePattern(url)
+  const key = `${pattern.protocol}://${pattern.hostname}${pattern.port ? `:${pattern.port}` : ''}`
+  if (seenPatterns.has(key)) return
+  seenPatterns.add(key)
+  remotePatterns.push(pattern)
+}
+
+for (const host of STRAPI_IMAGE_HOSTS) {
+  addRemotePattern(new URL(`https://${host}`))
+}
+
 const envStrapiUrl = process.env.STRAPI_URL?.trim()
 if (envStrapiUrl) {
   try {
-    remoteHosts.add(new URL(envStrapiUrl).host)
+    addRemotePattern(new URL(envStrapiUrl))
   } catch {
     // Invalid STRAPI_URL is reported by lib/strapi/config at request time.
   }
@@ -28,7 +48,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['craft-ds'],
   images: {
-    remotePatterns: [...remoteHosts].map((host) => toRemotePattern(new URL(`https://${host}`))),
+    remotePatterns,
   },
 }
 

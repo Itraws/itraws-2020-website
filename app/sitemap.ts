@@ -11,12 +11,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     caller.content.getPosts({ locale: 'fr' }),
   ])
 
-  const posts = new Map<string, { slug: string; date: string }>()
-  for (const post of [...en.posts, ...fr.posts]) {
-    if (!posts.has(post.slug)) {
-      posts.set(post.slug, { slug: post.slug, date: post.date })
-    }
-  }
-
-  return buildSitemapEntries([...posts.values()])
+  return buildSitemapEntries({ en: en.posts, fr: fr.posts })
 }

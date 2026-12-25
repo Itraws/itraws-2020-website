@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import {
   fetchAbout,
+  fetchArticleAlternates,
   fetchArticleBySlug,
   fetchBlogPage,
   fetchBlogPostPage,
-  fetchFeaturedPost,
   fetchHome,
   fetchPostsContent,
   fetchPrivacy,
@@ -15,8 +15,6 @@ import { createTRPCRouter, publicProcedure } from '../init'
 
 const localeInput = z.object({
   locale: z.enum(['en', 'fr']),
-  // Reserved for Phase 3 preview signing; ignored until preview mode lands.
-  previewToken: z.string().optional(),
 })
 
 const articleInput = localeInput.extend({
@@ -46,11 +44,11 @@ export const contentRouter = createTRPCRouter({
     .input(localeInput)
     .query(({ input }) => fetchPostsContent(input.locale)),
 
-  getFeaturedPost: publicProcedure
-    .input(localeInput)
-    .query(({ input }) => fetchFeaturedPost(input.locale)),
-
   getArticleBySlug: publicProcedure
     .input(articleInput)
     .query(({ input }) => fetchArticleBySlug(input.locale, input.slug)),
+
+  getArticleAlternates: publicProcedure
+    .input(articleInput)
+    .query(({ input }) => fetchArticleAlternates(input.locale, input.slug)),
 })

@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { StrapiError, getArticleBySlug, getArticles, getSingle } from '../lib/strapi/client'
+import {
+  StrapiError,
+  getArticleByDocumentId,
+  getArticleBySlug,
+  getArticles,
+  getSingle,
+} from '../lib/strapi/client'
 import { StrapiConfigError } from '../lib/strapi/config'
-import { HOME_POPULATE, buildPopulateParams } from '../lib/strapi/populate'
+import { HOME_POPULATE } from '../lib/strapi/populate'
 
 const ENV_KEYS = ['STRAPI_URL', 'STRAPI_API_TOKEN'] as const
 const BASE_URL = 'https://strapi.example.test'
@@ -57,9 +63,29 @@ describe('Strapi REST client', () => {
     expect(call.url.origin).toBe(BASE_URL)
     expect(call.url.pathname).toBe('/api/home')
     expect(call.url.searchParams.get('locale')).toBe('fr')
-    for (const [key, value] of buildPopulateParams(HOME_POPULATE)) {
-      expect(call.url.searchParams.get(key)).toBe(value)
-    }
+    const expectedHomePopulate = [
+      'hero',
+      'hero.primaryAction',
+      'hero.secondaryAction',
+      'hero.image',
+      'hero.image.image',
+      'mission',
+      'mission.principles',
+      'product',
+      'product.logo',
+      'product.logo.image',
+      'product.action',
+      'product.image',
+      'product.image.image',
+      'journal',
+      'journal.action',
+    ]
+    expect(
+      [...call.url.searchParams.entries()]
+        .filter(([key]) => key.startsWith('populate['))
+        .sort(([a], [b]) => Number(a.slice(9, -1)) - Number(b.slice(9, -1)))
+        .map(([, value]) => value),
+    ).toEqual(expectedHomePopulate)
 
     const headers = new Headers(call.init?.headers)
     expect(headers.get('Authorization')).toBe(`Bearer ${TOKEN}`)
@@ -92,6 +118,23 @@ describe('Strapi REST client', () => {
     expect(call.init?.next).toEqual({ revalidate: 60, tags: ['strapi'] })
   })
 
+  test('getArticles follows Strapi pagination until all pages are fetched', async () => {
+    const requestedPages: string[] = []
+    const fetchImpl = (async (input: string | URL | Request) => {
+      const url = input instanceof Request ? new URL(input.url) : new URL(String(input))
+      const page = url.searchParams.get('pagination[page]') ?? '1'
+      requestedPages.push(page)
+      return Response.json({
+        data: [{ slug: page === '1' ? 'first-post' : 'second-post' }],
+        meta: { pagination: { page: Number(page), pageSize: 1, pageCount: 2, total: 2 } },
+      })
+    }) as unknown as typeof fetch
+
+    const articles = await getArticles({ locale: 'en', fetchImpl })
+    expect(articles.map((article) => article.slug)).toEqual(['first-post', 'second-post'])
+    expect(requestedPages).toEqual(['1', '2'])
+  })
+
   test('getArticleBySlug filters by slug and returns null when no article matches', async () => {
     const { calls, fetchImpl } = createCaptureFetch({ data: [], meta: {} })
     const result = await getArticleBySlug('missing-slug', { locale: 'fr', fetchImpl })
@@ -103,23 +146,15 @@ describe('Strapi REST client', () => {
     expect(call.url.searchParams.get('pagination[pageSize]')).toBe('1')
   })
 
-  test('draft reads bypass the Next fetch cache and request draft entries', async () => {
-    const { calls, fetchImpl } = createCaptureFetch({ data: [], meta: {} })
-    await getArticles({ locale: 'en', status: 'draft', fetchImpl })
+  test('getArticleByDocumentId filters by documentId for the target locale', async () => {
+    const { calls, fetchImpl } = createCaptureFetch({ data: [{ slug: 'counterpart' }], meta: {} })
+    const result = await getArticleByDocumentId('doc-1', { locale: 'fr', fetchImpl })
+    expect(result?.slug).toBe('counterpart')
 
     const call = calls[0]!
-    expect(call.url.searchParams.get('status')).toBe('draft')
-    expect(call.init?.cache).toBe('no-store')
-    expect(call.init?.next).toBeUndefined()
-  })
-
-  test('preview reads also bypass the Next fetch cache', async () => {
-    const { calls, fetchImpl } = createCaptureFetch({ data: { title: 'Home' }, meta: {} })
-    await getSingle('home', { locale: 'en', preview: true, fetchImpl })
-
-    const call = calls[0]!
-    expect(call.init?.cache).toBe('no-store')
-    expect(call.init?.next).toBeUndefined()
+    expect(call.url.searchParams.get('filters[documentId][$eq]')).toBe('doc-1')
+    expect(call.url.searchParams.get('locale')).toBe('fr')
+    expect(call.url.searchParams.get('pagination[pageSize]')).toBe('1')
   })
 
   test('non-2xx responses throw StrapiError with status and path but never the token', async () => {

@@ -1,11 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 import { Menu, X } from 'lucide-react'
 import { Link, usePathname } from '@/i18n/navigation'
 import BrandLogo from '@/components/BrandLogo'
+import { blogArticleSlug, languageSwitchPath } from '@/lib/language-switch'
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/locale'
+import { useTRPC } from '@/trpc/client'
 import { cn } from '@/lib/utils'
 import type { Locale, NavigationItem } from '@/content/types'
 
@@ -18,6 +21,12 @@ export default function Header({ navigation, languageLabel }: HeaderProps) {
   const locale = useLocale() as Locale
   const t = useTranslations('nav')
   const pathname = usePathname()
+  const articleSlug = blogArticleSlug(pathname)
+  const trpc = useTRPC()
+  const alternatesQuery = useQuery({
+    ...trpc.content.getArticleAlternates.queryOptions({ locale, slug: articleSlug ?? '' }),
+    enabled: articleSlug !== null,
+  })
   const [open, setOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -26,6 +35,7 @@ export default function Header({ navigation, languageLabel }: HeaderProps) {
 
   const items = navigation
   const otherLocale: Locale = LOCALES.find((item) => item !== locale) ?? DEFAULT_LOCALE
+  const languageSwitchHref = languageSwitchPath(pathname, otherLocale, alternatesQuery.data)
   const isHome = pathname === '/'
   const activeHref = items.find(
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
@@ -134,7 +144,7 @@ export default function Header({ navigation, languageLabel }: HeaderProps) {
 
         <div className="flex items-center gap-3">
           <Link
-            href={pathname}
+            href={languageSwitchHref}
             locale={otherLocale}
             aria-label={t('languageSwitchLabel')}
             className="flex min-h-[44px] items-center gap-[12px] font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink sm:min-w-[174px] sm:justify-end"

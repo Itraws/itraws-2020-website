@@ -18,12 +18,9 @@ export class StrapiError extends Error {
 }
 
 type FetchImpl = typeof fetch
-type StrapiStatus = 'published' | 'draft'
 
 interface BaseRequestOptions {
   locale: Locale
-  preview?: boolean
-  status?: StrapiStatus
   fetchImpl?: FetchImpl
 }
 
@@ -41,10 +38,6 @@ type StrapiRequestInit = RequestInit & {
   next?: { revalidate?: number | false; tags?: string[] }
 }
 
-function isDraftRead(options: { preview?: boolean; status?: StrapiStatus }): boolean {
-  return options.preview === true || options.status === 'draft'
-}
-
 function appendPopulate(params: URLSearchParams, populate: readonly string[] | undefined): void {
   for (const [key, value] of buildPopulateParams(populate)) {
     params.append(key, value)
@@ -58,14 +51,13 @@ async function strapiRequest<T>(
 ): Promise<T> {
   const config = getStrapiConfig()
   const url = `${config.url}/api/${path}?${params.toString()}`
-  const draft = isDraftRead(options)
   const init: StrapiRequestInit = {
     method: 'GET',
     headers: {
       Authorization: `Bearer ${config.token}`,
       Accept: 'application/json',
     },
-    ...(draft ? { cache: 'no-store' } : STRAPI_CACHE),
+    ...STRAPI_CACHE,
   }
 
   const fetchImpl = options.fetchImpl ?? fetch
@@ -91,20 +83,18 @@ async function strapiRequest<T>(
   }
 }
 
-function articleParams(locale: Locale, options: BaseRequestOptions): URLSearchParams {
+function articleParams(locale: Locale): URLSearchParams {
   const params = new URLSearchParams({
     locale,
     sort: 'date:desc',
     'pagination[pageSize]': '100',
   })
-  if (options.status === 'draft') params.set('status', 'draft')
   appendPopulate(params, ARTICLE_POPULATE)
   return params
 }
 
 export async function getSingle<T>(uid: string, options: SingleRequestOptions): Promise<T> {
   const params = new URLSearchParams({ locale: options.locale })
-  if (options.status === 'draft') params.set('status', 'draft')
   appendPopulate(params, options.populate)
 
   const body = await strapiRequest<StrapiSingleResponse<T>>(uid, params, options)
@@ -119,21 +109,31 @@ export async function getSingle<T>(uid: string, options: SingleRequestOptions): 
 }
 
 export async function getArticles(options: ArticleRequestOptions): Promise<StrapiArticle[]> {
-  const params = articleParams(options.locale, options)
-  const body = await strapiRequest<StrapiCollectionResponse<StrapiArticle>>(
-    'articles',
-    params,
-    options,
-  )
-  return body.data ?? []
+  const articles: StrapiArticle[] = []
+  let page = 1
+  let pageCount = 1
+  do {
+    const params = articleParams(options.locale)
+    params.set('pagination[page]', String(page))
+    const body = await strapiRequest<StrapiCollectionResponse<StrapiArticle>>(
+      'articles',
+      params,
+      options,
+    )
+    articles.push(...(body.data ?? []))
+    pageCount = body.meta?.pagination?.pageCount ?? 1
+    page += 1
+  } while (page <= pageCount)
+  return articles
 }
 
-export async function getArticleBySlug(
-  slug: string,
+async function findFirstArticle(
+  filterKey: string,
+  filterValue: string,
   options: ArticleRequestOptions,
 ): Promise<StrapiArticle | null> {
-  const params = articleParams(options.locale, options)
-  params.set('filters[slug][$eq]', slug)
+  const params = articleParams(options.locale)
+  params.set(filterKey, filterValue)
   params.set('pagination[pageSize]', '1')
 
   const body = await strapiRequest<StrapiCollectionResponse<StrapiArticle>>(
@@ -142,4 +142,18 @@ export async function getArticleBySlug(
     options,
   )
   return body.data?.[0] ?? null
+}
+
+export function getArticleBySlug(
+  slug: string,
+  options: ArticleRequestOptions,
+): Promise<StrapiArticle | null> {
+  return findFirstArticle('filters[slug][$eq]', slug, options)
+}
+
+export function getArticleByDocumentId(
+  documentId: string,
+  options: ArticleRequestOptions,
+): Promise<StrapiArticle | null> {
+  return findFirstArticle('filters[documentId][$eq]', documentId, options)
 }

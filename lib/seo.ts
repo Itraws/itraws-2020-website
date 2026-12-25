@@ -29,6 +29,7 @@ interface PageMetadataOptions {
   publishedTime?: string
   authors?: string[]
   tags?: string[]
+  alternatePaths?: Partial<Record<Locale, string>>
 }
 
 export function buildPageMetadata({
@@ -41,8 +42,17 @@ export function buildPageMetadata({
   publishedTime,
   authors,
   tags,
+  alternatePaths,
 }: PageMetadataOptions): Metadata {
   const canonical = absoluteLocalizedUrl(locale, path)
+  const languagePaths: Partial<Record<Locale, string>> = alternatePaths
+    ? { ...alternatePaths, [locale]: path }
+    : Object.fromEntries(LOCALES.map((code) => [code, path]))
+  const languages: Record<string, string> = {}
+  for (const code of LOCALES) {
+    const localized = languagePaths[code]
+    if (localized) languages[code] = absoluteLocalizedUrl(code, localized)
+  }
   const image = {
     url: absoluteUrl(site.metaImage),
     width: site.metaImageWidth,
@@ -81,9 +91,7 @@ export function buildPageMetadata({
     authors: [{ name: site.author }],
     alternates: {
       canonical,
-      languages: Object.fromEntries(
-        LOCALES.map((code) => [code, absoluteLocalizedUrl(code, path)]),
-      ),
+      languages,
     },
     openGraph,
     twitter: {

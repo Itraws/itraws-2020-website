@@ -8,6 +8,7 @@ export const SITE_SETTING_POPULATE = [
   'footer',
   'footer.socials',
   'footer.privacyLink',
+  'socialLinks',
 ] as const
 
 export const HOME_POPULATE = [

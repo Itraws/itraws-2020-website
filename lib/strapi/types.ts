@@ -44,6 +44,12 @@ export interface StrapiShareChannel {
   label?: string | null
 }
 
+export interface StrapiSocialLink {
+  label?: string | null
+  href?: string | null
+  display?: boolean | null
+}
+
 export interface StrapiArticleTag {
   name?: string | null
   slug?: string | null
@@ -175,6 +181,7 @@ export interface StrapiSiteSetting {
   navigation?: StrapiLink[] | null
   languageLabel?: string | null
   footer?: StrapiSiteFooter | null
+  socialLinks?: StrapiSocialLink[] | null
 }
 
 export interface StrapiHome {
@@ -233,6 +240,7 @@ export interface StrapiPrivacy {
 export interface StrapiArticle {
   id?: number
   documentId?: string
+  locale?: string | null
   title?: string | null
   slug?: string | null
   excerpt?: string | null

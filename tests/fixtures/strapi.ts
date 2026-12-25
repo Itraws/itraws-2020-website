@@ -41,6 +41,13 @@ const SITE_SETTING_EN: StrapiSiteSetting = {
     copyright: '© Itraws. All rights reserved.',
     privacyLink: { label: 'Privacy policy ↗', href: '/privacy' },
   },
+  socialLinks: [
+    { label: 'Twitter', href: 'https://twitter.com/itraws', display: true },
+    { label: 'Facebook', href: 'https://facebook.com/itraws', display: false },
+    { label: 'Linkedin', href: 'https://linkedin.com/company/itraws', display: true },
+    { label: 'Youtube', href: 'https://www.youtube.com/channel/UCtJSf86amJEgOnVWtfgGuTA', display: true },
+    { label: 'Github', href: 'https://github.com/itraws', display: true },
+  ],
 }
 
 const SITE_SETTING_FR: StrapiSiteSetting = {
@@ -547,7 +554,8 @@ function localStorageTag(tag: { name: string; slug: string }, locale: Locale) {
 function buildArticles(locale: Locale): StrapiArticle[] {
   return POST_SEEDS.map((post) => ({
     id: 1,
-    documentId: `${locale}-${post.slug}`,
+    documentId: post.slug,
+    locale,
     title: locale === 'fr' ? `FR - ${post.title}` : post.title,
     slug: post.slug,
     excerpt: post.excerpt,
@@ -575,7 +583,9 @@ export interface StrapiFetchHandler {
   fetchImpl: (input: string | URL | Request, init?: RequestInit) => Promise<Response>
 }
 
-export function createStrapiFetchHandler(): StrapiFetchHandler {
+export function createStrapiFetchHandler(
+  articles: Record<Locale, StrapiArticle[]> = ARTICLE_FIXTURES,
+): StrapiFetchHandler {
   const calls: StrapiFetchCall[] = []
 
   const fetchImpl = async (
@@ -592,12 +602,18 @@ export function createStrapiFetchHandler(): StrapiFetchHandler {
 
     if (url.pathname === '/api/articles') {
       const slug = url.searchParams.get('filters[slug][$eq]')
-      const data = slug
-        ? ARTICLE_FIXTURES[locale].filter((article) => article.slug === slug)
-        : ARTICLE_FIXTURES[locale]
+      const documentId = url.searchParams.get('filters[documentId][$eq]')
+      const filtered = articles[locale].filter((article) =>
+        slug ? article.slug === slug : documentId ? article.documentId === documentId : true,
+      )
+      const page = Number(url.searchParams.get('pagination[page]') ?? '1')
+      const pageSize = Number(url.searchParams.get('pagination[pageSize]') ?? '100')
+      const total = filtered.length
+      const pageCount = Math.max(1, Math.ceil(total / pageSize))
+      const start = (page - 1) * pageSize
       return Response.json({
-        data,
-        meta: { pagination: { page: 1, pageSize: 100, pageCount: 1, total: data.length } },
+        data: filtered.slice(start, start + pageSize),
+        meta: { pagination: { page, pageSize, pageCount, total } },
       })
     }
 
