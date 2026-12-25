@@ -247,7 +247,7 @@ export const DESIRED_COMPONENTS: Record<string, DesiredComponent> = {
     description: '',
     attributes: {
       // Strapi reserves `id` for system keys, so the author's slug/id is
-      // stored as `authorId`. The Phase 2 mapper maps it back to `id`.
+      // stored as `authorId`. lib/strapi/mappers.ts maps it back to `id`.
       authorId: string(true),
       name: string(true),
     },
