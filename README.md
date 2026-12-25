@@ -2,45 +2,62 @@
 
 > Itraws new website for 2020
 
-Built with Nuxt 4, Vue 3, Pinia and MDC markdown content.
+Built with Next.js (App Router), React, Tailwind CSS, next-intl and Bun.
 
-# Where we are
+## Requirements
 
-Working on the blog page
+- Bun 1.4.5
+- Node.js >= 20.9
 
 ## Build Setup
 
 ```bash
 # install dependencies
-$ npm install
+$ bun install
 
 # serve with hot reload at localhost:3000
-$ npm run dev
+$ bun run dev
 
-# build for production
-$ npm run build
+# create a production build
+$ bun run build
 
-# generate static project into .output/public
-$ npm run generate
-
-# preview the production build
-$ npm run preview
+# start the production server
+$ bun run start
 ```
 
-Blog posts live in `content/blog/*.md` and are rendered with `@nuxtjs/mdc`.
+## Toolchain
+
+| Command             | Purpose                               |
+| ------------------- | ------------------------------------- |
+| `bun run dev`       | Start the Next.js development server  |
+| `bun run build`     | Build the production application      |
+| `bun run start`     | Start the production server           |
+| `bun run lint`      | Run Oxlint                            |
+| `bun run lint:fix`  | Run Oxlint with fixes                 |
+| `bun run fmt`       | Format with Oxfmt                     |
+| `bun run fmt:check` | Verify formatting                     |
+| `bun run typecheck` | Type-check with Oxc's `tsrs`          |
+| `bun test`          | Run unit tests with Bun's test runner |
+
+## Content
+
+- Blog posts live in `content/blog/*.md` as plain Markdown with YAML front-matter (`title`, `excerpt`, `date`, `featured`, `feature_image`, `tags`, `authors`). Loaders in `lib/posts.ts` parse and validate them with `gray-matter` and `zod`; Markdown bodies render with `next-mdx-remote/rsc`.
+- Page copy (home, about, products, privacy) lives in typed modules under `content/pages/` with `en` and `fr` variants.
+- Site metadata, navigation, social links and UI strings live in `content/site.ts`.
+- UI messages for next-intl live in `i18n/messages/en.json` and `i18n/messages/fr.json`.
+
+Pages are rendered statically for English (`/`) and French (`/fr/...`). Only the newsletter endpoint (`/api/subscribe`) is dynamic.
 
 ## Deployment (Vercel)
 
-Push the repository to GitHub and import it in Vercel. Vercel auto-detects Nuxt 4 with zero configuration (`npm run build`), and the SSR output plus `server/api/*` routes deploy as Vercel Functions.
+Push the repository to GitHub and import it in Vercel. Vercel detects Next.js automatically (`bun run build`).
 
 The newsletter form posts to `/api/subscribe`, which emails submissions through Resend. Configure these environment variables in the Vercel project:
 
-| Variable | Example | Purpose |
-|---|---|---|
-| `NUXT_RESEND_API_KEY` | `re_...` | Resend API key |
-| `NUXT_NEWSLETTER_TO` | `hello@itraws.com` | Destination inbox |
-| `NUXT_NEWSLETTER_FROM` | `Itraws <newsletter@itraws.com>` | Verified sender (defaults to Resend onboarding sender) |
+| Variable          | Example                          | Purpose                                                        |
+| ----------------- | -------------------------------- | -------------------------------------------------------------- |
+| `RESEND_API_KEY`  | `re_...`                         | Resend API key                                                 |
+| `NEWSLETTER_TO`   | `hello@itraws.com`               | Destination inbox                                              |
+| `NEWSLETTER_FROM` | `Itraws <newsletter@itraws.com>` | Verified sender (defaults to `Itraws <onboarding@resend.dev>`) |
 
-Until the Resend variables are set the endpoint responds `503` and the form shows an error.
-
-For detailed explanation on how things work, check out [Nuxt docs](https://nuxt.com/docs).
+Until `RESEND_API_KEY` and `NEWSLETTER_TO` are set the endpoint responds `503` and the form shows an error. The endpoint also includes a hidden honeypot field and basic in-memory per-IP rate limiting (5 requests per minute).
