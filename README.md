@@ -105,17 +105,24 @@ STRAPI=https://strapi-7nqfttxqa8e2c0izi9td905q.sambea.ca
 curl -sS "$STRAPI/content-manager/single-types/api::home.home?locale=fr" \
   -H "Authorization: Bearer $STRAPI_ADMIN_TOKEN"
 
-# Update one field on a single type (saving publishes immediately)
+# Update a single type (saving publishes immediately). Content Manager PUT
+# validates every required field and replaces nested components, so read the
+# current entry, drop read-only fields, change the field, and PUT it back.
+curl -sS "$STRAPI/content-manager/single-types/api::home.home?locale=fr" \
+  -H "Authorization: Bearer $STRAPI_ADMIN_TOKEN" \
+  | jq '.data | del(.id, .documentId, .createdAt, .updatedAt, .createdBy, .updatedBy, .locale, .localizations, .publishedAt)
+        | .hero.description = "Nouvelle description"' > home-fr.json
 curl -sS -X PUT "$STRAPI/content-manager/single-types/api::home.home?locale=fr" \
   -H "Authorization: Bearer $STRAPI_ADMIN_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"hero":{"description":"Nouvelle description"}}'
+  -H 'Content-Type: application/json' --data @home-fr.json
 
 # List articles (draft or published) for a locale
 curl -sS "$STRAPI/content-manager/collection-types/api::article.article?locale=en&status=draft&pageSize=100" \
   -H "Authorization: Bearer $STRAPI_ADMIN_TOKEN"
 
-# Update an article, then publish it (documentId comes from the list/create response)
+# Update an article, then publish it (documentId comes from the list/create response).
+# Top-level scalar fields can be sent partially; include the full component/relation
+# arrays (tags, authors) when changing those.
 curl -sS -X PUT "$STRAPI/content-manager/collection-types/api::article.article/<documentId>?locale=en" \
   -H "Authorization: Bearer $STRAPI_ADMIN_TOKEN" \
   -H 'Content-Type: application/json' \
