@@ -123,6 +123,30 @@ describe('Strapi schema definitions', () => {
     })
   })
 
+  test('components required by the mappers are required in the schema', () => {
+    const requiredComponents: Record<string, string[]> = {
+      'shared.home-product': ['logo', 'image'],
+      'shared.about-work': ['image'],
+      'api::site-setting.site-setting': ['footer'],
+      'api::home.home': ['hero', 'mission', 'product', 'journal'],
+      'api::about.about': ['hero', 'approach', 'work'],
+      'api::blog-page.blog-page': ['masthead', 'featured', 'archive'],
+      'api::privacy.privacy': ['hero'],
+    }
+
+    for (const [uid, fields] of Object.entries(requiredComponents)) {
+      const attributes =
+        DESIRED_CONTENT_TYPES[uid]?.attributes ?? DESIRED_COMPONENTS[uid]?.attributes
+      expect(attributes, uid).toBeDefined()
+      for (const field of fields) {
+        expect(attributes?.[field], `${uid}.${field}`).toMatchObject({
+          type: 'component',
+          required: true,
+        })
+      }
+    }
+  })
+
   test('site settings expose the social link component with display flags', () => {
     expect(DESIRED_COMPONENTS['shared.social-link']?.attributes.display).toMatchObject({
       type: 'boolean',

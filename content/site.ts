@@ -6,8 +6,6 @@ import type {
   SocialLink,
 } from './types'
 
-export const SITE_URL = 'https://www.itraws.com'
-
 export const siteSettings: Localized<SiteMetaSettings> = {
   en: {
     title: 'Itraws',

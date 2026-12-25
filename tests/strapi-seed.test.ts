@@ -270,6 +270,38 @@ describe('single type seed payloads', () => {
     expect(en.archive).toMatchObject({ heading: 'All posts', readPostLabel: 'Read article' })
   })
 
+  test('single type payloads populate every schema-required component', () => {
+    const siteSetting = buildSiteSettingPayload('en', MEDIA_IDS)
+    const home = buildHomePayload('en', MEDIA_IDS)
+    const about = buildAboutPayload('en', MEDIA_IDS)
+    const products = buildProductsPayload('en', MEDIA_IDS)
+    const blogPage = buildBlogPagePayload('en')
+    const privacy = buildPrivacyPayload('en')
+
+    expect(siteSetting.footer).toBeTruthy()
+    for (const field of ['hero', 'mission', 'product', 'journal']) {
+      expect(home[field], `home.${field}`).toBeTruthy()
+    }
+    expect(home.product).toMatchObject({
+      logo: expect.anything(),
+      image: expect.anything(),
+    })
+    for (const field of ['hero', 'approach', 'work']) {
+      expect(about[field], `about.${field}`).toBeTruthy()
+    }
+    expect(about.work).toMatchObject({ image: expect.anything() })
+    for (const product of Array.isArray(products.products) ? products.products : []) {
+      expect(product).toMatchObject({
+        logo: expect.anything(),
+        image: expect.anything(),
+      })
+    }
+    for (const field of ['masthead', 'featured', 'archive']) {
+      expect(blogPage[field], `blog-page.${field}`).toBeTruthy()
+    }
+    expect(privacy.hero).toBeTruthy()
+  })
+
   test('blog post page chrome keeps share channel order', () => {
     const en = buildBlogPostPagePayload('en')
     const fr = buildBlogPostPagePayload('fr')
