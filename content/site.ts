@@ -1,14 +1,20 @@
-import type { Localized, SiteMetaSettings, SiteNavigation, SocialLink } from './types'
+import type {
+  Localized,
+  SiteFooterContent,
+  SiteMetaSettings,
+  SiteNavigation,
+  SocialLink,
+} from './types'
 
 export const SITE_URL = 'https://www.itraws.com'
 
 export const siteSettings: Localized<SiteMetaSettings> = {
   en: {
     title: 'Itraws',
-    slogan: 'Empowering Africain tech.',
+    slogan: 'Software and business tools for Africa.',
     description:
-      'We research and build solutions that solves problems and empowers African businesses.',
-    keywords: 'web solutions, data',
+      'Itraws develops and markets software and business tools that help Africa succeed.',
+    keywords: 'software, data, business tools, Africa',
     author: 'Itraws',
     metaImage: '/images/og-image.png',
     metaImageWidth: 2039,
@@ -16,10 +22,10 @@ export const siteSettings: Localized<SiteMetaSettings> = {
   },
   fr: {
     title: 'Itraws',
-    slogan: 'Renforcer les capacités techniques des Africains.',
+    slogan: 'Des outils logiciels et métier pour l’Afrique.',
     description:
-      'Nous recherchons et élaborons des solutions qui résolvent les problèmes et renforcent les entreprises africaines.',
-    keywords: 'web solutions, data',
+      'Itraws développe et commercialise des logiciels et des outils métier qui aident l’Afrique à réussir.',
+    keywords: 'logiciels, données, outils métier, Afrique',
     author: 'Itraws',
     metaImage: '/images/og-image.png',
     metaImageWidth: 2039,
@@ -30,21 +36,47 @@ export const siteSettings: Localized<SiteMetaSettings> = {
 export const navigation: Localized<SiteNavigation> = {
   en: {
     main: [
-      { label: 'home', href: '/' },
-      { label: 'about', href: '/about' },
-      { label: 'products', href: '/products' },
-      { label: 'blog', href: '/blog' },
+      { label: 'About', href: '/about' },
+      { label: 'Victoria Analytica', href: '/products' },
+      { label: 'Journal', href: '/blog' },
     ],
-    secondary: [{ label: 'Privacy Policy', href: '/privacy' }],
   },
   fr: {
     main: [
-      { label: 'Acceuil', href: '/' },
       { label: 'À propos', href: '/about' },
-      { label: 'Produits', href: '/products' },
-      { label: 'Blog', href: '/blog' },
+      { label: 'Victoria Analytica', href: '/products' },
+      { label: 'Journal', href: '/blog' },
     ],
-    secondary: [{ label: 'Politique de confidentialité', href: '/privacy' }],
+  },
+}
+
+export const languageLabel: Localized<string> = {
+  en: 'FRANÇAIS',
+  fr: 'ENGLISH',
+}
+
+export const footerContent: Localized<SiteFooterContent> = {
+  en: {
+    tagline: 'Software and business tools for Africa.',
+    slogan: 'Rise Higher.',
+    findLabel: 'FIND ITRAWS',
+    socials: [
+      { label: 'LinkedIn', href: 'https://linkedin.com/company/itraws' },
+      { label: 'GitHub', href: 'https://github.com/itraws' },
+    ],
+    copyright: '© Itraws. All rights reserved.',
+    privacyLink: { label: 'Privacy policy ↗', href: '/privacy' },
+  },
+  fr: {
+    tagline: 'Des outils logiciels et métier pour l’Afrique.',
+    slogan: 'Viser plus haut.',
+    findLabel: 'TROUVER ITRAWS',
+    socials: [
+      { label: 'LinkedIn', href: 'https://linkedin.com/company/itraws' },
+      { label: 'GitHub', href: 'https://github.com/itraws' },
+    ],
+    copyright: '© Itraws. Tous droits réservés.',
+    privacyLink: { label: 'Politique de confidentialité ↗', href: '/privacy' },
   },
 }
 
@@ -75,17 +107,3 @@ export const socialLinks: SocialLink[] = [
     display: true,
   },
 ]
-
-export const uiSettings: Localized<{
-  articlePreviewLink: string
-  copyright: string
-}> = {
-  en: {
-    articlePreviewLink: 'Read more on our blog',
-    copyright: '© 2020 Itraws, All rights reserved.',
-  },
-  fr: {
-    articlePreviewLink: "Plus d'informations sur notre blog",
-    copyright: '© 2020 Itraws, tous droits réservés.',
-  },
-}

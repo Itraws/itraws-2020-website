@@ -10,6 +10,10 @@ export const NUMBER_PER_PAGE = 6
 
 const PREFERRED_CATEGORIES = ['Blog post', 'News', 'Publication', 'Open source', 'Podcast']
 
+// Format tags describe the kind of entry, not its topic, so they should not
+// drive related-post similarity on their own.
+const FORMAT_TAG_SLUGS: Record<string, true> = { 'blog-post': true, news: true }
+
 export function slugify(value: string): string {
   return value
     .toLowerCase()
@@ -134,11 +138,14 @@ export function getRelatedPosts(slug: string, limit = 3): BlogPost[] {
   const current = all.find((post) => post.slug === slug)
   if (!current) return all.slice(0, Math.max(0, limit))
 
-  const currentTagSlugs = new Set(current.tags.map((tag) => tag.slug))
-  const currentFirstTag = current.tags[0]?.slug
+  const currentTagSlugs = new Set(
+    current.tags.map((tag) => tag.slug).filter((slug) => !FORMAT_TAG_SLUGS[slug]),
+  )
+  const currentFirstTag = current.tags.find((tag) => !FORMAT_TAG_SLUGS[tag.slug])?.slug
 
   const score = (post: BlogPost): number => {
-    const sameFirstTag = Boolean(currentFirstTag && post.tags[0]?.slug === currentFirstTag)
+    const candidateFirstTag = post.tags.find((tag) => !FORMAT_TAG_SLUGS[tag.slug])?.slug
+    const sameFirstTag = Boolean(currentFirstTag && candidateFirstTag === currentFirstTag)
     const sharesTag = post.tags.some((tag) => currentTagSlugs.has(tag.slug))
     return (sameFirstTag ? 2 : 0) + (sharesTag ? 1 : 0)
   }

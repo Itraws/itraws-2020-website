@@ -1,36 +1,6 @@
 import type { Locale } from '@/content/types'
 import { DEFAULT_LOCALE } from './locale'
 
-const MONTHS_EN = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-]
-
-function ordinal(day: number): string {
-  const mod100 = day % 100
-  if (mod100 >= 11 && mod100 <= 13) return 'th'
-  switch (day % 10) {
-    case 1:
-      return 'st'
-    case 2:
-      return 'nd'
-    case 3:
-      return 'rd'
-    default:
-      return 'th'
-  }
-}
-
 export function formatPostDate(
   value: string | number | Date | null | undefined,
   locale: Locale = DEFAULT_LOCALE,
@@ -39,20 +9,14 @@ export function formatPostDate(
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return ''
 
-  if (locale === 'fr') {
-    const formatted = new Intl.DateTimeFormat('fr-FR', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(date)
-    return formatted.replace(/\.$/, '')
-  }
+  const formatted = new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-US', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date)
 
-  const month = MONTHS_EN[date.getUTCMonth()] ?? ''
-  const day = date.getUTCDate()
-  const year = date.getUTCFullYear()
-  return `${month} ${day}${ordinal(day)} ${year}`
+  return formatted.replace(/\./g, '')
 }
 
 export function authorInitials(name: string): string {

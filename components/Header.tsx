@@ -1,10 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import { Menu, X } from 'lucide-react'
 import { Link, usePathname } from '@/i18n/navigation'
-import { navigation } from '@/content/site'
+import BrandLogo from '@/components/BrandLogo'
+import { languageLabel, navigation } from '@/content/site'
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/locale'
+import { cn } from '@/lib/utils'
 import type { Locale } from '@/content/types'
 
 export default function Header() {
@@ -15,80 +18,118 @@ export default function Header() {
 
   const items = navigation[locale].main
   const otherLocale: Locale = LOCALES.find((item) => item !== locale) ?? DEFAULT_LOCALE
-  const closeMenu = () => setOpen(false)
+  const isHome = pathname === '/'
+  const activeHref = items.find(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+  )?.href
+
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4 sm:px-6">
+    <header className="sticky top-0 z-40 bg-smoke">
+      <div className="mx-auto flex h-[84px] w-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 2xl:px-0">
         <Link
           href="/"
-          onClick={closeMenu}
-          className="text-lg font-bold tracking-tight text-slate-900"
+          onClick={() => setOpen(false)}
+          className="relative flex shrink-0 items-center"
         >
-          Itraws
+          <BrandLogo height={26.25} />
+          {isHome ? (
+            <span
+              aria-hidden="true"
+              className="absolute top-full left-0 mt-[7px] h-[3px] w-[145px] bg-ink"
+            />
+          ) : null}
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 sm:flex">
-          {items.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav
+          aria-label={t('primaryLabel')}
+          className="hidden items-center gap-6 md:flex lg:gap-[42px]"
+        >
+          {items.map((item) => {
+            const active = item.href === activeHref
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'font-sans text-[16px] leading-[1.4] tracking-[-0.02em] whitespace-nowrap text-ink transition-colors hover:text-peru',
+                  active && 'font-bold underline decoration-2 underline-offset-[3px]',
+                )}
+              >
+                {item.label}
+              </Link>
+            )
+          })}
+        </nav>
+
+        <div className="flex items-center gap-3">
           <Link
             href={pathname}
             locale={otherLocale}
-            className="ml-2 rounded border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+            aria-label={t('languageSwitchLabel')}
+            className="flex items-center gap-[12px] font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink sm:min-w-[174px] sm:justify-end"
           >
-            {t('language')}
+            <span>{languageLabel[locale]}</span>
+            <span aria-hidden="true" className="text-[16px] leading-none">
+              ↗
+            </span>
           </Link>
-        </nav>
-
-        <button
-          type="button"
-          className="rounded border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 sm:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-navigation"
-          onClick={() => setOpen((value) => !value)}
-        >
-          {t('menu')}
-        </button>
+          <button
+            type="button"
+            className="inline-flex size-[40px] shrink-0 items-center justify-center rounded border border-tan bg-white text-ink transition-colors hover:bg-smoke md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
+            aria-label={open ? t('close') : t('menu')}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? (
+              <X className="size-5" aria-hidden="true" />
+            ) : (
+              <Menu className="size-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       {open ? (
         <nav
           id="mobile-navigation"
-          aria-label="Mobile"
-          className="border-t border-slate-200 px-5 py-3 sm:hidden"
+          aria-label={t('mobileLabel')}
+          className="border-t border-wheat bg-smoke px-5 py-3 sm:px-8 md:hidden"
         >
-          <ul className="flex flex-col gap-1">
-            {items.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={closeMenu}
-                  className="block rounded px-2 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link
-                href={pathname}
-                locale={otherLocale}
-                onClick={closeMenu}
-                className="block rounded px-2 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-              >
-                {t('language')}
-              </Link>
-            </li>
+          <ul className="flex flex-col">
+            {items.map((item) => {
+              const active = item.href === activeHref
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'flex min-h-[48px] items-center border-b border-wheat/60 font-sans text-[18px] leading-[1.4] tracking-[-0.02em] text-ink',
+                      active && 'font-bold underline decoration-2 underline-offset-[3px]',
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
         </nav>
       ) : null}
+
+      <div aria-hidden="true" className="h-px w-full bg-wheat" />
     </header>
   )
 }

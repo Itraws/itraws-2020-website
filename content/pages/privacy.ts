@@ -5,6 +5,7 @@ export const privacyContent: Localized<PrivacyContent> = {
     metaTitle: 'Privacy Policy - Itraws',
     metaDescription: 'We value your privacy and trust.',
     hero: {
+      kicker: 'LEGAL / PRIVACY',
       headline: 'Privacy Policy',
       text: 'We value your privacy and trust.',
     },
@@ -16,6 +17,7 @@ export const privacyContent: Localized<PrivacyContent> = {
     metaDescription:
       'Nous accordons une grande importance à votre vie privée et à votre confiance.',
     hero: {
+      kicker: 'LÉGAL / CONFIDENTIALITÉ',
       headline: 'Politique de confidentialité',
       text: 'Nous accordons une grande importance à votre vie privée et à votre confiance.',
     },

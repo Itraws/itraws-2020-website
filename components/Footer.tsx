@@ -1,46 +1,56 @@
-import { Container } from 'craft-ds/ds'
 import { Link } from '@/i18n/navigation'
-import { navigation, socialLinks, uiSettings } from '@/content/site'
+import BrandLogo from '@/components/BrandLogo'
+import PageContainer from '@/components/PageContainer'
+import { footerContent } from '@/content/site'
 import type { Locale } from '@/content/types'
 
 export default function Footer({ locale }: { locale: Locale }) {
-  const secondary = navigation[locale].secondary
-  const visibleSocials = socialLinks.filter((social) => social.display)
+  const content = footerContent[locale]
 
   return (
-    <footer className="border-t border-slate-200 bg-slate-50">
-      <Container className="p-0 px-5 py-10 sm:p-0 sm:px-6 sm:py-10">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <Link href="/" className="text-base font-bold tracking-tight text-slate-900">
-            Itraws
-          </Link>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
-            {visibleSocials.map((social) => (
-              <li key={social.name}>
-                <a
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-slate-900"
-                >
-                  {social.name}
-                </a>
-              </li>
-            ))}
-          </ul>
+    <footer className="bg-ink text-white">
+      <PageContainer className="flex flex-col gap-[34px] py-12">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col items-start gap-[18px]">
+            <BrandLogo variant="light" height={32.22} />
+            <p className="type-body text-wheat">{content.tagline}</p>
+          </div>
+
+          <p className="font-display text-[32px] leading-[0.95] tracking-[-0.02em] text-white capitalize sm:text-[40px] xl:text-[48px]">
+            {content.slogan}
+          </p>
+
+          <div className="flex flex-col items-start gap-[11px]">
+            <p className="type-label text-wheat">{content.findLabel}</p>
+            <ul className="flex items-start gap-[22px] font-sans text-[16px] leading-[1.4] tracking-[-0.02em] text-white">
+              {content.socials.map((social) => (
+                <li key={social.href}>
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-wheat"
+                  >
+                    {social.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <p className="mt-6 text-sm text-slate-500">
-          {uiSettings[locale].copyright}
-          {secondary.map((item) => (
-            <span key={item.href}>
-              {' / '}
-              <Link href={item.href} className="underline underline-offset-2 hover:text-slate-800">
-                {item.label}
-              </Link>
-            </span>
-          ))}
-        </p>
-      </Container>
+
+        <div aria-hidden="true" className="h-px w-full bg-grey" />
+
+        <div className="flex flex-col gap-2 font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-wheat uppercase sm:flex-row sm:items-center sm:justify-between">
+          <p>{content.copyright}</p>
+          <Link
+            href={content.privacyLink.href}
+            className="self-start transition-colors hover:text-white sm:self-auto"
+          >
+            {content.privacyLink.label}
+          </Link>
+        </div>
+      </PageContainer>
     </footer>
   )
 }

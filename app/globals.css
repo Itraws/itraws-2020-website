@@ -369,3 +369,118 @@
   font-weight: var(--text-data--font-weight);
   text-transform: uppercase;
 }
+
+/* ---------------------------------------------------------------------------
+ * Journal article body — Figma "Blog - Post" reading column.
+ * Layered over craft-ds `.ds-prose` so Markdown renders with the brand type.
+ * ------------------------------------------------------------------------- */
+.ds-prose.prose-journal {
+  color: var(--brand-black);
+  font-family: var(--font-sans);
+  letter-spacing: -0.004em;
+}
+
+.ds-prose.prose-journal > :not([hidden]) ~ :not([hidden]) {
+  margin-block-start: 1.2rem;
+}
+
+.ds-prose.prose-journal > :not([hidden]) ~ :is(h1, h2, h3, h4):not([hidden]) {
+  margin-block-start: 2.375rem;
+}
+
+.ds-prose.prose-journal p,
+.ds-prose.prose-journal li {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  letter-spacing: -0.004em;
+  color: var(--brand-black);
+}
+
+.ds-prose.prose-journal h1,
+.ds-prose.prose-journal h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  text-transform: capitalize;
+  color: var(--brand-black);
+}
+
+.ds-prose.prose-journal h3,
+.ds-prose.prose-journal h4 {
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: var(--brand-black);
+}
+
+@media (min-width: 1280px) {
+  .ds-prose.prose-journal p,
+  .ds-prose.prose-journal li {
+    font-size: 1.25rem;
+    line-height: 2rem;
+  }
+
+  .ds-prose.prose-journal h1,
+  .ds-prose.prose-journal h2 {
+    font-size: 2.5rem;
+    line-height: 2.9375rem;
+  }
+}
+
+.ds-prose.prose-journal ul,
+.ds-prose.prose-journal ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-block: 0;
+}
+
+.ds-prose.prose-journal ul > li::before {
+  top: 0.7em;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  background-color: var(--brand-tomato);
+}
+
+.ds-prose.prose-journal li::marker {
+  color: var(--brand-tomato);
+}
+
+.ds-prose.prose-journal strong {
+  font-weight: 700;
+}
+
+.ds-prose.prose-journal a {
+  color: var(--brand-peru);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ds-prose.prose-journal blockquote {
+  margin-block: 1.5rem;
+  padding-inline-start: 1.25rem;
+  padding-block: 0.25rem;
+  border-inline-start: 3px solid var(--brand-tomato);
+  background-color: transparent;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  color: var(--brand-black);
+}
+
+.ds-prose.prose-journal blockquote p {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.ds-prose.prose-journal hr,
+.ds-prose.prose-journal p:has(> hr) {
+  margin-block: 2.5rem;
+  border: 0;
+  border-block-start: 1px solid var(--brand-wheat);
+}

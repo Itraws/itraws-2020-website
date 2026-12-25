@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { setRequestLocale } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
-import Hero from '@/components/Hero'
-import ArticlesPreview from '@/components/ArticlesPreview'
-import NewsletterForm from '@/components/NewsletterForm'
+import PageContainer from '@/components/PageContainer'
+import PhotoPanel from '@/components/PhotoPanel'
+import AfricaMapPanel from '@/components/AfricaMapPanel'
+import SectionKicker from '@/components/SectionKicker'
+import JournalCard from '@/components/JournalCard'
+import { Button } from '@/components/ui/button'
 import { homeContent } from '@/content/pages/home'
-import { uiSettings } from '@/content/site'
 import { getLatestPosts } from '@/lib/posts'
 import { resolveLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
@@ -34,53 +36,124 @@ export default async function HomePage({ params }: HomePageProps) {
 
   const content = homeContent[locale]
   const latestPosts = getLatestPosts(3)
-  const tArticles = await getTranslations('articles')
 
   return (
     <>
-      <Hero
-        headline={content.hero.headline}
-        text={content.hero.text}
-        button={content.hero.button}
-      />
-
-      <section className="mx-auto max-w-5xl px-5 py-12 sm:px-6 sm:py-16">
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-lg border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-              {content.cardOne.headline}
-            </h2>
-            <p className="mt-3 text-slate-600">{content.cardOne.text}</p>
-            <ul className="mt-5 flex flex-wrap gap-3">
-              {content.cardOne.links.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="inline-flex rounded border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    {link.label} &rarr;
+      <section className="bg-smoke pt-10 pb-12 lg:pt-[54px] lg:pb-[66px]">
+        <PageContainer>
+          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-8 xl:gap-12 2xl:gap-[72px]">
+            <div className="flex w-full min-w-0 flex-col items-start gap-[30px] lg:w-auto lg:flex-[650_1_0%]">
+              <SectionKicker label={content.hero.kicker} />
+              <h1 className="font-display text-[44px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[64px] md:text-[76px] xl:text-[96px]">
+                {content.hero.headline}
+              </h1>
+              <p className="font-sans text-[20px] leading-[1.16] tracking-[-0.02em] text-grey sm:text-[24px] lg:max-w-[475px]">
+                {content.hero.description}
+              </p>
+              <div className="flex flex-wrap items-start gap-[14px]">
+                <Button asChild>
+                  <Link href={content.hero.primaryAction.href}>
+                    {content.hero.primaryAction.label}
                   </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+                </Button>
+                <Button asChild variant="secondary" className="border-transparent hover:bg-smoke">
+                  <Link href={content.hero.secondaryAction.href}>
+                    {content.hero.secondaryAction.label}
+                  </Link>
+                </Button>
+              </div>
+            </div>
 
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 sm:p-8">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-              {content.cardTwo.headline}
-            </h2>
-            <p className="mt-3 text-slate-600">{content.cardTwo.text}</p>
-            <NewsletterForm submitLabel={content.cardTwo.subscribeLabel} />
+            <PhotoPanel
+              image={content.hero.image}
+              width={1920}
+              height={1277}
+              preload
+              hero
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="h-[320px] w-full sm:h-[420px] lg:h-auto lg:w-auto lg:flex-[718_1_0%] lg:aspect-[718/600]"
+            />
           </div>
-        </div>
+        </PageContainer>
       </section>
 
-      <ArticlesPreview
-        locale={locale}
-        posts={latestPosts}
-        heading={tArticles('heading')}
-        linkLabel={uiSettings[locale].articlePreviewLink}
-      />
+      <section className="bg-white py-14 lg:py-[88px]">
+        <PageContainer>
+          <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[610fr_718fr] lg:items-center lg:gap-8 xl:gap-12 2xl:gap-[112px]">
+            <AfricaMapPanel alt={content.mission.mapAlt} caption={content.mission.mapCaption} />
+
+            <div className="flex w-full min-w-0 flex-col items-start gap-[22px]">
+              <SectionKicker label={content.mission.kicker} />
+              <h2 className="font-display text-[32px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[44px] md:text-[52px] xl:text-[64px] lg:max-w-[680px]">
+                {content.mission.headline}
+              </h2>
+              <p className="font-sans text-[20px] leading-[1.16] tracking-[-0.02em] text-grey sm:text-[24px] lg:max-w-[600px]">
+                {content.mission.description}
+              </p>
+              <ul className="flex flex-col items-start gap-[12px] pt-[8px]">
+                {content.mission.principles.map((principle) => (
+                  <li key={principle.index} className="flex items-center gap-[15px]">
+                    <span className="type-label w-4 text-saddle-brown">{principle.index}</span>
+                    <span className="type-body text-ink">{principle.title}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </PageContainer>
+      </section>
+
+      <section className="bg-ink py-14 lg:py-[76px]">
+        <PageContainer>
+          <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[600fr_748fr] lg:items-center lg:gap-8 xl:gap-12 2xl:gap-[92px]">
+            <div className="flex w-full min-w-0 flex-col items-start gap-[24px]">
+              <SectionKicker label={content.product.kicker} tone="dark" />
+              <h2 className="font-display text-[40px] leading-[0.95] tracking-[-0.02em] text-white sm:text-[56px] md:text-[68px] xl:text-[80px]">
+                {content.product.name}
+              </h2>
+              <p className="font-sans text-[20px] leading-[1.16] tracking-[-0.02em] text-wheat sm:text-[24px] lg:max-w-[506px]">
+                {content.product.description}
+              </p>
+              <div className="flex items-start pt-[6px]">
+                <Button asChild variant="yellow">
+                  <Link href={content.product.action.href}>{content.product.action.label}</Link>
+                </Button>
+              </div>
+            </div>
+
+            <PhotoPanel
+              image={content.product.image}
+              width={1920}
+              height={1280}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="h-[300px] w-full sm:h-[380px] lg:h-auto lg:w-auto lg:aspect-[748/416]"
+            />
+          </div>
+        </PageContainer>
+      </section>
+
+      <section className="bg-smoke pt-14 pb-16 lg:pt-[83px] lg:pb-[90px]">
+        <PageContainer className="flex flex-col gap-[30px]">
+          <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="flex flex-col items-start gap-[14px]">
+              <SectionKicker label={content.journal.kicker} />
+              <h2 className="font-display text-[32px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[44px] md:text-[52px] xl:text-[64px]">
+                {content.journal.heading}
+              </h2>
+              <p className="type-body text-grey">{content.journal.deck}</p>
+            </div>
+            <Button asChild className="shrink-0">
+              <Link href={content.journal.action.href}>{content.journal.action.label}</Link>
+            </Button>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {latestPosts.map((post) => (
+              <JournalCard key={post.slug} post={post} locale={locale} />
+            ))}
+          </div>
+        </PageContainer>
+      </section>
     </>
   )
 }

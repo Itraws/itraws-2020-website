@@ -1,43 +1,17 @@
 {
   "nav": {
     "menu": "Menu",
-    "language": "Français"
-  },
-  "articles": {
-    "heading": "Latest articles",
-    "relatedHeading": "Related articles"
-  },
-  "newsletter": {
-    "nameLabel": "Name",
-    "namePlaceholder": "Enter your Name",
-    "emailLabel": "Email",
-    "emailPlaceholder": "Enter Your Email...",
-    "honeypotLabel": "Website",
-    "submit": "Subscribe",
-    "submitting": "Subscribing...",
-    "success": "Thank you for subscribing.",
-    "error": "Subscription failed. Please try again later.",
-    "invalidName": "Please enter your name.",
-    "invalidEmail": "Please enter a valid email address."
-  },
-  "blog": {
-    "title": "Blog",
-    "introduction": "Notes on our products, engineering and the way we work.",
-    "featured": "Featured",
-    "readPost": "Read article",
-    "searchLabel": "Search",
-    "searchPlaceholder": "Search articles",
-    "postCount": "{count, plural, one {# article} other {# articles}}",
-    "empty": "No articles match your search.",
-    "author": "author",
-    "authors": "authors",
-    "share": "Share",
-    "breadcrumb": "Blog"
+    "close": "Close menu",
+    "primaryLabel": "Primary",
+    "mobileLabel": "Mobile",
+    "languageSwitchLabel": "Switch language"
   },
   "notFound": {
     "title": "Page not found",
     "code": "404",
     "headline": "Oopsss",
-    "message": "The page you are looking for could not be found."
+    "message": "The page you are looking for could not be found.",
+    "homeLabel": "Back to home",
+    "blogLabel": "Read the blog"
   }
 }
