@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { formatPostDate } from '@/lib/format'
+import { lookupOwn } from '@/lib/lookup'
 import type { BlogPageContent, BlogPostSummary, Locale } from '@/content/types'
 
 interface PostCardProps {
@@ -12,7 +13,7 @@ interface PostCardProps {
 
 export default function PostCard({ post, locale, categoryLabels, readPostLabel }: PostCardProps) {
   const href = `/blog/${post.slug}`
-  const labelFor = (name: string) => categoryLabels[name] ?? name
+  const labelFor = (name: string) => lookupOwn(categoryLabels, name) ?? name
   const primaryTag = post.tags[0]
   const secondaryTag = post.tags[1]
 

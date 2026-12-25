@@ -189,6 +189,10 @@ export interface NavigationItem {
   href: string
 }
 
+export interface FooterSocialLink extends NavigationItem {
+  display: boolean
+}
+
 export interface SiteNavigation {
   main: NavigationItem[]
 }
@@ -197,7 +201,7 @@ export interface SiteFooterContent {
   tagline: string
   slogan: string
   findLabel: string
-  socials: NavigationItem[]
+  socials: FooterSocialLink[]
   copyright: string
   privacyLink: PageLink
 }

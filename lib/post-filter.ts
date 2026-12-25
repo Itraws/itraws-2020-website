@@ -1,4 +1,5 @@
 import type { BlogPostSummary, PostFilters } from '@/content/types'
+import { lookupOwn } from '@/lib/lookup'
 
 export const ALL_CATEGORY = 'All'
 
@@ -12,8 +13,8 @@ export function matchesPost(post: BlogPostSummary, filters: PostFilters = {}): b
     post.excerpt.toLowerCase().includes(search) ||
     post.tags.some((tag) => {
       const canonicalName = tag.canonicalName ?? ''
-      const nameLabel = filters.tagLabels?.[tag.name]
-      const canonicalLabel = canonicalName ? filters.tagLabels?.[canonicalName] : undefined
+      const nameLabel = lookupOwn(filters.tagLabels, tag.name)
+      const canonicalLabel = canonicalName ? lookupOwn(filters.tagLabels, canonicalName) : undefined
       return (
         tag.name.toLowerCase().includes(search) ||
         tag.slug.toLowerCase().includes(search) ||
@@ -28,8 +29,8 @@ export function matchesPost(post: BlogPostSummary, filters: PostFilters = {}): b
     ? [
         firstTag.name,
         firstTag.canonicalName,
-        filters.tagLabels?.[firstTag.name],
-        firstTag.canonicalName ? filters.tagLabels?.[firstTag.canonicalName] : undefined,
+        lookupOwn(filters.tagLabels, firstTag.name),
+        firstTag.canonicalName ? lookupOwn(filters.tagLabels, firstTag.canonicalName) : undefined,
       ]
         .filter((value): value is string => Boolean(value))
         .map((value) => value.toLowerCase())

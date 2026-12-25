@@ -159,7 +159,7 @@ export interface StrapiSiteFooter {
   slogan?: string | null
   findLabel?: string | null
   copyright?: string | null
-  socials?: StrapiLink[] | null
+  socials?: StrapiSocialLink[] | null
   privacyLink?: StrapiLink | null
 }
 

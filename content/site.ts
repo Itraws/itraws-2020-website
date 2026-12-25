@@ -61,8 +61,8 @@ export const footerContent: Localized<SiteFooterContent> = {
     slogan: 'Rise Higher.',
     findLabel: 'FIND ITRAWS',
     socials: [
-      { label: 'LinkedIn', href: 'https://linkedin.com/company/itraws' },
-      { label: 'GitHub', href: 'https://github.com/itraws' },
+      { label: 'LinkedIn', href: 'https://linkedin.com/company/itraws', display: true },
+      { label: 'GitHub', href: 'https://github.com/itraws', display: true },
     ],
     copyright: '© Itraws. All rights reserved.',
     privacyLink: { label: 'Privacy policy ↗', href: '/privacy' },
@@ -72,8 +72,8 @@ export const footerContent: Localized<SiteFooterContent> = {
     slogan: 'Viser plus haut.',
     findLabel: 'TROUVER ITRAWS',
     socials: [
-      { label: 'LinkedIn', href: 'https://linkedin.com/company/itraws' },
-      { label: 'GitHub', href: 'https://github.com/itraws' },
+      { label: 'LinkedIn', href: 'https://linkedin.com/company/itraws', display: true },
+      { label: 'GitHub', href: 'https://github.com/itraws', display: true },
     ],
     copyright: '© Itraws. Tous droits réservés.',
     privacyLink: { label: 'Politique de confidentialité ↗', href: '/privacy' },
