@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
 import { navigation } from '@/content/site'
+import { DEFAULT_LOCALE, LOCALES } from '@/lib/locale'
 import type { Locale } from '@/content/types'
 
 export default function Header() {
@@ -13,7 +14,7 @@ export default function Header() {
   const [open, setOpen] = useState(false)
 
   const items = navigation[locale].main
-  const otherLocale: Locale = locale === 'en' ? 'fr' : 'en'
+  const otherLocale: Locale = LOCALES.find((item) => item !== locale) ?? DEFAULT_LOCALE
   const closeMenu = () => setOpen(false)
 
   return (

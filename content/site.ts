@@ -89,5 +89,3 @@ export const uiSettings: Localized<{
     copyright: '© 2020 Itraws, tous droits réservés.',
   },
 }
-
-export const blogArticlePreviewDisplay = true

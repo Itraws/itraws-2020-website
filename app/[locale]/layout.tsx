@@ -7,7 +7,7 @@ import '../globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { routing } from '@/i18n/routing'
-import { isLocale } from '@/lib/locale'
+import { DEFAULT_LOCALE, isLocale } from '@/lib/locale'
 import { SITE_URL, absoluteUrl } from '@/lib/seo'
 import { siteSettings, socialLinks } from '@/content/site'
 import type { Locale } from '@/content/types'
@@ -50,7 +50,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>
 }): Promise<Metadata> {
   const { locale: rawLocale } = await params
-  const locale = isLocale(rawLocale) ? rawLocale : 'en'
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE
   const meta = siteSettings[locale]
   const image = {
     url: absoluteUrl(meta.metaImage),

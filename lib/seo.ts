@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
 import { SITE_URL, siteSettings } from '@/content/site'
 import type { Locale } from '@/content/types'
+import { DEFAULT_LOCALE, LOCALES } from './locale'
 
 export { SITE_URL }
 
 export function localizedPath(locale: Locale, path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`
-  if (locale === 'en') return normalized
-  if (normalized === '/') return '/fr'
-  return `/fr${normalized}`
+  if (locale === DEFAULT_LOCALE) return normalized
+  if (normalized === '/') return `/${locale}`
+  return `/${locale}${normalized}`
 }
 
 export function absoluteUrl(path: string): string {
@@ -80,10 +81,9 @@ export function buildPageMetadata({
     authors: [{ name: meta.author }],
     alternates: {
       canonical,
-      languages: {
-        en: absoluteLocalizedUrl('en', path),
-        fr: absoluteLocalizedUrl('fr', path),
-      },
+      languages: Object.fromEntries(
+        LOCALES.map((code) => [code, absoluteLocalizedUrl(code, path)]),
+      ),
     },
     openGraph,
     twitter: {

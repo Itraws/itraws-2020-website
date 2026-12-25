@@ -1,4 +1,5 @@
 import type { Locale } from '@/content/types'
+import { DEFAULT_LOCALE } from './locale'
 
 const MONTHS_EN = [
   'Jan',
@@ -32,7 +33,7 @@ function ordinal(day: number): string {
 
 export function formatPostDate(
   value: string | number | Date | null | undefined,
-  locale: Locale = 'en',
+  locale: Locale = DEFAULT_LOCALE,
 ): string {
   if (!value) return ''
   const date = value instanceof Date ? value : new Date(value)

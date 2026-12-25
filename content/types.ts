@@ -1,4 +1,6 @@
-export type Locale = 'en' | 'fr'
+import type { AppLocale } from '@/i18n/routing'
+
+export type Locale = AppLocale
 
 export type Localized<T> = Record<Locale, T>
 

@@ -1,10 +1,11 @@
+import { routing } from '@/i18n/routing'
 import type { Locale } from '@/content/types'
 
-export const LOCALES: readonly Locale[] = ['en', 'fr']
-export const DEFAULT_LOCALE: Locale = 'en'
+export const LOCALES: readonly Locale[] = routing.locales
+export const DEFAULT_LOCALE: Locale = routing.defaultLocale
 
 export function isLocale(value: string): value is Locale {
-  return value === 'en' || value === 'fr'
+  return (LOCALES as readonly string[]).includes(value)
 }
 
 export function resolveLocale(value: string): Locale {

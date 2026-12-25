@@ -6,7 +6,7 @@ import Markdown from '@/components/Markdown'
 import ArticlesPreview from '@/components/ArticlesPreview'
 import { siteSettings, uiSettings } from '@/content/site'
 import { authorInitials, formatPostDate } from '@/lib/format'
-import { LOCALES, resolveLocale } from '@/lib/locale'
+import { resolveLocale } from '@/lib/locale'
 import { getAllPosts, getPostBySlug, getRelatedPosts } from '@/lib/posts'
 import { absoluteLocalizedUrl, buildPageMetadata } from '@/lib/seo'
 
@@ -15,8 +15,7 @@ interface BlogPostPageProps {
 }
 
 export function generateStaticParams() {
-  const posts = getAllPosts()
-  return LOCALES.flatMap((locale) => posts.map((post) => ({ locale, slug: post.slug })))
+  return getAllPosts().map((post) => ({ slug: post.slug }))
 }
 
 export const dynamicParams = false
