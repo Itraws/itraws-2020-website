@@ -26,8 +26,8 @@ export default function BlogArchive({
   const [category, setCategory] = useState(ALL_CATEGORY)
 
   const filtered = useMemo(
-    () => filterPostsList(posts, { search, category }),
-    [posts, search, category],
+    () => filterPostsList(posts, { search, category, tagLabels: categoryLabels }),
+    [posts, search, category, categoryLabels],
   )
 
   const countLabel = `${String(filtered.length).padStart(2, '0')} ${labels.postsCountLabel}`

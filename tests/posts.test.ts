@@ -10,6 +10,7 @@ import {
   getRelatedPosts,
   parsePost,
 } from '../lib/posts'
+import { blogPageContent } from '../content/pages/blog'
 
 describe('blog content loaders', () => {
   test('loads all 8 posts with unique slugs', () => {
@@ -116,6 +117,41 @@ describe('blog content loaders', () => {
       'introducing-victoria-analytica',
       'golooka-discovery-for-local-commerce',
     ])
+  })
+
+  test('searches localized tag labels alongside canonical tag names', () => {
+    const tagLabels = blogPageContent.fr.categoryLabels
+
+    expect(filterPosts({ search: 'Ingénierie', tagLabels }).map((post) => post.slug)).toEqual([
+      'open-source-at-itraws',
+      'designing-resilient-data-pipelines',
+    ])
+    expect(filterPosts({ search: 'Produit', tagLabels }).map((post) => post.slug)).toEqual([
+      'introducing-victoria-analytica',
+      'golooka-discovery-for-local-commerce',
+    ])
+    expect(filterPosts({ search: 'Actualités', tagLabels }).map((post) => post.slug)).toEqual([
+      'building-infrastructural-technology-for-africa',
+      'golooka-discovery-for-local-commerce',
+    ])
+    expect(
+      filterPosts({ search: 'Ingénierie', category: 'Open source', tagLabels }).map(
+        (post) => post.slug,
+      ),
+    ).toEqual(['open-source-at-itraws'])
+    expect(filterPosts({ search: 'engineering', tagLabels }).map((post) => post.slug)).toEqual([
+      'open-source-at-itraws',
+      'designing-resilient-data-pipelines',
+    ])
+  })
+
+  test('searches canonical tag names with English labels unchanged', () => {
+    const tagLabels = blogPageContent.en.categoryLabels
+    expect(filterPosts({ search: 'Engineering', tagLabels }).map((post) => post.slug)).toEqual([
+      'open-source-at-itraws',
+      'designing-resilient-data-pipelines',
+    ])
+    expect(filterPosts({ search: 'Produit', tagLabels })).toHaveLength(0)
   })
 
   test('combines search and category filters', () => {

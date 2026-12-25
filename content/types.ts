@@ -231,4 +231,5 @@ export interface BlogPostsPage {
 export interface PostFilters {
   search?: string
   category?: string
+  tagLabels?: Record<string, string>
 }
