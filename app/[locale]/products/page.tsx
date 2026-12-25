@@ -39,7 +39,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
         <PageContainer className="flex flex-col gap-[28px]">
           <Link
             href={content.backLink.href}
-            className="flex items-start self-start font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink"
+            className="text-trim -my-2 block self-start py-2 font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink"
           >
             {content.backLink.label}
           </Link>
@@ -48,9 +48,9 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
             <div className="flex w-full min-w-0 flex-col items-start gap-[24px]">
               <p className="flex items-center gap-[12px] font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
                 <span aria-hidden="true" className="h-[3px] w-6 shrink-0 bg-tomato" />
-                {content.hero.category}
+                <span className="text-trim">{content.hero.category}</span>
               </p>
-              <h1 className="font-display text-[44px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[64px] md:text-[76px] xl:text-[96px]">
+              <h1 className="text-trim font-display text-[44px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[64px] md:text-[76px] xl:text-[96px]">
                 {content.hero.title}
               </h1>
               <p className="font-sans text-[20px] leading-[1.16] tracking-[-0.02em] text-grey sm:text-[24px] lg:max-w-[506px]">
@@ -87,7 +87,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
         <PageContainer>
           <div className="flex flex-col gap-8 xl:flex-row xl:items-start xl:gap-[68px]">
             <div className="flex w-full flex-col items-start gap-[15px] xl:w-[332px] xl:shrink-0">
-              <p className="font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
+              <p className="text-trim font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
                 {content.overview.label}
               </p>
               <h2 className="font-display text-[32px] leading-[0.95] tracking-[-0.02em] text-ink capitalize sm:text-[38px] xl:text-[48px]">
@@ -99,7 +99,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
               {content.overview.benefits.map((benefit) => (
                 <div key={benefit.index} className="flex flex-col items-start gap-[14px]">
                   <div aria-hidden="true" className="h-px w-full bg-wheat" />
-                  <p className="font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
+                  <p className="text-trim font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
                     {benefit.index}
                   </p>
                   <div className="flex flex-col items-start gap-[8px] tracking-[-0.02em]">
@@ -119,7 +119,7 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
         <PageContainer>
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col items-start gap-[8px]">
-              <p className="font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
+              <p className="text-trim font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
                 {content.journal.label}
               </p>
               <p className="font-sans text-[24px] leading-[1.16] font-bold tracking-[-0.02em] text-ink">

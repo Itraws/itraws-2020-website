@@ -30,7 +30,7 @@ const buttonVariants = cva(
     },
     compoundVariants: [
       { variant: 'icon', class: 'size-[40px] p-0' },
-      { variant: 'link', class: 'h-auto border-0 bg-transparent p-0' },
+      { variant: 'link', class: 'h-auto min-h-[24px] border-0 bg-transparent p-0' },
     ],
     defaultVariants: {
       variant: 'default',

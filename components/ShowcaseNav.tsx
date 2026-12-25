@@ -25,7 +25,7 @@ export default function ShowcaseNav({ locale }: { locale: Locale }) {
       <ul className="hidden items-center gap-[42px] text-body text-ink md:flex">
         {LINKS.map((item) => (
           <li key={item.href}>
-            <Link href={item.href} className="transition-colors hover:text-peru">
+            <Link href={item.href} className="py-2 transition-colors hover:text-peru">
               {item.label}
             </Link>
           </li>
@@ -34,7 +34,7 @@ export default function ShowcaseNav({ locale }: { locale: Locale }) {
       <Link
         href="/design-system"
         locale={otherLocale}
-        className="type-label text-ink transition-colors hover:text-peru"
+        className="type-label flex min-h-[44px] items-center text-ink transition-colors hover:text-peru"
       >
         {languageLabel} ↗
       </Link>

@@ -18,7 +18,7 @@ export default function JournalCard({ post, locale }: JournalCardProps) {
   return (
     <article className="flex h-full min-h-[280px] flex-col items-start justify-between gap-6 rounded-journal border border-wheat bg-white px-[28px] py-[26px]">
       <div className="flex w-full flex-col items-start gap-[14px]">
-        <p className="font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
+        <p className="text-trim font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
           {categoryLabel}
         </p>
         <h3 className="font-sans text-[24px] leading-[1.16] font-bold tracking-[-0.02em] text-ink">

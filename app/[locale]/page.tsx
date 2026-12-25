@@ -44,7 +44,7 @@ export default async function HomePage({ params }: HomePageProps) {
           <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-8 xl:gap-12 2xl:gap-[72px]">
             <div className="flex w-full min-w-0 flex-col items-start gap-[30px] lg:w-auto lg:flex-[650_1_0%]">
               <SectionKicker label={content.hero.kicker} />
-              <h1 className="font-display text-[44px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[64px] md:text-[76px] xl:text-[96px]">
+              <h1 className="text-trim font-display text-[44px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[64px] md:text-[76px] xl:text-[96px]">
                 {content.hero.headline}
               </h1>
               <p className="font-sans text-[20px] leading-[1.16] tracking-[-0.02em] text-grey sm:text-[24px] lg:max-w-[475px]">

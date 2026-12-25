@@ -32,7 +32,7 @@ function buildJsonLd(locale: Locale) {
         '@id': organizationId,
         name: meta.title,
         url: SITE_URL,
-        logo: absoluteUrl(meta.metaImage),
+        logo: absoluteUrl('/brand/logo-default.svg'),
         sameAs: socialLinks.filter((social) => social.display).map((social) => social.url),
       },
       {

@@ -8,7 +8,7 @@ import { ALL_CATEGORY, filterPostsList } from './post-filter'
 export const BLOG_DIR = path.join(process.cwd(), 'content', 'blog')
 export const NUMBER_PER_PAGE = 6
 
-const PREFERRED_CATEGORIES = ['Blog post', 'News', 'Publication', 'Open source', 'Podcast']
+const PREFERRED_CATEGORIES = ['Podcast', 'Blog post', 'Publication', 'News', 'Open source']
 
 // Format tags describe the kind of entry, not its topic, so they should not
 // drive related-post similarity on their own.

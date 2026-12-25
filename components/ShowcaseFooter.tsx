@@ -26,7 +26,7 @@ export default function ShowcaseFooter() {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition-colors hover:text-wheat"
+                  className="-my-2 block py-2 transition-colors hover:text-wheat"
                 >
                   {link.label}
                 </a>
@@ -37,7 +37,10 @@ export default function ShowcaseFooter() {
         <div className="my-8 h-px w-full bg-grey" />
         <div className="type-label flex flex-col gap-2 text-wheat sm:flex-row sm:items-center sm:justify-between">
           <p>© Itraws. All rights reserved.</p>
-          <Link href="/privacy" className="transition-colors hover:text-white">
+          <Link
+            href="/privacy"
+            className="text-trim -my-2 self-start py-2 transition-colors hover:text-white sm:self-auto"
+          >
             Privacy policy ↗
           </Link>
         </div>

@@ -9,7 +9,15 @@ export function matchesPost(post: BlogPostSummary, filters: PostFilters = {}): b
   const matchesSearch =
     search.length === 0 ||
     post.title.toLowerCase().includes(search) ||
-    post.excerpt.toLowerCase().includes(search)
+    post.excerpt.toLowerCase().includes(search) ||
+    post.tags.some((tag) => {
+      const label = filters.tagLabels?.[tag.name]
+      return (
+        tag.name.toLowerCase().includes(search) ||
+        tag.slug.toLowerCase().includes(search) ||
+        (label !== undefined && label.toLowerCase().includes(search))
+      )
+    })
 
   const firstTag = (post.tags[0]?.name ?? '').toLowerCase()
   const matchesCategory =

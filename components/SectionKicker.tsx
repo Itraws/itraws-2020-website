@@ -16,7 +16,7 @@ export default function SectionKicker({ label, tone = 'light', className }: Sect
       )}
     >
       <span aria-hidden="true" className="h-[3px] w-6 shrink-0 rounded-[1.5px] bg-tomato" />
-      {label}
+      <span className="text-trim">{label}</span>
     </p>
   )
 }

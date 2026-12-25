@@ -18,7 +18,7 @@ export default function BrandLogo({ variant = 'default', height = 40, className 
         variant === 'light' ? 'text-white' : 'text-ink',
         className,
       )}
-      style={{ gap: `${height * 0.08}px` }}
+      style={{ gap: `${height * 0.08}px`, height: `${height}px` }}
     >
       <Image
         src={src}

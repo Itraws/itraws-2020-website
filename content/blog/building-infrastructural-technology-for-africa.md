@@ -3,7 +3,7 @@ title: 'Building infrastructural technology for Africa'
 excerpt: 'Why we believe software, data and resilient infrastructure are the foundation of the next decade of African businesses.'
 date: '2020-06-18'
 featured: true
-feature_image: '/images/uploads/screenshot_2020-06-18-create-a-palette-coolors.png'
+feature_image: ''
 tags:
   - name: 'Blog post'
     slug: 'blog-post'
