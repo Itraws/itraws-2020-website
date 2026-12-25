@@ -74,7 +74,7 @@ The marketing pages implement the Phase 3 Figma frames, adapted responsively (no
 
 Push the repository to GitHub and import it in Vercel. Vercel detects Next.js automatically (`bun run build`).
 
-The newsletter form posts to `/api/subscribe`, which emails submissions through Resend. Configure these environment variables in the Vercel project:
+The `/api/subscribe` endpoint accepts newsletter signups and emails submissions through Resend. Configure these environment variables in the Vercel project:
 
 | Variable          | Example                          | Purpose                                                        |
 | ----------------- | -------------------------------- | -------------------------------------------------------------- |
@@ -82,4 +82,4 @@ The newsletter form posts to `/api/subscribe`, which emails submissions through 
 | `NEWSLETTER_TO`   | `hello@itraws.com`               | Destination inbox                                              |
 | `NEWSLETTER_FROM` | `Itraws <newsletter@itraws.com>` | Verified sender (defaults to `Itraws <onboarding@resend.dev>`) |
 
-Until `RESEND_API_KEY` and `NEWSLETTER_TO` are set the endpoint responds `503` and the form shows an error. The endpoint also includes a hidden honeypot field and basic in-memory per-IP rate limiting (5 requests per minute).
+Until `RESEND_API_KEY` and `NEWSLETTER_TO` are set the endpoint responds `503` (`Newsletter signup is not configured`). The endpoint also supports a `website` honeypot field and basic in-memory per-IP rate limiting (5 requests per minute).
