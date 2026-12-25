@@ -30,10 +30,7 @@ export default function BrandCard({
               </a>
             </Button>
           ) : (
-            <span
-              aria-hidden="true"
-              className={buttonVariants({ variant: 'icon', size: 'icon' })}
-            >
+            <span aria-hidden="true" className={buttonVariants({ variant: 'icon', size: 'icon' })}>
               <ArrowUpRight className="size-5" />
             </span>
           )}

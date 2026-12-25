@@ -51,7 +51,7 @@ Pages are rendered statically for English (`/`) and French (`/fr/...`). Only the
 ## Design system
 
 - **Tokens**: ITRAWS brand colors, type scale, radii, and shadcn/ui semantic variables live in `app/globals.css` (`@theme` blocks mapped to CSS variables). Brand palette metadata for the showcase lives in `lib/design-tokens.ts`.
-- **Fonts**: Rufina (`--font-display`), Sintony (`--font-sans`), and Fragment Mono (`--font-mono`) are loaded through `next/font/google` in `app/fonts.ts` with `display: 'swap'` and the latin subset.
+- **Fonts**: Rufina, Sintony, and Fragment Mono are loaded through `next/font/google` in `app/fonts.ts` with `display: 'swap'` and the latin subset, then mapped to the `--font-display`, `--font-sans`, and `--font-mono` theme tokens in `app/globals.css`.
 - **shadcn/ui**: `components.json` configures Tailwind v4 CSS variables and `lib/utils.ts` exposes `cn`. Primitives live in `components/ui` with Button and Badge variants mapped to the brand guide.
 - **craft-ds**: `craft-ds/ds.css` is imported after Tailwind and its typography is overridden to the ITRAWS scale. Layout primitives (`Nav`, `Main`, `Section`, `Container`) and `Prose` are wired into the App Router shell and Markdown renderer.
 - **Showcase**: `/design-system` renders the palette, type scale, logo/Africa assets, Button and Badge variants, subscribe input, cards, and navigation/footer compositions. It is `noindex` and excluded from the sitemap.
