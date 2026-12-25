@@ -92,8 +92,8 @@ export default async function DesignSystemPage({
           <p className="type-data text-peru">04 - Components</p>
           <h1 className="type-display mt-3 text-ink">Design System</h1>
           <p className="mt-6 max-w-3xl type-body text-saddle-brown">
-            ITRAWS brand tokens, type scale, exported assets and UI primitives. Temporary showcase
-            for Phase 2; page redesigns land in Phase 3.
+            ITRAWS brand tokens, type scale, exported assets and UI primitives. Showcase of the
+            primitives now used across the site pages.
           </p>
         </Container>
       </Section>
@@ -319,9 +319,9 @@ export default async function DesignSystemPage({
 
       <Section className="border-t border-wheat">
         <Container className="max-w-[var(--container-page)] px-6 py-12 sm:px-10 sm:py-16">
-          <SectionIntro eyebrow="Notes" heading="Phase 2 boundary">
-            The page redesigns that consume these primitives are Phase 3. Existing routes, metadata
-            and i18n routing are unchanged and this showcase is excluded from the sitemap.
+          <SectionIntro eyebrow="Notes" heading="Usage notes">
+            The site pages consume these primitives. Existing routes, metadata and i18n routing are
+            unchanged and this showcase is excluded from the sitemap.
           </SectionIntro>
         </Container>
       </Section>
