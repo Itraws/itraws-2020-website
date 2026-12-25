@@ -62,8 +62,8 @@ export default async function BlogPage({ params }: BlogPageProps) {
       {featured ? (
         <section className="bg-smoke">
           <PageContainer>
-            <article className="flex flex-col overflow-hidden rounded-[14px] bg-ink lg:min-h-[368px] lg:flex-row">
-              <div className="flex w-full flex-col items-start gap-[19px] px-6 py-8 sm:px-[46px] lg:w-[720px] lg:shrink-0 lg:pt-[37px] lg:pb-[32px]">
+            <article className="flex flex-col overflow-hidden rounded-[14px] bg-ink lg:grid lg:min-h-[368px] lg:grid-cols-2">
+              <div className="flex min-w-0 flex-col items-start gap-[19px] px-6 py-8 sm:px-[46px] lg:px-8 lg:pt-[37px] lg:pb-[32px] xl:px-[46px]">
                 <div className="flex items-center gap-[12px]">
                   <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-tomato" />
                   <span className="type-label text-smoke">{content.featured.label}</span>
@@ -85,7 +85,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
                 </Button>
               </div>
 
-              <div className="h-[240px] w-full sm:h-[320px] lg:h-auto lg:w-[720px] lg:shrink-0">
+              <div className="flex w-full items-center">
                 <EditorialIllustration alt={postContent.illustrationAlt} />
               </div>
             </article>

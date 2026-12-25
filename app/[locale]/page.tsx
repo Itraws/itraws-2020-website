@@ -41,8 +41,8 @@ export default async function HomePage({ params }: HomePageProps) {
     <>
       <section className="bg-smoke pt-10 pb-12 lg:pt-[54px] lg:pb-[66px]">
         <PageContainer>
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-[72px]">
-            <div className="flex w-full flex-col items-start gap-[30px] lg:w-[650px] lg:shrink-0">
+          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-8 xl:gap-12 2xl:gap-[72px]">
+            <div className="flex w-full min-w-0 flex-col items-start gap-[30px] lg:w-auto lg:flex-[650_1_0%]">
               <SectionKicker label={content.hero.kicker} />
               <h1 className="font-display text-[44px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[64px] md:text-[76px] xl:text-[96px]">
                 {content.hero.headline}
@@ -70,8 +70,8 @@ export default async function HomePage({ params }: HomePageProps) {
               height={1277}
               preload
               hero
-              sizes="(min-width: 1024px) 718px, 100vw"
-              className="h-[320px] w-full sm:h-[420px] lg:h-[600px] lg:w-[718px] lg:shrink-0"
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="h-[320px] w-full sm:h-[420px] lg:h-auto lg:w-auto lg:flex-[718_1_0%] lg:aspect-[718/600]"
             />
           </div>
         </PageContainer>
@@ -79,10 +79,10 @@ export default async function HomePage({ params }: HomePageProps) {
 
       <section className="bg-white py-14 lg:py-[88px]">
         <PageContainer>
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-[112px]">
+          <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[610fr_718fr] lg:items-center lg:gap-8 xl:gap-12 2xl:gap-[112px]">
             <AfricaMapPanel alt={content.mission.mapAlt} caption={content.mission.mapCaption} />
 
-            <div className="flex w-full flex-col items-start gap-[22px] lg:max-w-[718px]">
+            <div className="flex w-full min-w-0 flex-col items-start gap-[22px]">
               <SectionKicker label={content.mission.kicker} />
               <h2 className="font-display text-[32px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[44px] md:text-[52px] xl:text-[64px] lg:max-w-[680px]">
                 {content.mission.headline}
@@ -105,8 +105,8 @@ export default async function HomePage({ params }: HomePageProps) {
 
       <section className="bg-ink py-14 lg:py-[76px]">
         <PageContainer>
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-[92px]">
-            <div className="flex w-full flex-col items-start gap-[24px] lg:w-[600px] lg:shrink-0">
+          <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[600fr_748fr] lg:items-center lg:gap-8 xl:gap-12 2xl:gap-[92px]">
+            <div className="flex w-full min-w-0 flex-col items-start gap-[24px]">
               <SectionKicker label={content.product.kicker} tone="dark" />
               <h2 className="font-display text-[40px] leading-[0.95] tracking-[-0.02em] text-white sm:text-[56px] md:text-[68px] xl:text-[80px]">
                 {content.product.name}
@@ -125,8 +125,8 @@ export default async function HomePage({ params }: HomePageProps) {
               image={content.product.image}
               width={1920}
               height={1280}
-              sizes="(min-width: 1024px) 748px, 100vw"
-              className="h-[300px] w-full sm:h-[380px] lg:h-[416px] lg:w-[748px] lg:shrink-0"
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="h-[300px] w-full sm:h-[380px] lg:h-auto lg:w-auto lg:aspect-[748/416]"
             />
           </div>
         </PageContainer>

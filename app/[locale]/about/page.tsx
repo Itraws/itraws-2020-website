@@ -38,8 +38,8 @@ export default async function AboutPage({ params }: AboutPageProps) {
     <>
       <section className="bg-smoke pt-12 pb-14 lg:pt-[66px] lg:pb-[74px]">
         <PageContainer>
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-[100px]">
-            <div className="flex w-full flex-col items-start gap-[26px] lg:w-[730px]">
+          <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[730fr_610fr] lg:items-center lg:gap-8 xl:gap-12 2xl:gap-[100px]">
+            <div className="flex w-full min-w-0 flex-col items-start gap-[26px]">
               <SectionKicker label={content.hero.kicker} />
               <h1 className="font-display text-[36px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[52px] md:text-[64px] xl:text-[80px]">
                 {content.hero.headline}
@@ -83,8 +83,8 @@ export default async function AboutPage({ params }: AboutPageProps) {
 
       <section className="bg-ink pt-14 lg:pt-[70px]">
         <PageContainer className="flex flex-col gap-[48px] lg:gap-[70px]">
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-[92px]">
-            <div className="flex w-full flex-col items-start gap-[25px] lg:w-[600px] lg:shrink-0">
+          <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[600fr_748fr] lg:items-center lg:gap-8 xl:gap-12 2xl:gap-[92px]">
+            <div className="flex w-full min-w-0 flex-col items-start gap-[25px]">
               <SectionKicker label={content.work.kicker} tone="dark" />
               <h2 className="font-display text-[40px] leading-[0.95] tracking-[-0.02em] text-white sm:text-[52px] xl:text-[64px]">
                 {content.work.title}
@@ -101,8 +101,8 @@ export default async function AboutPage({ params }: AboutPageProps) {
               image={content.work.image}
               width={1920}
               height={1280}
-              sizes="(min-width: 1024px) 748px, 100vw"
-              className="h-[300px] w-full sm:h-[380px] lg:h-[416px] lg:w-[748px] lg:shrink-0"
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="h-[300px] w-full sm:h-[380px] lg:h-auto lg:w-auto lg:aspect-[748/416]"
             />
           </div>
 

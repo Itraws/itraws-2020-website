@@ -44,8 +44,8 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
             {content.backLink.label}
           </Link>
 
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-[84px]">
-            <div className="flex w-full flex-col items-start gap-[24px] lg:w-[608px] lg:shrink-0">
+          <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[608fr_748fr] lg:items-center lg:gap-8 xl:gap-12 2xl:gap-[84px]">
+            <div className="flex w-full min-w-0 flex-col items-start gap-[24px]">
               <p className="flex items-center gap-[12px] font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
                 <span aria-hidden="true" className="h-[3px] w-6 shrink-0 bg-tomato" />
                 {content.hero.category}
@@ -67,13 +67,13 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
               )}
             </div>
 
-            <div className="w-full lg:w-[748px] lg:shrink-0">
+            <div className="w-full">
               <PhotoPanel
                 image={content.hero.image}
                 width={1920}
                 height={1280}
-                sizes="(min-width: 1024px) 748px, 100vw"
-                className="h-[300px] w-full sm:h-[380px] lg:h-[416px]"
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="h-[300px] w-full sm:h-[380px] lg:h-auto lg:aspect-[748/416]"
               />
             </div>
           </div>
@@ -85,8 +85,8 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
         className="scroll-mt-24 bg-white pt-14 pb-16 lg:pt-[72px] lg:pb-[76px]"
       >
         <PageContainer>
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-[68px]">
-            <div className="flex w-full flex-col items-start gap-[15px] lg:w-[332px] lg:shrink-0">
+          <div className="flex flex-col gap-8 xl:flex-row xl:items-start xl:gap-[68px]">
+            <div className="flex w-full flex-col items-start gap-[15px] xl:w-[332px] xl:shrink-0">
               <p className="font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
                 {content.overview.label}
               </p>

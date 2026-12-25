@@ -89,8 +89,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               {content.breadcrumb}
             </Link>
 
-            <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-[40px]">
-              <div className="flex min-w-0 flex-1 flex-col items-start gap-[19px] lg:pr-[6px]">
+            <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[872fr_720fr] lg:items-center lg:gap-[40px]">
+              <div className="flex min-w-0 flex-col items-start gap-[19px] lg:pr-[6px]">
                 <p className="font-mono text-[12px] leading-[1.35] tracking-[0.05em] whitespace-pre text-saddle-brown uppercase">
                   {categoryLine}
                 </p>
@@ -102,7 +102,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 </p>
               </div>
 
-              <div className="h-[240px] w-full overflow-hidden rounded-[14px] sm:h-[320px] lg:h-[368px] lg:w-[720px] lg:shrink-0">
+              <div className="w-full min-w-0 overflow-hidden rounded-[14px]">
                 <EditorialIllustration alt={content.illustrationAlt} />
               </div>
             </div>

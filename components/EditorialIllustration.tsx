@@ -85,26 +85,19 @@ const LAYERS: readonly IllustrationLayer[] = [
 
 export default function EditorialIllustration({ alt, className }: EditorialIllustrationProps) {
   return (
-    <figure
-      className={cn(
-        'flex h-full w-full items-center justify-center overflow-hidden bg-ink',
-        className,
-      )}
-    >
+    <figure className={cn('relative aspect-[720/368] w-full overflow-hidden bg-ink', className)}>
       <figcaption className="sr-only">{alt}</figcaption>
-      <div className="relative aspect-[720/368] h-full w-full">
-        {LAYERS.map((layer) => (
-          <div key={layer.src} className={cn('absolute', layer.box)}>
-            {layer.inner ? (
-              <div className={cn('absolute', layer.inner)}>
-                <Image src={layer.src} alt="" fill unoptimized className="object-fill" />
-              </div>
-            ) : (
+      {LAYERS.map((layer) => (
+        <div key={layer.src} className={cn('absolute', layer.box)}>
+          {layer.inner ? (
+            <div className={cn('absolute', layer.inner)}>
               <Image src={layer.src} alt="" fill unoptimized className="object-fill" />
-            )}
-          </div>
-        ))}
-      </div>
+            </div>
+          ) : (
+            <Image src={layer.src} alt="" fill unoptimized className="object-fill" />
+          )}
+        </div>
+      ))}
     </figure>
   )
 }
