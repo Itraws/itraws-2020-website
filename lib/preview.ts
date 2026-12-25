@@ -93,17 +93,20 @@ export function validatePreviewTarget(
 
 export interface PreviewCookieOptions {
   httpOnly: true
-  sameSite: 'lax'
+  sameSite: 'lax' | 'none'
   secure: boolean
   path: '/'
   maxAge: number
 }
 
-export function previewCookieOptions(secure: boolean): PreviewCookieOptions {
+export function previewCookieOptions(
+  secure: boolean,
+  production: boolean = process.env.NODE_ENV === 'production',
+): PreviewCookieOptions {
   return {
     httpOnly: true,
-    sameSite: 'lax',
-    secure,
+    sameSite: production ? 'none' : 'lax',
+    secure: production || secure,
     path: '/',
     maxAge: PREVIEW_TOKEN_TTL_SECONDS,
   }

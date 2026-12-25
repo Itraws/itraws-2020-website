@@ -107,6 +107,7 @@ export default async function SiteLayout({
           navigation={settings.navigation.main}
           languageLabel={settings.languageLabel}
           initialArticleAlternates={initialArticleAlternates}
+          preview={preview.isPreview}
         />
         <Main id="main-content" className="flex flex-1 flex-col gap-4">
           {children}

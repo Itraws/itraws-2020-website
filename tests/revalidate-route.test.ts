@@ -20,14 +20,11 @@ afterEach(() => {
 
 function createDeps(secret?: string) {
   const tags: Array<{ tag: string; profile: unknown }> = []
-  const paths: string[] = []
   return {
     tags,
-    paths,
     deps: {
       secret,
       revalidateTag: (tag: string, profile: { expire: number }) => tags.push({ tag, profile }),
-      revalidatePath: (path: string) => paths.push(path),
     },
   }
 }
@@ -78,7 +75,6 @@ describe('POST /api/revalidate', () => {
       const response = await handleRevalidateRequest(request, recorder.deps)
       expect(response.status).toBe(401)
       expect(recorder.tags).toHaveLength(0)
-      expect(recorder.paths).toHaveLength(0)
     }
   })
 
@@ -95,10 +91,8 @@ describe('POST /api/revalidate', () => {
     expect(await response.json()).toEqual({
       revalidated: true,
       tag: 'strapi',
-      paths: [],
     })
     expect(recorder.tags).toEqual([{ tag: 'strapi', profile: { expire: 0 } }])
-    expect(recorder.paths).toHaveLength(0)
     expect(response.headers.get('cache-control')).toContain('no-store')
   })
 
@@ -112,46 +106,7 @@ describe('POST /api/revalidate', () => {
     expect(recorder.tags).toEqual([{ tag: 'strapi', profile: { expire: 0 } }])
   })
 
-  test('revalidates requested paths from query and body alongside the tag', async () => {
-    const recorder = createDeps(SECRET)
-    const response = await handleRevalidateRequest(
-      makeRequest({
-        query: '?secret=s&path=/blog',
-        headers: { 'x-webhook-secret': SECRET },
-        body: { path: '/fr/blog/post', paths: ['/', '/blog'] },
-      }),
-      recorder.deps,
-    )
-    expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({
-      revalidated: true,
-      tag: 'strapi',
-      paths: ['/blog', '/fr/blog/post', '/'],
-    })
-    expect(recorder.paths).toEqual(['/blog', '/fr/blog/post', '/'])
-  })
-
-  test('rejects unsafe requested paths with 400 without revalidating', async () => {
-    const invalidBodies = [
-      { path: 'https://evil.example/' },
-      { path: '/blog/../admin' },
-      { path: '/api/preview' },
-      { paths: ['/blog', 42] },
-      { paths: ['/blog/post?x=1'] },
-    ]
-    for (const body of invalidBodies) {
-      const recorder = createDeps(SECRET)
-      const response = await handleRevalidateRequest(
-        makeRequest({ headers: { 'x-webhook-secret': SECRET }, body }),
-        recorder.deps,
-      )
-      expect(response.status).toBe(400)
-      expect(recorder.tags).toHaveLength(0)
-      expect(recorder.paths).toHaveLength(0)
-    }
-  })
-
-  test('ignores malformed JSON bodies and still revalidates the tag', async () => {
+  test('ignores any request body and still revalidates the tag', async () => {
     const recorder = createDeps(SECRET)
     const response = await handleRevalidateRequest(
       makeRequest({

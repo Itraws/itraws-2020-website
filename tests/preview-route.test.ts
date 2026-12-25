@@ -54,6 +54,7 @@ function createDeps(overrides: Partial<PreviewRouteDeps> = {}): Recorder {
     secret: SECRET,
     now: () => 1_700_000_000_000,
     secure: true,
+    production: false,
     ...overrides,
   }
   return { deps, cookies, deleted, draft: draftState }
@@ -161,6 +162,22 @@ describe('GET /api/preview', () => {
       expect(recorder.draft.enabled).toBe(0)
       expect(recorder.cookies).toHaveLength(0)
     }
+  })
+
+  test('uses SameSite=None and Secure in production so cross-site preview iframes send the cookie', async () => {
+    const recorder = createDeps({ production: true })
+    const response = await handlePreviewRequest(
+      makeRequest('secret=route-preview-secret&url=/blog/hello-world'),
+      recorder.deps,
+    )
+    expect(response.status).toBe(307)
+    expect(recorder.cookies[0]!.options).toEqual({
+      httpOnly: true,
+      sameSite: 'none',
+      secure: true,
+      path: '/',
+      maxAge: PREVIEW_TOKEN_TTL_SECONDS,
+    })
   })
 
   test('marks the preview cookie secure only for https requests', async () => {

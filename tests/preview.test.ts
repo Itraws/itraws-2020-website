@@ -82,16 +82,32 @@ describe('preview target validation', () => {
 })
 
 describe('preview cookie options', () => {
-  test('sets an httpOnly short-lived cookie', () => {
+  test('uses SameSite=None and Secure in production for cross-site preview iframes', () => {
+    expect(previewCookieOptions(true, true)).toEqual({
+      httpOnly: true,
+      sameSite: 'none',
+      secure: true,
+      path: '/',
+      maxAge: PREVIEW_TOKEN_TTL_SECONDS,
+    })
+  })
+
+  test('keeps SameSite=Lax and follows the request scheme outside production', () => {
     expect(PREVIEW_TOKEN_COOKIE).toBe('itraws_preview_token')
-    expect(previewCookieOptions(true)).toEqual({
+    expect(previewCookieOptions(true, false)).toEqual({
       httpOnly: true,
       sameSite: 'lax',
       secure: true,
       path: '/',
       maxAge: PREVIEW_TOKEN_TTL_SECONDS,
     })
-    expect(previewCookieOptions(false).secure).toBe(false)
+    expect(previewCookieOptions(false, false)).toEqual({
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: false,
+      path: '/',
+      maxAge: PREVIEW_TOKEN_TTL_SECONDS,
+    })
   })
 })
 

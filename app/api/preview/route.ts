@@ -27,6 +27,7 @@ export interface PreviewRouteDeps {
   secret?: string
   now?: () => number
   secure?: boolean
+  production?: boolean
 }
 
 function textResponse(status: number, message: string): Response {
@@ -91,19 +92,21 @@ export async function handlePreviewRequest(
 
   deps.draft.enable()
   const secure = deps.secure ?? requestUrl.protocol === 'https:'
-  deps.setCookie(PREVIEW_TOKEN_COOKIE, token, previewCookieOptions(secure))
+  const production = deps.production ?? process.env.NODE_ENV === 'production'
+  deps.setCookie(PREVIEW_TOKEN_COOKIE, token, previewCookieOptions(secure, production))
   return redirectResponse(target.path)
 }
 
 export async function GET(request: Request): Promise<Response> {
   const draft = await draftMode()
   const cookieStore = await cookies()
+  const secure = new URL(request.url).protocol === 'https:'
   return handlePreviewRequest(request, {
     draft,
     setCookie: (name, value, options) => cookieStore.set(name, value, options),
     deleteCookie: (name) =>
       cookieStore.set(name, '', {
-        ...previewCookieOptions(process.env.NODE_ENV === 'production'),
+        ...previewCookieOptions(secure),
         maxAge: 0,
       }),
   })
