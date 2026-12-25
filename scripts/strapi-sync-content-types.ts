@@ -30,6 +30,7 @@ export interface StrapiAttribute {
   targetField?: string
   enum?: string[]
   default?: unknown
+  pluginOptions?: JsonObject
   [key: string]: unknown
 }
 
@@ -116,6 +117,23 @@ const component = (
   ...(options.required ? { required: true } : {}),
 })
 const i18nLocalized: JsonObject = { i18n: { localized: true } }
+
+/**
+ * Strapi 5 only keeps localized values separate when the attribute itself is
+ * marked localized; otherwise syncNonLocalizedAttributes copies en/fr values
+ * over each other (strapi issue #25802). Mark every data attribute of a
+ * localized content type explicitly.
+ */
+function localizeAttributes(
+  attributes: Record<string, StrapiAttribute>,
+): Record<string, StrapiAttribute> {
+  return Object.fromEntries(
+    Object.entries(attributes).map(([name, attribute]) => [
+      name,
+      { ...attribute, pluginOptions: { i18n: { localized: true } } },
+    ]),
+  )
+}
 
 export const DESIRED_COMPONENTS: Record<string, DesiredComponent> = {
   'shared.link': {
@@ -552,6 +570,10 @@ export const DESIRED_CONTENT_TYPES: Record<string, DesiredContentType> = {
       authors: component('shared.article-author', { repeatable: true }),
     },
   },
+}
+
+for (const contentType of Object.values(DESIRED_CONTENT_TYPES)) {
+  contentType.attributes = localizeAttributes(contentType.attributes)
 }
 
 export const STARTER_CONTENT_TYPES_TO_DELETE = [

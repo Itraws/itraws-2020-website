@@ -20,6 +20,8 @@ import {
   formatSeedSummary,
   loadPosts,
   localizeArticleTag,
+  planArticleSync,
+  seedContent,
   type MediaIdMap,
 } from '../scripts/strapi-seed-content'
 
@@ -268,6 +270,184 @@ describe('single type seed payloads', () => {
       expect(payload.markdown).toBe(privacyContent[locale].markdown)
       expect((payload.hero as { headline: string }).headline.length).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('article sync planning', () => {
+  const payload = { title: 'Post', slug: 'post' }
+  const matching = { id: 1, title: 'Post', slug: 'post', documentId: 'doc-1' }
+
+  test('creates when neither draft nor published exists', () => {
+    expect(planArticleSync(payload, null, null)).toBe('create')
+  })
+
+  test('updates when draft differs or is missing while published exists', () => {
+    expect(planArticleSync(payload, { title: 'Old', slug: 'post' }, matching)).toBe('update')
+    expect(planArticleSync(payload, null, matching)).toBe('update')
+  })
+
+  test('publishes when the draft matches but published is missing or stale', () => {
+    expect(planArticleSync(payload, matching, null)).toBe('publish')
+    expect(planArticleSync(payload, matching, { title: 'Old', slug: 'post' })).toBe('publish')
+  })
+
+  test('skips when draft and published both match', () => {
+    expect(planArticleSync(payload, matching, matching)).toBe('skip')
+  })
+})
+
+interface StoredArticle {
+  documentId: string
+  locale: 'en' | 'fr'
+  body: Record<string, unknown>
+}
+
+function createFakeStrapi() {
+  const uploads = MEDIA_ASSETS.map((asset, index) => ({
+    id: index + 1,
+    name: path.basename(asset.file),
+    alternativeText: asset.alternativeText,
+  }))
+  const singles = new Map<string, Record<string, unknown>>()
+  const drafts: StoredArticle[] = []
+  const published: StoredArticle[] = []
+  const publishCalls: string[] = []
+
+  const fetchImpl = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input))
+    const method = init?.method ?? 'GET'
+    const json = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+
+    if (url.pathname === '/admin/init') return json({ ok: true })
+    if (url.pathname === '/upload/files') {
+      return json({ results: uploads, pagination: { pageCount: 1, total: uploads.length } })
+    }
+    if (url.pathname === '/upload') throw new Error('Unexpected media upload')
+
+    const singleMatch = url.pathname.match(/^\/content-manager\/single-types\/(.+)$/)
+    if (singleMatch) {
+      if (url.pathname.endsWith('/actions/publish')) {
+        publishCalls.push(url.pathname)
+        return json({ data: {} })
+      }
+      const uid = singleMatch[1]!
+      const locale = url.searchParams.get('locale') ?? 'en'
+      const key = `${uid}:${locale}`
+      const stored = singles.get(key)
+      if (method === 'GET') {
+        return stored
+          ? json({ data: stored })
+          : json({ data: null, error: { status: 404, message: 'Not Found' } }, 404)
+      }
+      if (method === 'PUT') {
+        const next = { ...body, documentId: 'single-doc', locale }
+        singles.set(key, next)
+        return json({ data: next })
+      }
+    }
+
+    const publishMatch = url.pathname.match(
+      /^\/content-manager\/collection-types\/api::article\.article\/([^/]+)\/actions\/publish$/,
+    )
+    if (publishMatch) {
+      const documentId = publishMatch[1]!
+      const locale = (url.searchParams.get('locale') ?? 'en') as 'en' | 'fr'
+      const draft = drafts.find(
+        (entry) => entry.documentId === documentId && entry.locale === locale,
+      )
+      if (!draft) return json({ error: { message: 'Not Found' } }, 404)
+      const index = published.findIndex(
+        (entry) => entry.documentId === documentId && entry.locale === locale,
+      )
+      const publishedEntry = { ...draft, body: { ...draft.body } }
+      if (index === -1) published.push(publishedEntry)
+      else published[index] = publishedEntry
+      publishCalls.push(`${url.pathname}?locale=${locale}`)
+      return json({ data: { ...draft.body, documentId, publishedAt: '2026-01-01T00:00:00Z' } })
+    }
+
+    const articleBase = '/content-manager/collection-types/api::article.article'
+    if (url.pathname.startsWith(articleBase)) {
+      const rest = url.pathname.slice(articleBase.length)
+      const locale = (url.searchParams.get('locale') ?? 'en') as 'en' | 'fr'
+      if (method === 'GET' && rest === '') {
+        const status = url.searchParams.get('status') ?? 'draft'
+        const source = status === 'published' ? published : drafts
+        const results = source
+          .filter((entry) => entry.locale === locale)
+          .map((entry) => ({
+            ...entry.body,
+            documentId: entry.documentId,
+            publishedAt: status === 'published' ? '2026-01-01T00:00:00Z' : null,
+          }))
+        return json({ results, pagination: { pageCount: 1, total: results.length } })
+      }
+      if (method === 'POST' && rest === '') {
+        const documentId = `doc-${String(body?.slug)}`
+        const entry: StoredArticle = { documentId, locale, body: { ...body } }
+        drafts.push(entry)
+        return json({ data: { ...entry.body, documentId } }, 201)
+      }
+      const docMatch = rest.match(/^\/([^/]+)$/)
+      if (method === 'PUT' && docMatch) {
+        const documentId = docMatch[1]!
+        const index = drafts.findIndex(
+          (entry) => entry.documentId === documentId && entry.locale === locale,
+        )
+        const entry: StoredArticle = { documentId, locale, body: { ...body } }
+        if (index === -1) drafts.push(entry)
+        else drafts[index] = entry
+        return json({ data: { ...entry.body, documentId } })
+      }
+    }
+
+    throw new Error(`Unexpected request: ${method} ${url.pathname}${url.search}`)
+  }
+
+  return { fetchImpl, singles, drafts, published, publishCalls }
+}
+
+describe('seedContent idempotency and publication', () => {
+  test('does not publish single types and skips unchanged published articles', async () => {
+    const fake = createFakeStrapi()
+    const first = await seedContent({
+      baseUrl: 'https://cms.example.com',
+      token: 'test-token',
+      fetchImpl: fake.fetchImpl,
+    })
+
+    expect(first.media.reused).toBe(7)
+    expect(first.media.uploaded).toBe(0)
+    expect(first.singleTypes.created).toHaveLength(14)
+    expect(first.singleTypes.updated).toHaveLength(0)
+    expect(fake.publishCalls.some((call) => call.includes('/single-types/'))).toBe(false)
+    expect(fake.publishCalls).toHaveLength(16)
+    expect(first.articles.enCreated).toBe(8)
+    expect(first.articles.frCreated).toBe(8)
+    expect(first.articles.published).toBe(16)
+    expect(fake.drafts).toHaveLength(16)
+    expect(fake.published).toHaveLength(16)
+
+    const second = await seedContent({
+      baseUrl: 'https://cms.example.com',
+      token: 'test-token',
+      fetchImpl: fake.fetchImpl,
+    })
+
+    expect(second.singleTypes.created).toHaveLength(0)
+    expect(second.singleTypes.updated).toHaveLength(0)
+    expect(second.singleTypes.skipped).toHaveLength(14)
+    expect(second.articles.enSkipped).toBe(8)
+    expect(second.articles.frSkipped).toBe(8)
+    expect(second.articles.published).toBe(0)
+    expect(fake.publishCalls).toHaveLength(16)
+    expect(fake.drafts).toHaveLength(16)
+    expect(fake.published).toHaveLength(16)
   })
 })
 

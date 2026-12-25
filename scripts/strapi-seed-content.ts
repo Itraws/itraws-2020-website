@@ -355,7 +355,6 @@ export interface SeedSummary {
   singleTypes: {
     created: string[]
     updated: string[]
-    published: string[]
     skipped: string[]
   }
   articles: {
@@ -481,20 +480,6 @@ async function getSingleType(
   return body?.data ?? null
 }
 
-async function publishSingleType(
-  adminFetch: FetchImpl,
-  baseUrl: string,
-  uid: string,
-  locale: AppLocale,
-): Promise<void> {
-  await requestJson(
-    adminFetch,
-    baseUrl,
-    `/content-manager/single-types/${uid}/actions/publish?locale=${locale}`,
-    { method: 'POST', body: '{}' },
-  )
-}
-
 async function seedSingleType(
   adminFetch: FetchImpl,
   baseUrl: string,
@@ -503,6 +488,8 @@ async function seedSingleType(
   summary: SeedSummary,
   log: (line: string) => void,
 ): Promise<void> {
+  // Every single type in this schema has draftAndPublish disabled, so saving
+  // makes it live immediately; calling the publish action is unnecessary.
   for (const locale of LOCALES) {
     const key = `${uid.replace('api::', '')}:${locale}`
     const payload = payloadFor(locale)
@@ -515,7 +502,6 @@ async function seedSingleType(
         `/content-manager/single-types/${uid}?locale=${locale}`,
         { method: 'PUT', body: JSON.stringify(payload) },
       )
-      await publishSingleType(adminFetch, baseUrl, uid, locale)
       summary.singleTypes.created.push(key)
       log(`created ${key}`)
       continue
@@ -528,16 +514,8 @@ async function seedSingleType(
         `/content-manager/single-types/${uid}?locale=${locale}`,
         { method: 'PUT', body: JSON.stringify(payload) },
       )
-      await publishSingleType(adminFetch, baseUrl, uid, locale)
       summary.singleTypes.updated.push(key)
       log(`updated ${key}`)
-      continue
-    }
-
-    if (!current.publishedAt) {
-      await publishSingleType(adminFetch, baseUrl, uid, locale)
-      summary.singleTypes.published.push(key)
-      log(`published ${key}`)
       continue
     }
 
@@ -545,22 +523,42 @@ async function seedSingleType(
   }
 }
 
+export type ArticleSyncAction = 'create' | 'update' | 'publish' | 'skip'
+
+/**
+ * The Content Manager list returns the latest draft row (which has
+ * publishedAt null even when a published version exists), so published status
+ * must be looked up separately via status=published.
+ */
+export function planArticleSync(
+  payload: JsonObject,
+  draft: JsonObject | null,
+  published: JsonObject | null,
+): ArticleSyncAction {
+  if (!draft) return published ? 'update' : 'create'
+  if (!matchesContent(payload, draft)) return 'update'
+  if (!published || !matchesContent(payload, published)) return 'publish'
+  return 'skip'
+}
+
 async function listCollection(
   adminFetch: FetchImpl,
   baseUrl: string,
   uid: string,
   locale: AppLocale,
+  status?: 'draft' | 'published',
 ): Promise<ContentEntry[]> {
   const entries: ContentEntry[] = []
   let page = 1
   for (;;) {
+    const statusQuery = status ? `&status=${status}` : ''
     const body = await requestJson<{
       results?: ContentEntry[]
       pagination?: { pageCount?: number }
     }>(
       adminFetch,
       baseUrl,
-      `/content-manager/collection-types/${uid}?locale=${locale}&page=${page}&pageSize=100`,
+      `/content-manager/collection-types/${uid}?locale=${locale}${statusQuery}&page=${page}&pageSize=100`,
     )
     entries.push(...(body.results ?? []))
     const pageCount = body.pagination?.pageCount ?? 1
@@ -601,6 +599,14 @@ async function publishArticle(
   )
 }
 
+function indexBySlug(entries: ContentEntry[]): Map<string, ContentEntry> {
+  return new Map(
+    entries
+      .filter((entry) => typeof entry.slug === 'string')
+      .map((entry) => [entry.slug as string, entry]),
+  )
+}
+
 async function seedArticles(
   adminFetch: FetchImpl,
   baseUrl: string,
@@ -610,18 +616,10 @@ async function seedArticles(
   log: (line: string) => void,
 ): Promise<void> {
   const uid = 'api::article.article'
-  const enEntries = await listCollection(adminFetch, baseUrl, uid, 'en')
-  const frEntries = await listCollection(adminFetch, baseUrl, uid, 'fr')
-  const enBySlug = new Map(
-    enEntries
-      .filter((entry) => typeof entry.slug === 'string')
-      .map((entry) => [entry.slug as string, entry]),
-  )
-  const frBySlug = new Map(
-    frEntries
-      .filter((entry) => typeof entry.slug === 'string')
-      .map((entry) => [entry.slug as string, entry]),
-  )
+  const enDrafts = indexBySlug(await listCollection(adminFetch, baseUrl, uid, 'en', 'draft'))
+  const enPublished = indexBySlug(await listCollection(adminFetch, baseUrl, uid, 'en', 'published'))
+  const frDrafts = indexBySlug(await listCollection(adminFetch, baseUrl, uid, 'fr', 'draft'))
+  const frPublished = indexBySlug(await listCollection(adminFetch, baseUrl, uid, 'fr', 'published'))
 
   summary.articles.total = posts.length
 
@@ -629,9 +627,12 @@ async function seedArticles(
     const enPayload = buildArticlePayload(post, 'en', media)
     const frPayload = buildArticlePayload(post, 'fr', media)
 
+    const enDraft = enDrafts.get(post.slug) ?? null
+    const enPub = enPublished.get(post.slug) ?? null
     let documentId: string
-    const existingEn = enBySlug.get(post.slug)
-    if (!existingEn) {
+    const enAction = planArticleSync(enPayload, enDraft, enPub)
+
+    if (enAction === 'create') {
       const created = extractCreatedEntry(
         await requestJson(
           adminFetch,
@@ -645,8 +646,10 @@ async function seedArticles(
       summary.articles.enCreated += 1
       summary.articles.published += 1
     } else {
-      documentId = getDocumentId(existingEn)
-      if (!matchesContent(enPayload, existingEn)) {
+      const existing = enDraft ?? enPub
+      if (!existing) throw new Error(`Missing EN article entry for ${post.slug}`)
+      documentId = getDocumentId(existing)
+      if (enAction === 'update') {
         await requestJson(
           adminFetch,
           baseUrl,
@@ -656,7 +659,7 @@ async function seedArticles(
         await publishArticle(adminFetch, baseUrl, documentId, 'en')
         summary.articles.enUpdated += 1
         summary.articles.published += 1
-      } else if (!existingEn.publishedAt) {
+      } else if (enAction === 'publish') {
         await publishArticle(adminFetch, baseUrl, documentId, 'en')
         summary.articles.published += 1
       } else {
@@ -664,8 +667,9 @@ async function seedArticles(
       }
     }
 
-    const existingFr = frBySlug.get(post.slug)
-    if (!existingFr) {
+    const frDraft = frDrafts.get(post.slug) ?? null
+    const frPub = frPublished.get(post.slug) ?? null
+    if (!frDraft && !frPub) {
       await requestJson(
         adminFetch,
         baseUrl,
@@ -676,8 +680,11 @@ async function seedArticles(
       summary.articles.frCreated += 1
       summary.articles.published += 1
     } else {
-      const frDocumentId = getDocumentId(existingFr)
-      if (!matchesContent(frPayload, existingFr)) {
+      const frExisting = frDraft ?? frPub
+      if (!frExisting) throw new Error(`Missing FR article entry for ${post.slug}`)
+      const frDocumentId = getDocumentId(frExisting)
+      const frAction = planArticleSync(frPayload, frDraft, frPub)
+      if (frAction === 'update') {
         await requestJson(
           adminFetch,
           baseUrl,
@@ -687,7 +694,7 @@ async function seedArticles(
         await publishArticle(adminFetch, baseUrl, frDocumentId, 'fr')
         summary.articles.frUpdated += 1
         summary.articles.published += 1
-      } else if (!existingFr.publishedAt) {
+      } else if (frAction === 'publish') {
         await publishArticle(adminFetch, baseUrl, frDocumentId, 'fr')
         summary.articles.published += 1
       } else {
@@ -702,7 +709,7 @@ async function seedArticles(
 export function createSeedSummary(): SeedSummary {
   return {
     media: { uploaded: 0, reused: 0, altUpdated: 0, total: 0 },
-    singleTypes: { created: [], updated: [], published: [], skipped: [] },
+    singleTypes: { created: [], updated: [], skipped: [] },
     articles: {
       enCreated: 0,
       enUpdated: 0,
@@ -757,7 +764,7 @@ export async function seedContent({
 export function formatSeedSummary(summary: SeedSummary): string {
   const lines = [
     `media: ${summary.media.uploaded} uploaded, ${summary.media.reused} reused, ${summary.media.altUpdated} alt updated (${summary.media.total} total)`,
-    `single types: ${summary.singleTypes.created.length} created, ${summary.singleTypes.updated.length} updated, ${summary.singleTypes.published.length} published, ${summary.singleTypes.skipped.length} unchanged`,
+    `single types: ${summary.singleTypes.created.length} created, ${summary.singleTypes.updated.length} updated, ${summary.singleTypes.skipped.length} unchanged`,
     `articles: en ${summary.articles.enCreated} created / ${summary.articles.enUpdated} updated / ${summary.articles.enSkipped} unchanged; fr ${summary.articles.frCreated} created / ${summary.articles.frUpdated} updated / ${summary.articles.frSkipped} unchanged; ${summary.articles.published} published (${summary.articles.total} posts)`,
   ]
   return lines.join('\n')

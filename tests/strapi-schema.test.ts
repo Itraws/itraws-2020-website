@@ -86,10 +86,13 @@ describe('Strapi schema definitions', () => {
   test('content types are localized and reference valid components', () => {
     for (const [uid, contentType] of Object.entries(DESIRED_CONTENT_TYPES)) {
       expect(contentType.pluginOptions, uid).toEqual({ i18n: { localized: true } })
-      for (const attribute of Object.values(contentType.attributes)) {
+      for (const [name, attribute] of Object.entries(contentType.attributes)) {
         if (attribute.type === 'component') {
           expect(DESIRED_COMPONENTS[attribute.component ?? '']).toBeDefined()
         }
+        expect(attribute.pluginOptions, `${uid}.${name}`).toEqual({
+          i18n: { localized: true },
+        })
       }
     }
   })
@@ -107,14 +110,16 @@ describe('Strapi schema definitions', () => {
       kind: 'collectionType',
       draftAndPublish: true,
     })
-    expect(DESIRED_CONTENT_TYPES['api::article.article']?.attributes.featured).toEqual({
+    expect(DESIRED_CONTENT_TYPES['api::article.article']?.attributes.featured).toMatchObject({
       type: 'boolean',
       default: false,
+      pluginOptions: { i18n: { localized: true } },
     })
-    expect(DESIRED_CONTENT_TYPES['api::article.article']?.attributes.slug).toEqual({
+    expect(DESIRED_CONTENT_TYPES['api::article.article']?.attributes.slug).toMatchObject({
       type: 'uid',
       targetField: 'title',
       required: true,
+      pluginOptions: { i18n: { localized: true } },
     })
   })
 
@@ -165,6 +170,49 @@ describe('Strapi schema definitions', () => {
     expect(summary.starterComponentsMissing).toHaveLength(5)
     expect(calls.every((call) => call.method === 'GET')).toBe(true)
     expect(calls.some((call) => call.url.includes('/admin/init'))).toBe(false)
+  })
+
+  test('existing content types without per-attribute localization are updated', async () => {
+    const components = Object.entries(DESIRED_COMPONENTS).map(([uid, desired]) => ({
+      uid,
+      category: desired.category,
+      apiId: uid.split('.')[1],
+      schema: {
+        displayName: desired.displayName,
+        description: desired.description,
+        icon: desired.icon,
+        attributes: desired.attributes,
+      },
+    }))
+    const contentTypes = Object.entries(DESIRED_CONTENT_TYPES).map(([uid, desired]) => ({
+      uid,
+      schema: {
+        ...desired,
+        attributes: Object.fromEntries(
+          Object.entries(desired.attributes).map(([name, attribute]) => {
+            const { pluginOptions: _pluginOptions, ...legacy } = attribute
+            return [name, legacy]
+          }),
+        ),
+      },
+    }))
+    const fetchImpl: FetchImpl = async (input) => {
+      const url = String(input)
+      if (url.includes('/content-type-builder/components')) {
+        return jsonResponse({ data: components })
+      }
+      return jsonResponse({ data: contentTypes })
+    }
+
+    const summary = await syncContentTypes({
+      baseUrl: 'https://cms.example.com',
+      token: 'test-token',
+      fetchImpl,
+      dryRun: true,
+    })
+
+    expect(summary.contentTypesSkipped).toHaveLength(0)
+    expect(summary.contentTypesUpdated).toHaveLength(8)
   })
 
   test('sync skips a schema that already matches', async () => {
