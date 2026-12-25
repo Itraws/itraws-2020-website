@@ -8,7 +8,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { resolveArticleAlternates } from '@/lib/language-switch'
 import { DEFAULT_LOCALE, isLocale } from '@/lib/locale'
-import { SITE_URL, absoluteUrl, buildSiteJsonLd } from '@/lib/seo'
+import { SITE_URL, buildOgImage, buildSiteJsonLd } from '@/lib/seo'
 import { getCaller } from '@/trpc/server'
 
 export const dynamic = 'force-dynamic'
@@ -23,12 +23,7 @@ export async function generateMetadata({
   const caller = await getCaller()
   const settings = await caller.content.getSiteSettings({ locale })
   const meta = settings.meta
-  const image = {
-    url: absoluteUrl(meta.metaImage),
-    width: meta.metaImageWidth,
-    height: meta.metaImageHeight,
-    alt: meta.title,
-  }
+  const image = buildOgImage(meta)
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -49,7 +44,7 @@ export async function generateMetadata({
       description: meta.description,
       url: SITE_URL,
       locale: locale === 'fr' ? 'fr_FR' : 'en_US',
-      images: [image],
+      ...(image ? { images: [image] } : {}),
     },
     twitter: {
       card: 'summary_large_image',
@@ -57,7 +52,7 @@ export async function generateMetadata({
       creator: '@itraws',
       title: `${meta.title} - ${meta.slogan}`,
       description: meta.description,
-      images: [absoluteUrl(meta.metaImage)],
+      ...(image ? { images: [image.url] } : {}),
     },
     robots: { index: true, follow: true },
   }

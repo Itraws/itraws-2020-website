@@ -20,6 +20,16 @@ export function absoluteLocalizedUrl(locale: Locale, path: string): string {
   return absoluteUrl(localizedPath(locale, path))
 }
 
+export function buildOgImage(site: SiteMetaSettings) {
+  if (!site.metaImage) return null
+  return {
+    url: absoluteUrl(site.metaImage),
+    width: site.metaImageWidth,
+    height: site.metaImageHeight,
+    alt: site.title,
+  }
+}
+
 export function buildSiteJsonLd(
   locale: Locale,
   meta: SiteMetaSettings,
@@ -85,12 +95,7 @@ export function buildPageMetadata({
     const localized = languagePaths[code]
     if (localized) languages[code] = absoluteLocalizedUrl(code, localized)
   }
-  const image = {
-    url: absoluteUrl(site.metaImage),
-    width: site.metaImageWidth,
-    height: site.metaImageHeight,
-    alt: site.title,
-  }
+  const image = buildOgImage(site)
 
   const openGraph: Metadata['openGraph'] =
     type === 'article'
@@ -101,7 +106,7 @@ export function buildPageMetadata({
           description,
           url: canonical,
           locale: locale === 'fr' ? 'fr_FR' : 'en_US',
-          images: [image],
+          ...(image ? { images: [image] } : {}),
           publishedTime,
           authors,
           tags,
@@ -113,7 +118,7 @@ export function buildPageMetadata({
           description,
           url: canonical,
           locale: locale === 'fr' ? 'fr_FR' : 'en_US',
-          images: [image],
+          ...(image ? { images: [image] } : {}),
         }
 
   return {
@@ -132,7 +137,7 @@ export function buildPageMetadata({
       creator: '@itraws',
       title,
       description,
-      images: [absoluteUrl(site.metaImage)],
+      ...(image ? { images: [image.url] } : {}),
     },
     robots: { index: true, follow: true },
   }

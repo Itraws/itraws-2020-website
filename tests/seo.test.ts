@@ -71,6 +71,25 @@ describe('buildPageMetadata', () => {
     })
   })
 
+  test('omits image metadata when the site setting has no metaImage', () => {
+    const metadata = buildPageMetadata({
+      locale: 'en',
+      site: { ...site, metaImage: '', metaImageWidth: 0, metaImageHeight: 0 },
+      title: 'Home',
+      description: 'Home description',
+      path: '/',
+    })
+
+    expect(metadata.openGraph?.images).toBeUndefined()
+    expect(metadata.twitter).toEqual({
+      card: 'summary_large_image',
+      site: '@itraws',
+      creator: '@itraws',
+      title: 'Home',
+      description: 'Home description',
+    })
+  })
+
   test('builds article metadata with canonical FR URL, authors, tags and published time', () => {
     const metadata = buildPageMetadata({
       locale: 'fr',
