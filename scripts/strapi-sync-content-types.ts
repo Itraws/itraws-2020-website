@@ -164,6 +164,7 @@ export const DESIRED_COMPONENTS: Record<string, DesiredComponent> = {
     attributes: {
       label: string(true),
       href: string(true),
+      display: boolean(false),
     },
   },
   'shared.captioned-image': {
@@ -447,6 +448,7 @@ export const DESIRED_CONTENT_TYPES: Record<string, DesiredContentType> = {
       navigation: component('shared.nav-link', { repeatable: true }),
       languageLabel: string(),
       footer: component('shared.site-footer'),
+      socialLinks: component('shared.social-link', { repeatable: true }),
     },
   },
   'api::home.home': {

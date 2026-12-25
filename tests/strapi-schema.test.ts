@@ -123,6 +123,21 @@ describe('Strapi schema definitions', () => {
     })
   })
 
+  test('site settings expose the social link component with display flags', () => {
+    expect(DESIRED_COMPONENTS['shared.social-link']?.attributes.display).toMatchObject({
+      type: 'boolean',
+      default: false,
+    })
+    expect(
+      DESIRED_CONTENT_TYPES['api::site-setting.site-setting']?.attributes.socialLinks,
+    ).toMatchObject({
+      type: 'component',
+      component: 'shared.social-link',
+      repeatable: true,
+      pluginOptions: { i18n: { localized: true } },
+    })
+  })
+
   test('starter content types and components to remove are listed', () => {
     expect(STARTER_CONTENT_TYPES_TO_DELETE).toEqual([
       'api::author.author',

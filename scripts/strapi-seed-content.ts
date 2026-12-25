@@ -17,7 +17,13 @@ import { blogPageContent, blogPostPageContent } from '../content/pages/blog'
 import { homeContent } from '../content/pages/home'
 import { privacyContent } from '../content/pages/privacy'
 import { productsContent } from '../content/pages/products'
-import { footerContent, languageLabel, navigation, siteSettings } from '../content/site'
+import {
+  footerContent,
+  languageLabel,
+  navigation,
+  siteSettings,
+  socialLinks,
+} from '../content/site'
 import type { AppLocale } from '../i18n/routing'
 import { parsePost } from '../lib/posts'
 import {
@@ -103,6 +109,12 @@ const toLink = (link: PageLink): PageLink => ({
   href: link.href,
 })
 
+const toSocialLink = (link: { label: string; href: string; display: boolean }) => ({
+  label: link.label,
+  href: link.href,
+  display: link.display,
+})
+
 const toCaptionedImage = (
   image: CaptionedImage,
   media: MediaIdMap,
@@ -153,9 +165,12 @@ export function buildSiteSettingPayload(locale: AppLocale, media: MediaIdMap): J
       slogan: footer.slogan,
       findLabel: footer.findLabel,
       copyright: footer.copyright,
-      socials: footer.socials.map(toLink),
+      socials: footer.socials.map(toSocialLink),
       privacyLink: toLink(footer.privacyLink),
     },
+    socialLinks: socialLinks.map((social) =>
+      toSocialLink({ label: social.name, href: social.url, display: social.display }),
+    ),
   }
 }
 

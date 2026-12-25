@@ -137,11 +137,30 @@ describe('single type seed payloads', () => {
     expect(fr.languageLabel).toBe('ENGLISH')
     expect(en.footer).toMatchObject({
       socials: [
-        { label: 'LinkedIn', href: 'https://linkedin.com/company/itraws' },
-        { label: 'GitHub', href: 'https://github.com/itraws' },
+        {
+          label: 'LinkedIn',
+          href: 'https://linkedin.com/company/itraws',
+          display: true,
+        },
+        { label: 'GitHub', href: 'https://github.com/itraws', display: true },
       ],
       privacyLink: { label: 'Privacy policy ↗', href: '/privacy' },
     })
+    expect(en.socialLinks).toEqual([
+      { label: 'Twitter', href: 'https://twitter.com/itraws', display: true },
+      { label: 'Facebook', href: 'https://facebook.com/itraws', display: false },
+      {
+        label: 'Linkedin',
+        href: 'https://linkedin.com/company/itraws',
+        display: true,
+      },
+      {
+        label: 'Youtube',
+        href: 'https://www.youtube.com/channel/UCtJSf86amJEgOnVWtfgGuTA',
+        display: true,
+      },
+      { label: 'Github', href: 'https://github.com/itraws', display: true },
+    ])
   })
 
   test('home payload maps media ids, logos and principles', () => {

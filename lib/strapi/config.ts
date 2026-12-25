@@ -47,7 +47,3 @@ export function getStrapiConfig(): StrapiConfig {
     token,
   }
 }
-
-export function getStrapiBaseUrl(): string {
-  return getStrapiConfig().url
-}
