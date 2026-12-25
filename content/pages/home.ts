@@ -2,49 +2,101 @@ import type { HomeContent, Localized } from '../types'
 
 export const homeContent: Localized<HomeContent> = {
   en: {
-    metaTitle: 'Itraws - Empowering Africain tech.',
+    metaTitle: 'Itraws - Software and business tools for Africa.',
     metaDescription:
-      'We research and build solutions that solves problems and empowers African businesses.',
+      'Itraws develops and markets software and business tools that help Africa succeed.',
     hero: {
-      headline: "Building Africa's future.",
-      text: 'Itraws develops and markets software and business tools that help Africa succeed.',
-      button: { label: 'know more', href: '/about' },
+      kicker: 'SOFTWARE FOR AFRICAN BUSINESSES',
+      headline: 'Building Africa’s future.',
+      description:
+        'Itraws develops and markets software and business tools that help Africa succeed.',
+      primaryAction: { label: 'Explore our work', href: '/about' },
+      secondaryAction: { label: 'Read the blog', href: '/blog' },
+      image: {
+        src: '/images/home/mountain-landscape.jpg',
+        alt: 'Mountain landscape at dusk under a calm sky',
+        caption: 'THE ROAD AHEAD',
+      },
     },
-    cardOne: {
-      headline: 'We stand tall',
-      text: 'Empowering Africain tech',
-      links: [
-        { label: 'Who we are', href: '/about' },
-        { label: 'What we build', href: '/products' },
+    mission: {
+      kicker: '01 / OUR MISSION',
+      headline: 'Technology built for African businesses.',
+      description:
+        'We build practical software and data tools around local needs, pairing reliable infrastructure with open collaboration.',
+      mapAlt: 'Map of Africa highlighting the continent’s countries',
+      mapCaption: 'AFRICA / OUR FOCUS',
+      principles: [
+        { index: '01', title: 'Reliable foundations' },
+        { index: '02', title: 'Local context' },
+        { index: '03', title: 'Open collaboration' },
       ],
     },
-    cardTwo: {
-      headline: 'We lead',
-      text: 'Stay up to date with our progress.',
-      subscribeLabel: 'subscribe',
+    product: {
+      kicker: '02 / FEATURED PRODUCT',
+      name: 'Victoria Analytica',
+      description:
+        'An analytics platform that brings data from everyday business tools together and helps teams turn it into clear answers.',
+      action: { label: 'Meet Victoria Analytics', href: '/products' },
+      image: {
+        src: '/images/shared/port-infrastructure.jpg',
+        alt: 'Port cranes standing over a busy harbour at dusk',
+        caption: 'DATA / OPERATIONS / DECISIONS',
+      },
+    },
+    journal: {
+      kicker: '03 / THE JOURNAL',
+      heading: 'From the Itraws journal',
+      deck: 'Notes on software, data, and building in the open.',
+      action: { label: 'View all articles', href: '/blog' },
     },
   },
   fr: {
-    metaTitle: 'Itraws - Renforcer les capacités techniques des Africains.',
+    metaTitle: 'Itraws - Des outils logiciels et métier pour l’Afrique.',
     metaDescription:
-      'Nous recherchons et élaborons des solutions qui résolvent les problèmes et renforcent les entreprises africaines.',
+      'Itraws développe et commercialise des logiciels et des outils métier qui aident l’Afrique à réussir.',
     hero: {
-      headline: "Bâtir l'avenir de l'Afrique.",
-      text: 'Chaque sommet de montagne est à portée de main si vous continuez à grimper.',
-      button: { label: 'en savoir plus', href: '/about' },
+      kicker: 'LOGICIELS POUR LES ENTREPRISES AFRICAINES',
+      headline: 'Bâtir l’avenir de l’Afrique.',
+      description:
+        'Itraws développe et commercialise des logiciels et des outils métier qui aident l’Afrique à réussir.',
+      primaryAction: { label: 'Découvrir nos réalisations', href: '/about' },
+      secondaryAction: { label: 'Lire le blog', href: '/blog' },
+      image: {
+        src: '/images/home/mountain-landscape.jpg',
+        alt: 'Paysage de montagne au crépuscule sous un ciel calme',
+        caption: 'LA ROUTE DEVANT NOUS',
+      },
     },
-    cardOne: {
-      headline: 'Nous avons la tête haute',
-      text: 'Renforcer les capacités technologiques africaines',
-      links: [
-        { label: 'Qui sommes-nous', href: '/about' },
-        { label: 'Ce que nous construisons', href: '/products' },
+    mission: {
+      kicker: '01 / NOTRE MISSION',
+      headline: 'Une technologie conçue pour les entreprises africaines.',
+      description:
+        'Nous concevons des outils logiciels et de données pratiques, adaptés aux besoins locaux, en associant une infrastructure fiable à une collaboration ouverte.',
+      mapAlt: 'Carte de l’Afrique mettant en évidence les pays du continent',
+      mapCaption: 'AFRIQUE / NOTRE FOCUS',
+      principles: [
+        { index: '01', title: 'Fondations fiables' },
+        { index: '02', title: 'Contexte local' },
+        { index: '03', title: 'Collaboration ouverte' },
       ],
     },
-    cardTwo: {
-      headline: 'Nous dirigeons',
-      text: 'Restez au courant de nos progrès',
-      subscribeLabel: "S'abonner",
+    product: {
+      kicker: '02 / PRODUIT PHARE',
+      name: 'Victoria Analytica',
+      description:
+        'Une plateforme d’analyse qui rassemble les données des outils métier du quotidien et aide les équipes à en tirer des réponses claires.',
+      action: { label: 'Découvrir Victoria Analytics', href: '/products' },
+      image: {
+        src: '/images/shared/port-infrastructure.jpg',
+        alt: 'Grues portuaires au-dessus d’un port animé au crépuscule',
+        caption: 'DONNÉES / OPÉRATIONS / DÉCISIONS',
+      },
+    },
+    journal: {
+      kicker: '03 / LE JOURNAL',
+      heading: 'Le journal Itraws',
+      deck: 'Notes sur le logiciel, la donnée et la construction en open source.',
+      action: { label: 'Voir tous les articles', href: '/blog' },
     },
   },
 }

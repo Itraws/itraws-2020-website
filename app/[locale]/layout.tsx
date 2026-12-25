@@ -113,9 +113,9 @@ export default async function LocaleLayout({
     <html lang={rawLocale} className={fontVariables}>
       <body className={cn(root, 'min-h-screen bg-background font-sans text-foreground')}>
         <NextIntlClientProvider messages={messages}>
-          <div className="flex min-h-screen flex-col">
+          <div className="flex min-h-screen flex-col gap-4 bg-smoke">
             <Header />
-            <Main id="main-content" className="flex-1">
+            <Main id="main-content" className="flex flex-1 flex-col gap-4">
               {children}
             </Main>
             <Footer locale={rawLocale} />

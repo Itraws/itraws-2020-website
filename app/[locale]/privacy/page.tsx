@@ -1,11 +1,9 @@
 import type { Metadata } from 'next'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
-import Hero from '@/components/Hero'
+import { setRequestLocale } from 'next-intl/server'
+import PageContainer from '@/components/PageContainer'
+import SectionKicker from '@/components/SectionKicker'
 import Markdown from '@/components/Markdown'
-import ArticlesPreview from '@/components/ArticlesPreview'
 import { privacyContent } from '@/content/pages/privacy'
-import { uiSettings } from '@/content/site'
-import { getLatestPosts } from '@/lib/posts'
 import { resolveLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
 
@@ -32,25 +30,28 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
   setRequestLocale(locale)
 
   const content = privacyContent[locale]
-  const latestPosts = getLatestPosts(3)
-  const tArticles = await getTranslations('articles')
 
   return (
     <>
-      <Hero headline={content.hero.headline} text={content.hero.text} />
-
-      <section className="mx-auto max-w-5xl px-5 py-12 sm:px-6 sm:py-16">
-        <article>
-          <Markdown source={content.markdown} />
-        </article>
+      <section className="bg-smoke pt-12 pb-10 lg:pt-[66px] lg:pb-[48px]">
+        <PageContainer className="flex flex-col items-start gap-[22px]">
+          <SectionKicker label={content.hero.kicker} />
+          <h1 className="font-display text-[40px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[56px] xl:text-[72px]">
+            {content.hero.headline}
+          </h1>
+          <p className="font-sans text-[20px] leading-[1.16] tracking-[-0.02em] text-grey sm:text-[24px] lg:max-w-[600px]">
+            {content.hero.text}
+          </p>
+        </PageContainer>
       </section>
 
-      <ArticlesPreview
-        locale={locale}
-        posts={latestPosts}
-        heading={tArticles('heading')}
-        linkLabel={uiSettings[locale].articlePreviewLink}
-      />
+      <section className="bg-white pt-12 pb-16 lg:pt-[72px] lg:pb-[86px]">
+        <PageContainer>
+          <div className="max-w-[720px]">
+            <Markdown source={content.markdown} className="prose-journal" />
+          </div>
+        </PageContainer>
+      </section>
     </>
   )
 }

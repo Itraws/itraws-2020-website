@@ -9,75 +9,151 @@ export interface PageLink {
   href: string
 }
 
-export interface HeroContent {
-  headline: string
-  text: string
-  button?: PageLink
+export interface MediaContent {
+  src: string
+  alt: string
 }
 
-export interface ProductItem {
-  name: string
-  imageUrl: string
-  linkUrl?: string
+export interface CaptionedImage extends MediaContent {
+  caption: string
 }
 
-export interface HomeCardOne {
-  headline: string
-  text: string
-  links: PageLink[]
+export interface Principle {
+  index: string
+  title: string
 }
 
-export interface HomeCardTwo {
-  headline: string
-  text: string
-  subscribeLabel: string
+export interface DetailedPrinciple extends Principle {
+  description: string
 }
 
 export interface HomeContent {
   metaTitle: string
   metaDescription: string
-  hero: HeroContent
-  cardOne: HomeCardOne
-  cardTwo: HomeCardTwo
-}
-
-export interface AboutSection {
-  headline: string
-  paragraph: string
+  hero: {
+    kicker: string
+    headline: string
+    description: string
+    primaryAction: PageLink
+    secondaryAction: PageLink
+    image: CaptionedImage
+  }
+  mission: {
+    kicker: string
+    headline: string
+    description: string
+    mapAlt: string
+    mapCaption: string
+    principles: Principle[]
+  }
+  product: {
+    kicker: string
+    name: string
+    description: string
+    action: PageLink
+    image: CaptionedImage
+  }
+  journal: {
+    kicker: string
+    heading: string
+    deck: string
+    action: PageLink
+  }
 }
 
 export interface AboutContent {
   metaTitle: string
   metaDescription: string
-  hero: HeroContent
-  mission: AboutSection
-  sectionOne: AboutSection
-  sectionTwo: AboutSection
-  sectionThree: AboutSection & { points: string[] }
+  hero: {
+    kicker: string
+    headline: string
+    lead: string
+    body: string
+    mapAlt: string
+    mapCaption: string
+  }
+  approach: {
+    kicker: string
+    heading: string
+    principles: DetailedPrinciple[]
+  }
+  work: {
+    kicker: string
+    title: string
+    description: string
+    action: PageLink
+    image: CaptionedImage
+  }
 }
 
 export interface ProductsContent {
   metaTitle: string
   metaDescription: string
-  hero: HeroContent
-  products: ProductItem[]
+  backLink: PageLink
+  hero: {
+    category: string
+    title: string
+    description: string
+    action: PageLink
+    image: CaptionedImage
+  }
+  overview: {
+    label: string
+    heading: string
+    benefits: DetailedPrinciple[]
+  }
+  journal: {
+    label: string
+    title: string
+    action: PageLink
+  }
+}
+
+export interface BlogPageContent {
+  metaTitle: string
+  metaDescription: string
+  masthead: {
+    label: string
+    title: string
+    introduction: string
+  }
+  featured: {
+    label: string
+    actionLabel: string
+  }
+  archive: {
+    heading: string
+    postsCountLabel: string
+    categoriesLabel: string
+    searchLabel: string
+    searchPlaceholder: string
+    empty: string
+    readPostLabel: string
+  }
+  categoryLabels: Record<string, string>
+}
+
+export interface BlogPostPageContent {
+  breadcrumb: string
+  publishedLabel: string
+  authorLabel: string
+  shareLabel: string
+  shareChannels: string[]
+  relatedHeading: string
+  viewAllLabel: string
+  readPostLabel: string
+  illustrationAlt: string
 }
 
 export interface PrivacyContent {
   metaTitle: string
   metaDescription: string
-  hero: HeroContent
+  hero: {
+    kicker: string
+    headline: string
+    text: string
+  }
   markdown: string
-}
-
-export interface NavigationItem {
-  label: string
-  href: string
-}
-
-export interface SiteNavigation {
-  main: NavigationItem[]
-  secondary: NavigationItem[]
 }
 
 export interface SiteMetaSettings {
@@ -89,6 +165,24 @@ export interface SiteMetaSettings {
   metaImage: string
   metaImageWidth: number
   metaImageHeight: number
+}
+
+export interface NavigationItem {
+  label: string
+  href: string
+}
+
+export interface SiteNavigation {
+  main: NavigationItem[]
+}
+
+export interface SiteFooterContent {
+  tagline: string
+  slogan: string
+  findLabel: string
+  socials: NavigationItem[]
+  copyright: string
+  privacyLink: PageLink
 }
 
 export interface SocialLink {

@@ -1,8 +1,11 @@
 import type { Metadata } from 'next'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { setRequestLocale } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
+import PageContainer from '@/components/PageContainer'
+import EditorialIllustration from '@/components/EditorialIllustration'
 import BlogArchive from '@/components/BlogArchive'
-import { siteSettings } from '@/content/site'
+import { Button } from '@/components/ui/button'
+import { blogPageContent, blogPostPageContent } from '@/content/pages/blog'
 import { formatPostDate } from '@/lib/format'
 import { getAllPosts, getBlogCategories, getFeaturedPost } from '@/lib/posts'
 import { resolveLocale } from '@/lib/locale'
@@ -15,11 +18,12 @@ interface BlogPageProps {
 export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
   const { locale: rawLocale } = await params
   const locale = resolveLocale(rawLocale)
+  const content = blogPageContent[locale]
 
   return buildPageMetadata({
     locale,
-    title: `Blog - ${siteSettings[locale].title}`,
-    description: siteSettings[locale].description,
+    title: content.metaTitle,
+    description: content.metaDescription,
     path: '/blog',
   })
 }
@@ -32,43 +36,70 @@ export default async function BlogPage({ params }: BlogPageProps) {
   const posts = getAllPosts()
   const featured = getFeaturedPost()
   const categories = getBlogCategories()
-  const t = await getTranslations('blog')
+  const content = blogPageContent[locale]
+  const postContent = blogPostPageContent[locale]
+  const featuredHref = featured ? `/blog/${featured.slug}` : '/blog'
 
   return (
     <>
-      <section className="border-b border-slate-100 bg-slate-50">
-        <div className="mx-auto max-w-5xl px-5 py-16 sm:px-6 sm:py-20">
-          <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-            {t('title')}
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg text-slate-600">{t('introduction')}</p>
-
-          {featured ? (
-            <div className="mt-10 rounded-lg border border-slate-200 bg-white p-6 sm:p-8">
-              <p className="text-xs font-semibold tracking-wide text-sky-700 uppercase">
-                {t('featured')}
-              </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-                <Link href={`/blog/${featured.slug}`} className="hover:underline">
-                  {featured.title}
-                </Link>
-              </h2>
-              <p className="mt-3 max-w-3xl text-slate-600">{featured.excerpt}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-500">
-                <time dateTime={featured.date}>{formatPostDate(featured.date, locale)}</time>
-                <Link
-                  href={`/blog/${featured.slug}`}
-                  className="font-semibold text-sky-700 hover:text-sky-900 hover:underline"
-                >
-                  {t('readPost')} &rarr;
-                </Link>
-              </div>
-            </div>
-          ) : null}
-        </div>
+      <section className="bg-smoke pt-10 pb-11 lg:pt-[52px] lg:pb-[44px]">
+        <PageContainer className="flex flex-col gap-[9px]">
+          <p className="flex items-center gap-[11px] font-mono text-[16px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
+            <span aria-hidden="true" className="h-[2px] w-[22px] shrink-0 bg-tomato" />
+            {content.masthead.label}
+          </p>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <h1 className="font-display text-[48px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[64px] md:text-[80px] xl:text-[96px]">
+              {content.masthead.title}
+            </h1>
+            <p className="font-sans text-[20px] leading-[1.16] tracking-[-0.02em] text-grey sm:text-[24px] lg:w-[485px] lg:pb-[5px]">
+              {content.masthead.introduction}
+            </p>
+          </div>
+        </PageContainer>
       </section>
 
-      <BlogArchive posts={posts} categories={categories} />
+      {featured ? (
+        <section className="bg-smoke">
+          <PageContainer>
+            <article className="flex flex-col overflow-hidden rounded-[14px] bg-ink lg:min-h-[368px] lg:flex-row">
+              <div className="flex w-full flex-col items-start gap-[19px] px-6 py-8 sm:px-[46px] lg:w-[720px] lg:shrink-0 lg:pt-[37px] lg:pb-[32px]">
+                <div className="flex items-center gap-[12px]">
+                  <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-tomato" />
+                  <span className="type-label text-smoke">{content.featured.label}</span>
+                  <span aria-hidden="true" className="type-label text-tan">
+                    /
+                  </span>
+                  <time dateTime={featured.date} className="type-label text-tan">
+                    {formatPostDate(featured.date, locale)}
+                  </time>
+                </div>
+                <h2 className="font-display text-[30px] leading-[0.95] tracking-[-0.02em] text-smoke sm:text-[42px] xl:text-[56px] lg:max-w-[620px]">
+                  <Link href={featuredHref} className="transition-colors hover:text-wheat">
+                    {featured.title}
+                  </Link>
+                </h2>
+                <p className="type-body max-w-[502px] text-smoke">{featured.excerpt}</p>
+                <Button asChild variant="yellow">
+                  <Link href={featuredHref}>{content.featured.actionLabel}</Link>
+                </Button>
+              </div>
+
+              <div className="h-[240px] w-full sm:h-[320px] lg:h-auto lg:w-[720px] lg:shrink-0">
+                <EditorialIllustration alt={postContent.illustrationAlt} />
+              </div>
+            </article>
+          </PageContainer>
+        </section>
+      ) : null}
+
+      <BlogArchive
+        posts={posts}
+        categories={categories}
+        locale={locale}
+        labels={content.archive}
+        categoryLabels={content.categoryLabels}
+      />
     </>
   )
 }

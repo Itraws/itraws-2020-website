@@ -1,10 +1,13 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { setRequestLocale } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
+import PageContainer from '@/components/PageContainer'
+import EditorialIllustration from '@/components/EditorialIllustration'
+import PostCard from '@/components/PostCard'
 import Markdown from '@/components/Markdown'
-import ArticlesPreview from '@/components/ArticlesPreview'
-import { siteSettings, uiSettings } from '@/content/site'
+import { blogPageContent, blogPostPageContent } from '@/content/pages/blog'
+import { siteSettings } from '@/content/site'
 import { authorInitials, formatPostDate } from '@/lib/format'
 import { resolveLocale } from '@/lib/locale'
 import { getAllPosts, getPostBySlug, getRelatedPosts } from '@/lib/posts'
@@ -51,120 +54,149 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const post = getPostBySlug(slug)
   if (!post) notFound()
 
-  const relatedPosts = getRelatedPosts(slug, 3)
-  const tBlog = await getTranslations('blog')
-  const tArticles = await getTranslations('articles')
+  const relatedPosts = getRelatedPosts(slug, 2)
+  const content = blogPostPageContent[locale]
+  const blogLabels = blogPageContent[locale]
+  const labelFor = (name: string) => blogLabels.categoryLabels[name] ?? name
+  const categoryLine = post.tags.map((tag) => labelFor(tag.name)).join('  /  ')
 
+  const dateLabel = formatPostDate(post.date, locale)
   const postUrl = absoluteLocalizedUrl(locale, `/blog/${post.slug}`)
   const encodedUrl = encodeURIComponent(postUrl)
   const encodedTitle = encodeURIComponent(post.title)
   const encodedDescription = encodeURIComponent(post.excerpt)
 
   const shareLinks = [
+    { href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
     {
-      name: 'Facebook',
-      href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
-    },
-    {
-      name: 'Twitter',
       href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}&hashtags=itraws`,
     },
     {
-      name: 'LinkedIn',
       href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}&title=${encodedTitle}&summary=${encodedDescription}`,
     },
   ]
 
   return (
     <>
-      <article>
-        <header className="border-b border-slate-100 bg-slate-50">
-          <div className="mx-auto max-w-5xl px-5 py-12 sm:px-6 sm:py-16">
-            <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
-              <Link href="/blog" className="hover:text-slate-900 hover:underline">
-                {tBlog('breadcrumb')}
-              </Link>
-              <span aria-hidden="true"> / </span>
-              <span>{post.title}</span>
-            </nav>
+      <article className="contents">
+        <section className="bg-smoke pt-10 pb-12 lg:pt-[44px] lg:pb-[48px]">
+          <PageContainer wide className="flex flex-col gap-[28px]">
+            <Link
+              href="/blog"
+              className="flex items-center gap-[11px] self-start font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink"
+            >
+              <span aria-hidden="true" className="h-[2px] w-[22px] shrink-0 bg-tomato" />
+              {content.breadcrumb}
+            </Link>
 
-            <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-              {post.title}
-            </h1>
-            <p className="mt-4 max-w-2xl text-lg text-slate-600">{post.excerpt}</p>
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-[40px]">
+              <div className="flex min-w-0 flex-1 flex-col items-start gap-[19px] lg:pr-[6px]">
+                <p className="font-mono text-[12px] leading-[1.35] tracking-[0.05em] whitespace-pre text-saddle-brown uppercase">
+                  {categoryLine}
+                </p>
+                <h1 className="font-display text-[36px] leading-[1.05] tracking-[-0.02em] text-ink sm:text-[48px] xl:text-[64px] xl:leading-[64px]">
+                  {post.title}
+                </h1>
+                <p className="font-sans text-[20px] leading-[1.33] tracking-[-0.01em] text-grey sm:text-[24px] sm:leading-[32px]">
+                  {post.excerpt}
+                </p>
+              </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3 text-sm text-slate-500">
-              <time dateTime={post.date}>{formatPostDate(post.date, locale)}</time>
-              {post.tags.length > 0 ? (
-                <ul className="flex flex-wrap gap-2">
-                  {post.tags.map((tag) => (
-                    <li
-                      key={tag.slug}
-                      className="rounded bg-sky-50 px-2 py-1 text-xs font-semibold tracking-wide text-sky-700 uppercase"
-                    >
-                      {tag.name}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+              <div className="h-[240px] w-full overflow-hidden rounded-[14px] sm:h-[320px] lg:h-[368px] lg:w-[720px] lg:shrink-0">
+                <EditorialIllustration alt={content.illustrationAlt} />
+              </div>
             </div>
+          </PageContainer>
+        </section>
 
-            <div className="mt-6 flex flex-wrap items-center gap-6">
-              {post.authors.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                    {post.authors.length > 1 ? tBlog('authors') : tBlog('author')}
-                  </span>
-                  <ul className="flex flex-wrap items-center gap-3">
-                    {post.authors.map((author) => (
-                      <li
-                        key={author.id}
-                        className="flex items-center gap-2 text-sm text-slate-700"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-slate-700"
+        <section className="bg-smoke pb-16 lg:pb-[72px]">
+          <PageContainer wide className="flex flex-col gap-8 lg:gap-[51px]">
+            <div aria-hidden="true" className="h-px w-full bg-wheat" />
+
+            <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-[75px]">
+              <aside className="flex w-full flex-col gap-[24px] lg:w-[285px] lg:shrink-0">
+                <div className="flex flex-col items-start gap-[9px]">
+                  <p className="type-label text-saddle-brown">{content.publishedLabel}</p>
+                  <p className="font-sans text-[14px] leading-[1.4] font-bold tracking-[-0.02em] text-ink">
+                    <time dateTime={post.date}>{dateLabel}</time>
+                  </p>
+                </div>
+
+                <div aria-hidden="true" className="h-px w-full bg-wheat" />
+
+                {post.authors.length > 0 ? (
+                  <div className="flex flex-col items-start gap-[12px]">
+                    <p className="type-label text-saddle-brown">{content.authorLabel}</p>
+                    <ul className="flex flex-col gap-3">
+                      {post.authors.map((author) => (
+                        <li key={author.id} className="flex items-center gap-[11px]">
+                          <span
+                            aria-hidden="true"
+                            className="flex size-[38px] shrink-0 items-center justify-center rounded-[19px] bg-ink font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-smoke uppercase"
+                          >
+                            {authorInitials(author.name)}
+                          </span>
+                          <span className="font-sans text-[14px] leading-[1.4] font-bold tracking-[-0.02em] text-ink">
+                            {author.name}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+
+                <div aria-hidden="true" className="h-px w-full bg-wheat" />
+
+                <div className="flex flex-col items-start gap-[13px]">
+                  <p className="type-label text-saddle-brown">{content.shareLabel}</p>
+                  <ul className="flex flex-wrap items-start gap-[7px]">
+                    {shareLinks.map((link, index) => (
+                      <li key={link.href}>
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex h-[32px] items-center justify-center rounded bg-white px-[9px] font-sans text-[16px] leading-[1.4] tracking-[-0.02em] text-saddle-brown transition-colors hover:bg-smoke"
                         >
-                          {authorInitials(author.name)}
-                        </span>
-                        <span>{author.name}</span>
+                          {content.shareChannels[index] ?? ''}
+                        </a>
                       </li>
                     ))}
                   </ul>
                 </div>
-              ) : null}
+              </aside>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                  {tBlog('share')}
-                </span>
-                {shareLinks.map((link) => (
-                  <a
-                    key={link.name}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded border border-slate-300 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    {link.name}
-                  </a>
-                ))}
+              <div className="w-full min-w-0 max-w-[720px]">
+                <Markdown source={post.body} className="prose-journal" />
               </div>
             </div>
-          </div>
-        </header>
-
-        <div className="mx-auto max-w-5xl px-5 py-12 sm:px-6 sm:py-16">
-          <Markdown source={post.body} />
-        </div>
+          </PageContainer>
+        </section>
       </article>
 
-      <ArticlesPreview
-        locale={locale}
-        posts={relatedPosts}
-        heading={tArticles('relatedHeading')}
-        linkLabel={uiSettings[locale].articlePreviewLink}
-      />
+      <section className="bg-smoke pb-14 lg:pb-[66px]">
+        <PageContainer wide className="flex flex-col gap-[27px]">
+          <div aria-hidden="true" className="h-px w-full bg-wheat" />
+
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="font-display text-[28px] leading-[1.05] tracking-[-0.02em] text-ink capitalize sm:text-[38px] xl:text-[48px]">
+              {content.relatedHeading}
+            </h2>
+            <Link
+              href="/blog"
+              className="self-start font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink sm:self-auto"
+            >
+              {content.viewAllLabel}
+            </Link>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {relatedPosts.map((related) => (
+              <PostCard key={related.slug} post={related} locale={locale} />
+            ))}
+          </div>
+        </PageContainer>
+      </section>
     </>
   )
 }

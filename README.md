@@ -42,11 +42,24 @@ $ bun run start
 ## Content
 
 - Blog posts live in `content/blog/*.md` as plain Markdown with YAML front-matter (`title`, `excerpt`, `date`, `featured`, `feature_image`, `tags`, `authors`). Loaders in `lib/posts.ts` parse and validate them with `gray-matter` and `zod`; Markdown bodies render with `next-mdx-remote/rsc`.
-- Page copy (home, about, products, privacy) lives in typed modules under `content/pages/` with `en` and `fr` variants.
-- Site metadata, navigation, social links and UI strings live in `content/site.ts`.
-- UI messages for next-intl live in `i18n/messages/en.json` and `i18n/messages/fr.json`.
+- Page copy (home, about, products, blog, blog post chrome, privacy) lives in typed modules under `content/pages/` with `en` and `fr` variants.
+- Site metadata, navigation, footer content, social links and language labels live in `content/site.ts`.
+- UI messages for next-intl (navigation chrome, 404) live in `i18n/messages/en.json` and `i18n/messages/fr.json`.
 
 Pages are rendered statically for English (`/`) and French (`/fr/...`). Only the newsletter endpoint (`/api/subscribe`) is dynamic.
+
+## Page designs
+
+The marketing pages implement the Phase 3 Figma frames, adapted responsively (no mobile/tablet frames exist, so 390px and 768px layouts follow the desktop hierarchy):
+
+- **Shared chrome** (`components/Header.tsx`, `components/Footer.tsx`): smoke navigation bar with a current-page indicator on home, underlined active links, locale switch, and a mobile sheet; dark footer with brand signature, slogan and social links. Shared primitives: `PageContainer`, `SectionKicker`, `PhotoPanel`, `AfricaMapPanel`, `JournalCard`, `PostCard`, `EditorialIllustration`.
+- **Home** (`/`): hero split with mountain photograph, About Itraws (Africa map panel + mission + three principles), Victoria Analytica dark split, Journal (three latest posts + View all articles).
+- **Blog** (`/blog`): masthead, featured story with the layered editorial illustration, archive heading with live post count, category chips and search (client island in `components/BlogArchive.tsx`), two-column grid of all posts, and an empty state.
+- **Blog post** (`/blog/[slug]`): breadcrumb hero, publishing details (date, authors, share links), Markdown article body styled with the `prose-journal` layer in `app/globals.css`, and two related posts.
+- **Project** (`/products`): Victoria Analytica hero, "How it helps" overview, related journal entry.
+- **About** (`/about`): mission split, How we build principles, Our work dark feature.
+- **Privacy** (`/privacy`) and **404**: restyled with the same tokens and chrome (no Figma frame).
+- **Assets**: photographs and illustration layers live under `public/images/` (copied from Figma); logo marks and canonical brand SVGs stay in `public/brand/`.
 
 ## Design system
 
