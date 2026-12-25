@@ -20,7 +20,7 @@ function Card({
       className={cn(
         'group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl',
         variant !== 'default' &&
-          'min-h-[480px] w-full max-w-[644px] gap-2 rounded-[24px] border border-tan bg-white px-6 py-8 text-base ring-0 sm:px-14 sm:py-10',
+          'min-h-[480px] w-full max-w-[644px] gap-2 rounded-card border border-tan bg-white px-6 py-8 text-base ring-0 sm:px-14 sm:py-10',
         className,
       )}
       {...props}

@@ -1,6 +1,8 @@
 import { Nav } from 'craft-ds/ds'
 import { Link } from '@/i18n/navigation'
 import BrandLogo from '@/components/BrandLogo'
+import { DEFAULT_LOCALE, LOCALES } from '@/lib/locale'
+import type { Locale } from '@/content/types'
 
 const LINKS = [
   { href: '/about', label: 'About' },
@@ -8,11 +10,14 @@ const LINKS = [
   { href: '/blog', label: 'Journal' },
 ] as const
 
-export default function ShowcaseNav() {
+export default function ShowcaseNav({ locale }: { locale: Locale }) {
+  const otherLocale = LOCALES.find((item) => item !== locale) ?? DEFAULT_LOCALE
+  const languageLabel = otherLocale === 'fr' ? 'Français' : 'English'
+
   return (
     <Nav
       className="border-b border-wheat bg-smoke"
-      containerClassName="flex h-[84px] max-w-[1440px] items-center justify-between gap-6 px-6 py-0 sm:px-10"
+      containerClassName="flex h-[84px] max-w-page items-center justify-between gap-6 px-6 py-0 sm:px-10"
     >
       <Link href="/" aria-label="Itraws home" className="shrink-0">
         <BrandLogo height={26} />
@@ -26,8 +31,12 @@ export default function ShowcaseNav() {
           </li>
         ))}
       </ul>
-      <Link href="/" locale="fr" className="type-label text-ink transition-colors hover:text-peru">
-        Français ↗
+      <Link
+        href="/design-system"
+        locale={otherLocale}
+        className="type-label text-ink transition-colors hover:text-peru"
+      >
+        {languageLabel} ↗
       </Link>
     </Nav>
   )

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { BRAND_PALETTE, PALETTE_GROUPS, TYPE_SCALE } from '@/lib/design-tokens'
+import { resolveLocale } from '@/lib/locale'
 
 export const metadata: Metadata = {
   title: 'Design System',
@@ -74,11 +75,18 @@ function SectionIntro({
   )
 }
 
-export default function DesignSystemPage() {
+export default async function DesignSystemPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await params
+  const currentLocale = resolveLocale(locale)
+
   return (
     <>
       <Section className="bg-background pt-8 pb-0 sm:pt-10">
-        <Container className="max-w-[1440px] px-6 py-10 sm:px-10 sm:py-12">
+        <Container className="max-w-page px-6 py-10 sm:px-10 sm:py-12">
           <p className="type-data text-peru">04 - Components</p>
           <h1 className="type-display mt-3 text-ink">Design System</h1>
           <p className="mt-6 max-w-3xl type-body text-saddle-brown">
@@ -89,7 +97,7 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section id="palette" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-[1440px] px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="02 - Color" heading="Palette" />
           <div className="mt-10 flex flex-col gap-10">
             {PALETTE_GROUPS.map((group) => (
@@ -99,11 +107,11 @@ export default function DesignSystemPage() {
                   {BRAND_PALETTE.filter((color) => color.group === group).map((color) => (
                     <li key={color.token} className="rounded-[16px] border border-tan bg-white p-4">
                       <div
-                        className="h-24 rounded-[8px] border border-wheat"
+                        className="h-24 rounded-input border border-wheat"
                         style={{ backgroundColor: `var(${color.token})` }}
                       />
                       <p className="mt-3 text-base font-bold text-ink">{color.name}</p>
-                      <p className="type-label mt-1 text-saddle-brown">{color.hex}</p>
+                      <p className="type-label mt-1 text-saddle-brown">{color.token}</p>
                     </li>
                   ))}
                 </ul>
@@ -114,7 +122,7 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section id="typography" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-[1440px] px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="03 - Typography" heading="Typography">
             Three typefaces working in concert, each with a fixed role. Misuse dilutes the brand.
           </SectionIntro>
@@ -131,10 +139,7 @@ export default function DesignSystemPage() {
                     [ Sunnyside Ambassador ] · Install Complete · 2,400 kWh · Jan 2025
                   </p>
                 ) : null}
-                <p className="type-label mt-4 text-saddle-brown">
-                  {role.font} | {role.size} | {role.weight} | {role.lineHeight} LH |{' '}
-                  {role.letterSpacing} LS
-                </p>
+                <p className="type-label mt-4 text-saddle-brown">{role.utility}</p>
               </article>
             ))}
           </div>
@@ -142,14 +147,14 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section id="assets" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-[1440px] px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="01 - Logos & Assets" heading="Logos & Africa assets" />
 
           <div className="mt-10 grid gap-4 md:grid-cols-2">
-            <div className="flex min-h-[160px] items-center justify-center rounded-[24px] border border-wheat bg-smoke p-6">
+            <div className="flex min-h-[160px] items-center justify-center rounded-card border border-wheat bg-smoke p-6">
               <BrandLogo height={40} />
             </div>
-            <div className="flex min-h-[160px] items-center justify-center rounded-[24px] border border-tan bg-ink p-6">
+            <div className="flex min-h-[160px] items-center justify-center rounded-card border border-tan bg-ink p-6">
               <BrandLogo variant="light" height={40} />
             </div>
           </div>
@@ -160,7 +165,7 @@ export default function DesignSystemPage() {
               {ARROWS.map((arrow) => (
                 <li
                   key={arrow.label}
-                  className="flex items-center gap-3 rounded-[12px] border border-tan bg-white px-4 py-3"
+                  className="flex items-center gap-3 rounded-journal border border-tan bg-white px-4 py-3"
                 >
                   <Image
                     src={arrow.src}
@@ -178,7 +183,7 @@ export default function DesignSystemPage() {
           <div className="mt-10">
             <h3 className="type-data text-peru">Africa</h3>
             <div className="mt-4 grid gap-6 lg:grid-cols-2">
-              <figure className="relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-[24px] border border-tan bg-smoke p-6">
+              <figure className="relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-card border border-tan bg-smoke p-6">
                 <Image
                   src="/brand/ellipse-glow.svg"
                   alt=""
@@ -197,7 +202,7 @@ export default function DesignSystemPage() {
                   className="relative h-auto w-full max-w-[360px]"
                 />
               </figure>
-              <figure className="flex min-h-[320px] items-center justify-center rounded-[24px] border border-tan bg-white p-6">
+              <figure className="flex min-h-[320px] items-center justify-center rounded-card border border-tan bg-white p-6">
                 <Image
                   src="/brand/africa-countries.svg"
                   alt="Africa map with country outlines"
@@ -213,7 +218,7 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section id="buttons" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-[1440px] px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="04 - Components" heading="Buttons" />
           <ul className="mt-10 flex flex-wrap items-start gap-6">
             {BUTTON_VARIANTS.map((item) => (
@@ -233,7 +238,7 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section id="badges" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-[1440px] px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="04 - Components" heading="Badges" />
           <ul className="mt-10 flex flex-wrap items-start gap-6">
             {BADGE_VARIANTS.map((item) => (
@@ -257,14 +262,14 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section id="inputs" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-[1440px] px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="04 - Components" heading="Inputs" />
           <div className="mt-10 grid gap-8 lg:grid-cols-2">
             <div className="max-w-sm space-y-2">
               <Label htmlFor="ds-email">Email address</Label>
               <Input id="ds-email" name="email" type="email" placeholder="you@example.com" />
             </div>
-            <div className="rounded-[8px] border border-tan bg-white p-6">
+            <div className="rounded-input border border-tan bg-white p-6">
               <p className="type-label mb-4 text-saddle-brown">Subscribe Input Item</p>
               <SubscribeInput />
             </div>
@@ -273,7 +278,7 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section id="cards" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-[1440px] px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="04 - Components" heading="Cards" />
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
             <div className="flex flex-col gap-2">
@@ -300,18 +305,18 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section id="chrome" className="scroll-mt-24 border-t border-wheat">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 py-12 sm:px-10 sm:py-16">
+        <div className="mx-auto flex max-w-page flex-col gap-6 px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="Landing Page / Components" heading="Navigation & Footer" />
         </div>
-        <ShowcaseNav />
-        <div className="mx-auto mt-6 flex max-w-[1440px] flex-col gap-2 px-6 pb-12 sm:px-10">
+        <ShowcaseNav locale={currentLocale} />
+        <div className="mx-auto mt-6 flex max-w-page flex-col gap-2 px-6 pb-12 sm:px-10">
           <p className="type-label text-tan">landing / footer</p>
         </div>
         <ShowcaseFooter />
       </Section>
 
       <Section className="border-t border-wheat">
-        <Container className="max-w-[1440px] px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="Notes" heading="Phase 2 boundary">
             The page redesigns that consume these primitives are Phase 3. Existing routes, metadata
             and i18n routing are unchanged and this showcase is excluded from the sitemap.

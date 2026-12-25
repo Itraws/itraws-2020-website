@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 
@@ -30,9 +30,12 @@ export default function BrandCard({
               </a>
             </Button>
           ) : (
-            <Button variant="icon" size="icon" type="button" aria-label={`Open ${title}`}>
+            <span
+              aria-hidden="true"
+              className={buttonVariants({ variant: 'icon', size: 'icon' })}
+            >
               <ArrowUpRight className="size-5" />
-            </Button>
+            </span>
           )}
         </div>
       ) : (

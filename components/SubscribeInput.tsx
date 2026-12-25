@@ -25,7 +25,7 @@ export default function SubscribeInput({
     <fieldset
       aria-label="Newsletter subscribe input"
       className={cn(
-        'flex h-[72px] w-full max-w-[470px] items-center justify-between gap-3 rounded-[8px] border border-tan/65 p-4 backdrop-blur-[27.5px]',
+        'flex h-[72px] w-full max-w-[470px] items-center justify-between gap-3 rounded-input border border-tan/65 p-4 backdrop-blur-[27.5px]',
         className,
       )}
       style={{

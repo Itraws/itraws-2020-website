@@ -3,6 +3,7 @@
 @import 'shadcn/tailwind.css';
 @import 'tw-animate-css';
 @source '../node_modules/craft-ds';
+@source not '../tests';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -49,15 +50,6 @@
   --input: var(--brand-tan);
   --ring: var(--brand-peru);
 
-  /* Guide radii: controls 4px, inputs 8px, journal card 12px, cards 24px */
-  --radius: 0.25rem;
-  --radius-input: 0.5rem;
-  --radius-journal: 0.75rem;
-  --radius-card: 1.5rem;
-
-  /* Layout: 1440px content inside a 1920px design */
-  --container-max: 90rem;
-
   --chart-1: var(--brand-peru);
   --chart-2: var(--brand-light-blue);
   --chart-3: var(--brand-dark-blue);
@@ -76,6 +68,15 @@
 
 /* Override craft-ds typography with the ITRAWS type scale. */
 @theme {
+  /* Guide radii: controls 4px, inputs 8px, journal card 12px, cards 24px */
+  --radius: 0.25rem;
+  --radius-input: 0.5rem;
+  --radius-journal: 0.75rem;
+  --radius-card: 1.5rem;
+
+  /* Layout: 1440px content inside a 1920px design */
+  --container-page: 90rem;
+
   --text-h1: 4rem;
   --text-h1--line-height: 0.95;
   --text-h1--letter-spacing: -0.02em;
