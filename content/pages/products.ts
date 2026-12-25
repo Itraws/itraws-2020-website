@@ -2,103 +2,223 @@ import type { Localized, ProductsContent } from '../types'
 
 export const productsContent: Localized<ProductsContent> = {
   en: {
-    metaTitle: 'Victoria Analytica - Itraws',
+    metaTitle: 'Products - Itraws',
     metaDescription:
-      'An analytics platform that brings data from everyday business tools together and helps teams turn it into clear answers.',
+      'Explore the Itraws products: GoLooka, a hiring platform connecting ambitious job seekers with employers across Africa, and Victoria Analytica, an analytics platform that turns everyday business data into clear answers.',
+    heading: 'Products',
     backLink: { label: '←  BACK TO HOME', href: '/' },
-    hero: {
-      category: 'PRODUCT / BUSINESS ANALYTICS',
-      title: 'Victoria Analytica',
-      description:
-        'An analytics platform that brings data from everyday business tools together and helps teams turn it into clear answers.',
-      action: { label: 'EXPLORE THE PROJECT →', href: '#overview' },
-      image: {
-        src: '/images/shared/port-infrastructure.jpg',
-        alt: 'Port cranes standing over a busy harbour at dusk',
-        caption: 'DATA / OPERATIONS / DECISIONS',
+    externalLinkHint: ' (opens in a new tab)',
+    products: [
+      {
+        anchor: 'overview',
+        hero: {
+          category: 'PRODUCT / BUSINESS ANALYTICS',
+          title: 'Victoria Analytica',
+          description:
+            'An analytics platform that brings data from everyday business tools together and helps teams turn it into clear answers.',
+          action: { label: 'EXPLORE THE PROJECT →', href: '#overview' },
+          image: {
+            src: '/images/shared/port-infrastructure.jpg',
+            alt: 'Port cranes standing over a busy harbour at dusk',
+            caption: 'DATA / OPERATIONS / DECISIONS',
+            width: 1920,
+            height: 1280,
+          },
+        },
+        overview: {
+          label: 'AT A GLANCE',
+          heading: 'How it helps',
+          benefits: [
+            {
+              index: '01',
+              title: 'Bring data together',
+              description:
+                'Work with data from the business tools your team already uses, without piecing it together across tools.',
+            },
+            {
+              index: '02',
+              title: 'Answer business questions',
+              description:
+                'Use that shared view to see what’s happening across the business and make sense of messy data.',
+            },
+            {
+              index: '03',
+              title: 'Decide what to do next',
+              description:
+                'Use the answers to agree on what needs attention and decide where to focus first.',
+            },
+          ],
+        },
+        journal: {
+          label: 'FROM THE JOURNAL',
+          title: 'Introducing Victoria Analytica',
+          action: {
+            label: 'READ THE INTRODUCTION  →',
+            href: '/blog/introducing-victoria-analytica',
+          },
+        },
       },
-    },
-    overview: {
-      label: 'AT A GLANCE',
-      heading: 'How it helps',
-      benefits: [
-        {
-          index: '01',
-          title: 'Bring data together',
+      {
+        anchor: 'golooka',
+        hero: {
+          category: 'PRODUCT / HIRING ACROSS AFRICA',
+          title: 'GoLooka',
           description:
-            'Work with data from the business tools your team already uses, without piecing it together across tools.',
+            'Built for Africa. Connected to opportunity. GoLooka connects ambitious job seekers with employers across Africa — search thousands of jobs, apply in minutes, and communicate directly with recruiters.',
+          action: { label: 'VISIT GOLOOKA →', href: 'https://www.golooka.com/' },
+          logo: { src: '/images/products/golooka-logo.svg', alt: 'GoLooka' },
+          imagePosition: 'top',
+          image: {
+            src: '/images/products/golooka-hero-screenshot.png',
+            alt: 'GoLooka job search interface showing job listings from cities across Africa',
+            caption: 'JOBS / TALENT / OPPORTUNITY',
+            width: 2736,
+            height: 1824,
+          },
         },
-        {
-          index: '02',
-          title: 'Answer business questions',
-          description:
-            'Use that shared view to see what’s happening across the business and make sense of messy data.',
+        overview: {
+          label: 'AT A GLANCE',
+          heading: 'How it helps',
+          benefits: [
+            {
+              index: '01',
+              title: 'For job seekers',
+              description:
+                'Search thousands of jobs across Africa, apply in minutes, and communicate directly with recruiters.',
+            },
+            {
+              index: '02',
+              title: 'For employers',
+              description:
+                'Reach ambitious African talent directly and move from open role to accepted offer.',
+            },
+            {
+              index: '03',
+              title: 'Across Africa',
+              description:
+                'Available in English, French and Swahili, connecting opportunities across the continent.',
+            },
+          ],
         },
-        {
-          index: '03',
-          title: 'Decide what to do next',
-          description:
-            'Use the answers to agree on what needs attention and decide where to focus first.',
+        journal: {
+          label: 'FROM THE JOURNAL',
+          title: 'GoLooka: discovery for local commerce',
+          action: {
+            label: 'READ THE STORY  →',
+            href: '/blog/golooka-discovery-for-local-commerce',
+          },
         },
-      ],
-    },
-    journal: {
-      label: 'FROM THE JOURNAL',
-      title: 'Introducing Victoria Analytica',
-      action: {
-        label: 'READ THE INTRODUCTION  →',
-        href: '/blog/introducing-victoria-analytica',
       },
-    },
+    ],
   },
   fr: {
-    metaTitle: 'Victoria Analytica - Itraws',
+    metaTitle: 'Produits - Itraws',
     metaDescription:
-      'Une plateforme d’analyse qui rassemble les données des outils métier du quotidien et aide les équipes à en tirer des réponses claires.',
+      'Découvrez les produits Itraws : GoLooka, une plateforme de recrutement qui relie les chercheurs d’emploi ambitieux aux employeurs en Afrique, et Victoria Analytica, une plateforme d’analyse qui transforme les données métier du quotidien en réponses claires.',
+    heading: 'Produits',
     backLink: { label: '←  RETOUR À L’ACCUEIL', href: '/' },
-    hero: {
-      category: 'PRODUIT / ANALYSE MÉTIER',
-      title: 'Victoria Analytica',
-      description:
-        'Une plateforme d’analyse qui rassemble les données des outils métier du quotidien et aide les équipes à en tirer des réponses claires.',
-      action: { label: 'EXPLORER LE PROJET →', href: '#overview' },
-      image: {
-        src: '/images/shared/port-infrastructure.jpg',
-        alt: 'Grues portuaires au-dessus d’un port animé au crépuscule',
-        caption: 'DONNÉES / OPÉRATIONS / DÉCISIONS',
+    externalLinkHint: ' (s’ouvre dans un nouvel onglet)',
+    products: [
+      {
+        anchor: 'overview',
+        hero: {
+          category: 'PRODUIT / ANALYSE MÉTIER',
+          title: 'Victoria Analytica',
+          description:
+            'Une plateforme d’analyse qui rassemble les données des outils métier du quotidien et aide les équipes à en tirer des réponses claires.',
+          action: { label: 'EXPLORER LE PROJET →', href: '#overview' },
+          image: {
+            src: '/images/shared/port-infrastructure.jpg',
+            alt: 'Grues portuaires au-dessus d’un port animé au crépuscule',
+            caption: 'DONNÉES / OPÉRATIONS / DÉCISIONS',
+            width: 1920,
+            height: 1280,
+          },
+        },
+        overview: {
+          label: 'EN BREF',
+          heading: 'Ce qu’elle apporte',
+          benefits: [
+            {
+              index: '01',
+              title: 'Rassembler les données',
+              description:
+                'Travaillez avec les données des outils métier que votre équipe utilise déjà, sans avoir à les recoller entre les outils.',
+            },
+            {
+              index: '02',
+              title: 'Répondre aux questions métier',
+              description:
+                'Utilisez cette vue partagée pour comprendre ce qui se passe dans l’entreprise et donner du sens à des données désordonnées.',
+            },
+            {
+              index: '03',
+              title: 'Décider de la suite',
+              description:
+                'Appuyez-vous sur les réponses pour vous accorder sur les priorités et décider où concentrer vos efforts.',
+            },
+          ],
+        },
+        journal: {
+          label: 'DU JOURNAL',
+          title: 'Présentation de Victoria Analytica',
+          action: {
+            label: 'LIRE L’INTRODUCTION  →',
+            href: '/blog/introducing-victoria-analytica',
+          },
+        },
       },
-    },
-    overview: {
-      label: 'EN BREF',
-      heading: 'Ce qu’elle apporte',
-      benefits: [
-        {
-          index: '01',
-          title: 'Rassembler les données',
+      {
+        anchor: 'golooka',
+        hero: {
+          category: 'PRODUIT / RECRUTEMENT EN AFRIQUE',
+          title: 'GoLooka',
           description:
-            'Travaillez avec les données des outils métier que votre équipe utilise déjà, sans avoir à les recoller entre les outils.',
+            'Pensé pour l’Afrique. Ouvert aux opportunités. GoLooka relie les chercheurs d’emploi ambitieux aux employeurs partout en Afrique — parcourez des milliers d’offres d’emploi, postulez en quelques minutes et échangez directement avec les recruteurs.',
+          action: { label: 'VOIR GOLOOKA →', href: 'https://www.golooka.com/' },
+          logo: { src: '/images/products/golooka-logo.svg', alt: 'GoLooka' },
+          imagePosition: 'top',
+          image: {
+            src: '/images/products/golooka-hero-screenshot.png',
+            alt: 'Interface de recherche d’emploi GoLooka affichant des offres dans plusieurs villes d’Afrique',
+            caption: 'EMPLOIS / TALENTS / OPPORTUNITÉ',
+            width: 2736,
+            height: 1824,
+          },
         },
-        {
-          index: '02',
-          title: 'Répondre aux questions métier',
-          description:
-            'Utilisez cette vue partagée pour comprendre ce qui se passe dans l’entreprise et donner du sens à des données désordonnées.',
+        overview: {
+          label: 'EN BREF',
+          heading: 'Ce que GoLooka apporte',
+          benefits: [
+            {
+              index: '01',
+              title: 'Pour les chercheurs d’emploi',
+              description:
+                'Trouvez des milliers d’offres d’emploi partout en Afrique, postulez en quelques minutes et échangez directement avec les recruteurs.',
+            },
+            {
+              index: '02',
+              title: 'Pour les employeurs',
+              description:
+                'Touchez directement les talents africains ambitieux, du poste à pourvoir à l’offre acceptée.',
+            },
+            {
+              index: '03',
+              title: 'Partout en Afrique',
+              description:
+                'Disponible en anglais, en français et en swahili pour relier les opportunités sur tout le continent.',
+            },
+          ],
         },
-        {
-          index: '03',
-          title: 'Décider de la suite',
-          description:
-            'Appuyez-vous sur les réponses pour vous accorder sur les priorités et décider où concentrer vos efforts.',
+        journal: {
+          label: 'DU JOURNAL',
+          title: 'GoLooka : la découverte pour le commerce local',
+          action: {
+            label: 'LIRE L’ARTICLE  →',
+            href: '/blog/golooka-discovery-for-local-commerce',
+          },
         },
-      ],
-    },
-    journal: {
-      label: 'DU JOURNAL',
-      title: 'Présentation de Victoria Analytica',
-      action: {
-        label: 'LIRE L’INTRODUCTION  →',
-        href: '/blog/introducing-victoria-analytica',
       },
-    },
+    ],
   },
 }

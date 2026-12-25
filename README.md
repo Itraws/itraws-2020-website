@@ -50,19 +50,19 @@ Pages are rendered statically for English (`/`) and French (`/fr/...`). Only the
 
 ## Routes
 
-| Route                         | Description                                                   |
-| ----------------------------- | ------------------------------------------------------------- |
-| `/`                           | Home: hero, mission, Victoria Analytica, latest journal posts |
-| `/about`                      | About: mission, how we build, our work                        |
-| `/products`                   | Victoria Analytica project page (`#overview` anchor)          |
-| `/blog`                       | Journal archive: featured story, category chips, search       |
-| `/blog/<slug>`                | Article page for each of the 8 posts in `content/blog/*.md`   |
-| `/privacy`                    | Privacy policy (`prose-journal prose-legal`)                  |
-| `/fr/...`                     | French equivalents of every route above                       |
-| `/design-system`              | Noindex design-system showcase (excluded from sitemap)        |
-| `/sitemap.xml`, `/robots.txt` | Generated metadata routes                                     |
-| `/api/subscribe`              | POST newsletter endpoint (Resend integration)                 |
-| unknown paths                 | Localized 404 page (`app/[locale]/not-found.tsx`)             |
+| Route                         | Description                                                     |
+| ----------------------------- | --------------------------------------------------------------- |
+| `/`                           | Home: hero, mission, Victoria Analytica, latest journal posts   |
+| `/about`                      | About: mission, how we build, our work                          |
+| `/products`                   | Products: Victoria Analytica, GoLooka (`#overview`, `#golooka`) |
+| `/blog`                       | Journal archive: featured story, category chips, search         |
+| `/blog/<slug>`                | Article page for each of the 8 posts in `content/blog/*.md`     |
+| `/privacy`                    | Privacy policy (`prose-journal prose-legal`)                    |
+| `/fr/...`                     | French equivalents of every route above                         |
+| `/design-system`              | Noindex design-system showcase (excluded from sitemap)          |
+| `/sitemap.xml`, `/robots.txt` | Generated metadata routes                                       |
+| `/api/subscribe`              | POST newsletter endpoint (Resend integration)                   |
+| unknown paths                 | Localized 404 page (`app/[locale]/not-found.tsx`)               |
 
 ## Page designs
 
@@ -72,7 +72,7 @@ The marketing pages implement the Phase 3 Figma frames, adapted responsively (no
 - **Home** (`/`): hero split with mountain photograph, About Itraws (Africa map panel + mission + three principles), Victoria Analytica dark split, Journal (three latest posts + View all articles).
 - **Blog** (`/blog`): masthead, featured story with the layered editorial illustration, archive heading with live post count, category chips and search (client island in `components/BlogArchive.tsx`), two-column grid of all posts, and an empty state.
 - **Blog post** (`/blog/[slug]`): breadcrumb hero, publishing details (date, authors, share links), Markdown article body styled with the `prose-journal` layer in `app/globals.css`, and two related posts.
-- **Project** (`/products`): Victoria Analytica hero, "How it helps" overview, related journal entry.
+- **Products** (`/products`): Victoria Analytica and GoLooka sections, each with a hero, "How it helps" overview, and related journal entry.
 - **About** (`/about`): mission split, How we build principles, Our work dark feature.
 - **Privacy** (`/privacy`) and **404**: restyled with the same tokens and chrome (no Figma frame).
 - **Assets**: photographs and illustration layers live under `public/images/` (copied from Figma); logo marks and canonical brand SVGs stay in `public/brand/`.

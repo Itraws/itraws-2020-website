@@ -86,16 +86,21 @@ export interface AboutContent {
   }
 }
 
-export interface ProductsContent {
-  metaTitle: string
-  metaDescription: string
-  backLink: PageLink
+export interface ProductHeroImage extends CaptionedImage {
+  width: number
+  height: number
+}
+
+export interface ProductContent {
+  anchor: string
   hero: {
     category: string
     title: string
     description: string
     action: PageLink
-    image: CaptionedImage
+    logo?: MediaContent
+    imagePosition?: 'center' | 'top'
+    image: ProductHeroImage
   }
   overview: {
     label: string
@@ -107,6 +112,15 @@ export interface ProductsContent {
     title: string
     action: PageLink
   }
+}
+
+export interface ProductsContent {
+  metaTitle: string
+  metaDescription: string
+  heading: string
+  backLink: PageLink
+  externalLinkHint: string
+  products: ProductContent[]
 }
 
 export interface BlogPageContent {
