@@ -4,8 +4,11 @@ import { notFound } from 'next/navigation'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import '../globals.css'
+import { Main, root } from 'craft-ds/ds'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import { fontVariables } from '../fonts'
+import { cn } from '@/lib/utils'
 import { routing } from '@/i18n/routing'
 import { DEFAULT_LOCALE, isLocale } from '@/lib/locale'
 import { SITE_URL, absoluteUrl } from '@/lib/seo'
@@ -107,14 +110,14 @@ export default async function LocaleLayout({
   const jsonLd = buildJsonLd(rawLocale)
 
   return (
-    <html lang={rawLocale}>
-      <body className="min-h-screen bg-white text-slate-900 antialiased">
+    <html lang={rawLocale} className={fontVariables}>
+      <body className={cn(root, 'min-h-screen bg-background font-sans text-foreground')}>
         <NextIntlClientProvider messages={messages}>
           <div className="flex min-h-screen flex-col">
             <Header />
-            <main id="main-content" className="flex-1">
+            <Main id="main-content" className="flex-1">
               {children}
-            </main>
+            </Main>
             <Footer locale={rawLocale} />
           </div>
         </NextIntlClientProvider>

@@ -32,4 +32,9 @@ describe('sitemap', () => {
     expect(entries).toHaveLength((5 + posts.length) * 2)
     expect(new Set(entries.map((entry) => entry.url)).size).toBe(entries.length)
   })
+
+  test('excludes the temporary design-system showcase route', () => {
+    const urls = buildSitemap().map((entry) => entry.url)
+    expect(urls.some((url) => url.includes('/design-system'))).toBe(false)
+  })
 })

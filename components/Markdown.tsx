@@ -1,9 +1,10 @@
+import { Prose } from 'craft-ds/ds'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 
 export default async function Markdown({ source }: { source: string }) {
   return (
-    <div className="blog-post">
+    <Prose isArticle isSpaced>
       <MDXRemote source={source} />
-    </div>
+    </Prose>
   )
 }
