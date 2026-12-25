@@ -2,7 +2,7 @@
 
 > Itraws new website for 2020
 
-Built with Next.js (App Router), React, Tailwind CSS, next-intl and Bun.
+Built with Next.js (App Router), React, Tailwind CSS, next-intl, tRPC, Strapi CMS and Bun.
 
 ## Requirements
 
@@ -24,6 +24,8 @@ $ bun run build
 # start the production server
 $ bun run start
 ```
+
+For local development, copy `.env.example` to `.env.local` and set `STRAPI_URL` and `STRAPI_API_TOKEN`; CMS-backed routes fail with a configuration error when either is missing.
 
 ## Toolchain
 
@@ -49,12 +51,12 @@ user -> Next.js page -> tRPC (/api/trpc or server caller) -> Strapi REST Content
 
 - **tRPC**: `trpc/init.ts`, `trpc/routers/content.ts` (`getSiteSettings`, `getHome`, `getAbout`, `getProducts`, `getBlogPage`, `getBlogPostPage`, `getPrivacy`, `getPosts`, `getArticleBySlug`, `getArticleAlternates`), `trpc/routers/_app.ts`, client/server bindings in `trpc/client.tsx` and `trpc/server.tsx`, and the HTTP handler at `app/api/trpc/[trpc]/route.ts`.
 - **Strapi client**: `lib/strapi/` contains the server-side fetch client with explicit populate paths (`client.ts`, `populate.ts`), raw response types (`types.ts`), mappers to the domain types in `content/types.ts` (`mappers.ts`), and article helpers (`articles.ts`). Published reads use `next: { revalidate: 60, tags: ['strapi'] }` and paginate through every Strapi page. Missing `STRAPI_URL`/`STRAPI_API_TOKEN` raises a configuration error instead of falling back to static content.
-- **Rendering**: the `(site)` layout, pages and `generateMetadata` call tRPC server procedures; `BlogArchive` filters the server-provided posts client-side, while the header language switcher resolves localized article counterparts through the `getArticleAlternates` tRPC query (falling back to `/blog` when no counterpart exists); `app/sitemap.ts` is dynamic and reads each locale's article slugs from Strapi. `/design-system` and `/api/subscribe` stay independent of Strapi.
-- **Static modules**: `content/pages/`, `content/site.ts` and `content/blog/*.md` are kept only as seed/migration source for the Phase 1 Strapi scripts (`lib/posts.ts` exposes the front-matter parser for that tooling); runtime app code does not import them.
-- **Markdown**: article bodies and the privacy policy are stored as Markdown in Strapi and rendered with `next-mdx-remote/rsc` in Markdown mode (`format: 'md'`) in `components/Markdown.tsx`, so CMS HTML/JSX is discarded rather than evaluated.
+- **Rendering**: the `(site)` layout, pages and `generateMetadata` call tRPC server procedures; `BlogArchive` filters the server-provided posts client-side. The `(site)` layout seeds the header language switcher from the request pathname through `getArticleAlternates` and the header refreshes the `getArticleAlternates` query on the client, falling back to `/blog` when no counterpart exists. `app/sitemap.ts` is dynamic and reads each locale's article slugs from Strapi. `/design-system` and `/api/subscribe` stay independent of Strapi.
+- **Static modules**: `content/pages/`, `content/site.ts` and `content/blog/*.md` are kept only as seed/migration source for bootstrap tooling that loads content into Strapi (`lib/posts.ts` exposes the front-matter parser for that tooling); runtime app code does not import them.
+- **Markdown**: article bodies and the privacy policy are stored as Markdown in Strapi and rendered with `next-mdx-remote/rsc` in Markdown mode (`format: 'md'`) through `lib/markdown.ts` and `components/Markdown.tsx`, so CMS HTML/JSX is discarded rather than evaluated.
 - UI messages for next-intl (navigation chrome, 404) live in `i18n/messages/en.json` and `i18n/messages/fr.json`.
 
-All CMS-backed pages are rendered dynamically per request (the CI build runs without Strapi env or network access) and cache Strapi reads for 60 seconds. Only the newsletter endpoint (`/api/subscribe`) has its own dynamic handler.
+All CMS-backed pages and the sitemap are rendered dynamically per request (the CI build runs without Strapi env or network access) and cache Strapi reads for 60 seconds. `/api/trpc` and `/api/subscribe` are dynamic route handlers.
 
 ## Content CMS
 
@@ -114,13 +116,13 @@ The marketing pages implement the Phase 3 Figma frames, adapted responsively (no
 
 The repository is imported in Vercel, which detects Next.js automatically (`bun run build`, Bun 1.4.5; `vercel.json` pins the framework). Every branch/PR gets a Vercel preview deployment; production uses the project's configured domain and settings. The `/api/subscribe` endpoint accepts newsletter signups and emails submissions through Resend. Configure these environment variables in the Vercel project (Preview and Production):
 
-| Variable            | Example                                             | Purpose                                                                                          |
-| ------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `STRAPI_URL`        | `https://strapi-7nqfttxqa8e2c0izi9td905q.sambea.ca` | Strapi base URL (server-side only)                                                               |
-| `STRAPI_API_TOKEN`  | read-only Content API token                         | Strapi Bearer token used by the tRPC content procedures (server-side only, never `NEXT_PUBLIC_`) |
-| `RESEND_API_KEY`    | `re_...`                                            | Resend API key                                                                                   |
-| `NEWSLETTER_TO`     | `hello@itraws.com`                                  | Destination inbox                                                                                |
-| `NEWSLETTER_FROM`   | `Itraws <newsletter@itraws.com>`                    | Verified sender (defaults to `Itraws <onboarding@resend.dev>`)                                   |
+| Variable           | Example                                             | Purpose                                                                                          |
+| ------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `STRAPI_URL`       | `https://strapi-7nqfttxqa8e2c0izi9td905q.sambea.ca` | Strapi base URL (server-side only)                                                               |
+| `STRAPI_API_TOKEN` | read-only Content API token                         | Strapi Bearer token used by the tRPC content procedures (server-side only, never `NEXT_PUBLIC_`) |
+| `RESEND_API_KEY`   | `re_...`                                            | Resend API key                                                                                   |
+| `NEWSLETTER_TO`    | `hello@itraws.com`                                  | Destination inbox                                                                                |
+| `NEWSLETTER_FROM`  | `Itraws <newsletter@itraws.com>`                    | Verified sender (defaults to `Itraws <onboarding@resend.dev>`)                                   |
 
 `STRAPI_URL` and `STRAPI_API_TOKEN` are required at runtime for every CMS-backed route; when they are missing, requests fail with a clear configuration error rather than serving stale static content. Next.js image optimization allows the Strapi hosts over HTTPS (`strapi-7nqfttxqa8e2c0izi9td905q.sambea.ca`, `strapi.itraws.com`) plus the `STRAPI_URL` host over its configured protocol when set.
 

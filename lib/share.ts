@@ -12,8 +12,7 @@ export interface ShareTarget {
 }
 
 const SHARE_BUILDERS: Record<string, (target: ShareTarget) => string> = {
-  facebook: ({ url }) =>
-    `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+  facebook: ({ url }) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
   twitter: ({ url, title }) =>
     `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}&hashtags=itraws`,
   x: ({ url, title }) =>
@@ -22,10 +21,7 @@ const SHARE_BUILDERS: Record<string, (target: ShareTarget) => string> = {
     `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}&summary=${encodeURIComponent(description)}`,
 }
 
-export function buildShareLinks(
-  channels: readonly string[],
-  target: ShareTarget,
-): ShareLink[] {
+export function buildShareLinks(channels: readonly string[], target: ShareTarget): ShareLink[] {
   const links: ShareLink[] = []
   for (const label of channels) {
     if (!label.trim()) continue

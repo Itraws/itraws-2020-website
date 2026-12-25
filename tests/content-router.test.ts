@@ -187,9 +187,13 @@ describe('content tRPC router contract', () => {
   })
 
   test('getArticleAlternates resolves localized slugs by documentId and omits missing counterparts', async () => {
-    const base = ARTICLE_FIXTURES.en.find((article) => article.slug === 'introducing-victoria-analytica')!
+    const base = ARTICLE_FIXTURES.en.find(
+      (article) => article.slug === 'introducing-victoria-analytica',
+    )!
     const second = ARTICLE_FIXTURES.en.find((article) => article.slug === 'open-source-at-itraws')!
-    const frBase = ARTICLE_FIXTURES.fr.find((article) => article.slug === 'introducing-victoria-analytica')!
+    const frBase = ARTICLE_FIXTURES.fr.find(
+      (article) => article.slug === 'introducing-victoria-analytica',
+    )!
     globalThis.fetch = createStrapiFetchHandler({
       en: [
         { ...base, documentId: 'doc-shared', slug: 'en-article', locale: 'en' },
