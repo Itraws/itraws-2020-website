@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { formatPostDate } from '@/lib/format'
+import { lookupOwn } from '@/lib/lookup'
 import type { BlogPageContent, BlogPostSummary, Locale } from '@/content/types'
 
 interface JournalCardProps {
@@ -18,7 +19,7 @@ export default function JournalCard({
 }: JournalCardProps) {
   const href = `/blog/${post.slug}`
   const category = post.tags[1]?.name ?? post.tags[0]?.name ?? ''
-  const categoryLabel = categoryLabels[category] ?? category
+  const categoryLabel = lookupOwn(categoryLabels, category) ?? category
 
   return (
     <article className="flex h-full min-h-[280px] flex-col items-start justify-between gap-6 rounded-journal border border-wheat bg-white px-[28px] py-[26px]">

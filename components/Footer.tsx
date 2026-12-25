@@ -1,6 +1,7 @@
 import { Link } from '@/i18n/navigation'
 import BrandLogo from '@/components/BrandLogo'
 import PageContainer from '@/components/PageContainer'
+import { visibleSocials } from '@/lib/social-links'
 import type { SiteFooterContent } from '@/content/types'
 
 interface FooterProps {
@@ -26,7 +27,7 @@ export default function Footer({ footer }: FooterProps) {
           <div className="flex flex-col items-start gap-[11px]">
             <p className="type-label text-wheat">{content.findLabel}</p>
             <ul className="flex items-start gap-[22px] font-sans text-[16px] leading-[1.4] tracking-[-0.02em] text-white">
-              {content.socials.map((social) => (
+              {visibleSocials(content.socials).map((social) => (
                 <li key={social.href}>
                   <a
                     href={social.href}

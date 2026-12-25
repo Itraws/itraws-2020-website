@@ -1,3 +1,5 @@
+import { lookupOwn } from '@/lib/lookup'
+
 export interface ShareLink {
   label: string
   href: string
@@ -27,7 +29,7 @@ export function buildShareLinks(
   const links: ShareLink[] = []
   for (const label of channels) {
     if (!label.trim()) continue
-    const builder = SHARE_BUILDERS[label.trim().toLowerCase()]
+    const builder = lookupOwn(SHARE_BUILDERS, label.trim().toLowerCase())
     if (!builder) continue
     links.push({ label, href: builder(target) })
   }

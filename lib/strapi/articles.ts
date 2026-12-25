@@ -13,6 +13,10 @@ export const PREFERRED_CATEGORIES: readonly string[] = [
 // drive related-post similarity on their own.
 export const FORMAT_TAG_SLUGS: Record<string, true> = { 'blog-post': true, news: true }
 
+function isFormatTagSlug(slug: string): boolean {
+  return Object.hasOwn(FORMAT_TAG_SLUGS, slug)
+}
+
 export function sortPosts<T extends BlogPostSummary>(posts: readonly T[]): T[] {
   return [...posts].sort(
     (a, b) => Date.parse(b.date) - Date.parse(a.date) || a.slug.localeCompare(b.slug),
@@ -55,12 +59,12 @@ export function getRelatedPosts<T extends BlogPostSummary>(
   if (!current) return all.slice(0, Math.max(0, limit))
 
   const currentTagSlugs = new Set(
-    current.tags.map((tag) => tag.slug).filter((tagSlug) => !FORMAT_TAG_SLUGS[tagSlug]),
+    current.tags.map((tag) => tag.slug).filter((tagSlug) => !isFormatTagSlug(tagSlug)),
   )
-  const currentFirstTag = current.tags.find((tag) => !FORMAT_TAG_SLUGS[tag.slug])?.slug
+  const currentFirstTag = current.tags.find((tag) => !isFormatTagSlug(tag.slug))?.slug
 
   const score = (post: T): number => {
-    const candidateFirstTag = post.tags.find((tag) => !FORMAT_TAG_SLUGS[tag.slug])?.slug
+    const candidateFirstTag = post.tags.find((tag) => !isFormatTagSlug(tag.slug))?.slug
     const sameFirstTag = Boolean(currentFirstTag && candidateFirstTag === currentFirstTag)
     const sharesTag = post.tags.some((tag) => currentTagSlugs.has(tag.slug))
     return (sameFirstTag ? 2 : 0) + (sharesTag ? 1 : 0)

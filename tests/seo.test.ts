@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import type { SiteMetaSettings } from '../content/types'
+import type { SiteMetaSettings, SocialLink } from '../content/types'
 import {
   SITE_URL,
   absoluteLocalizedUrl,
   absoluteUrl,
   buildPageMetadata,
+  buildSiteJsonLd,
   localizedPath,
 } from '../lib/seo'
 
@@ -163,5 +164,31 @@ describe('buildPageMetadata', () => {
       en: `${SITE_URL}/blog/article-en`,
       fr: `${SITE_URL}/fr/blog/article-fr`,
     })
+  })
+})
+
+describe('buildSiteJsonLd', () => {
+  const socialLinks: SocialLink[] = [
+    { name: 'Twitter', url: 'https://twitter.com/itraws', display: true },
+    { name: 'Facebook', url: 'https://facebook.com/itraws', display: false },
+    { name: 'Youtube', url: 'https://youtube.com/@itraws', display: true },
+  ]
+
+  test('emits only displayed social links in Organization sameAs', () => {
+    const jsonLd = buildSiteJsonLd('en', site, socialLinks)
+    const organization = jsonLd['@graph'].find((node) => node['@type'] === 'Organization')
+
+    expect(organization?.sameAs).toEqual([
+      'https://twitter.com/itraws',
+      'https://youtube.com/@itraws',
+    ])
+  })
+
+  test('keeps website language and publisher linked to the organization', () => {
+    const jsonLd = buildSiteJsonLd('fr', site, socialLinks)
+    const website = jsonLd['@graph'].find((node) => node['@type'] === 'WebSite')
+
+    expect(website?.inLanguage).toBe('fr-FR')
+    expect(website?.publisher).toEqual({ '@id': `${SITE_URL}/#organization` })
   })
 })

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import type { Locale, SiteMetaSettings } from '@/content/types'
+import type { Locale, SiteMetaSettings, SocialLink } from '@/content/types'
 import { DEFAULT_LOCALE, LOCALES } from './locale'
+import { visibleSocials } from './social-links'
 
 export const SITE_URL = 'https://www.itraws.com'
 
@@ -17,6 +18,37 @@ export function absoluteUrl(path: string): string {
 
 export function absoluteLocalizedUrl(locale: Locale, path: string): string {
   return absoluteUrl(localizedPath(locale, path))
+}
+
+export function buildSiteJsonLd(
+  locale: Locale,
+  meta: SiteMetaSettings,
+  socialLinks: readonly SocialLink[],
+) {
+  const organizationId = `${SITE_URL}/#organization`
+  const websiteId = `${SITE_URL}/#website`
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': organizationId,
+        name: meta.title,
+        url: SITE_URL,
+        logo: absoluteUrl('/brand/logo-default.svg'),
+        sameAs: visibleSocials(socialLinks).map((social) => social.url),
+      },
+      {
+        '@type': 'WebSite',
+        '@id': websiteId,
+        name: meta.title,
+        url: SITE_URL,
+        inLanguage: locale === 'fr' ? 'fr-FR' : 'en-US',
+        publisher: { '@id': organizationId },
+      },
+    ],
+  }
 }
 
 interface PageMetadataOptions {

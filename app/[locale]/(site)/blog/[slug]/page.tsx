@@ -8,6 +8,7 @@ import PostCard from '@/components/PostCard'
 import Markdown from '@/components/Markdown'
 import type { Locale } from '@/content/types'
 import { authorInitials, formatPostDate } from '@/lib/format'
+import { lookupOwn } from '@/lib/lookup'
 import { LOCALES, resolveLocale } from '@/lib/locale'
 import { absoluteLocalizedUrl, buildPageMetadata } from '@/lib/seo'
 import { buildShareLinks } from '@/lib/share'
@@ -71,7 +72,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   const post = articlePage.article
   const relatedPosts = articlePage.related
-  const labelFor = (name: string) => blogLabels.categoryLabels[name] ?? name
+  const labelFor = (name: string) => lookupOwn(blogLabels.categoryLabels, name) ?? name
   const categoryLine = post.tags.map((tag) => labelFor(tag.name)).join('  /  ')
 
   const dateLabel = formatPostDate(post.date, locale)

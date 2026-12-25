@@ -205,6 +205,53 @@ describe('blog filtering with Strapi-shaped localized tags', () => {
   })
 })
 
+describe('prototype-safe CMS lookups', () => {
+  const basePost: BlogPostSummary = {
+    slug: 'proto-post',
+    documentId: 'proto-post',
+    locale: 'en',
+    title: 'Proto post',
+    excerpt: 'Excerpt',
+    date: '2020-01-01',
+    featured: false,
+    featureImage: '',
+    tags: [{ name: 'constructor', slug: 'constructor', canonicalName: 'toString' }],
+    authors: [],
+  }
+
+  test('treats inherited prototype names in tag labels as unknown', () => {
+    expect(filterPostsList([basePost], { search: 'missing', tagLabels: {} })).toEqual([])
+    expect(filterPostsList([basePost], { category: 'missing', tagLabels: {} })).toEqual([])
+    expect(
+      filterPostsList([basePost], { search: 'custom', tagLabels: { constructor: 'Custom' } }),
+    ).toEqual([basePost])
+  })
+
+  test('does not treat inherited prototype names as format tag slugs', () => {
+    for (const formatSlug of ['constructor', '__proto__', 'toString']) {
+      const makePost = (slug: string, tagSlug: string, date: string): BlogPostSummary => ({
+        slug,
+        documentId: slug,
+        locale: 'en',
+        title: slug,
+        excerpt: '',
+        date,
+        featured: false,
+        featureImage: '',
+        tags: [{ name: tagSlug, slug: tagSlug }],
+        authors: [],
+      })
+      const current = makePost('current', formatSlug, '2020-01-03')
+      const olderMatching = makePost('matching', formatSlug, '2020-01-01')
+      const newerOther = makePost('other', 'engineering', '2020-01-02')
+
+      expect(
+        slugs(getRelatedPosts([current, olderMatching, newerOther], 'current', 2)),
+      ).toEqual(['matching', 'other'])
+    }
+  })
+})
+
 describe('related posts', () => {
   test('featured story suggests the next most recent posts', () => {
     const en = summariesFor('en')

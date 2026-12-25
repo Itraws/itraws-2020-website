@@ -38,4 +38,10 @@ describe('share links', () => {
     expect(buildShareLinks([], target)).toEqual([])
     expect(buildShareLinks(['', '  '], target)).toEqual([])
   })
+
+  test('skips inherited prototype names without throwing', () => {
+    expect(
+      buildShareLinks(['__proto__', 'constructor', 'toString', 'Facebook'], target),
+    ).toEqual([{ label: 'Facebook', href: facebookHref }])
+  })
 })

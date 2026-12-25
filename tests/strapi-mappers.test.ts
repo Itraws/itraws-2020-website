@@ -11,6 +11,7 @@ import {
   mapSiteSettings,
   mediaUrl,
 } from '../lib/strapi/mappers'
+import { visibleSocials } from '../lib/social-links'
 import { ARTICLE_FIXTURES, SINGLE_TYPE_FIXTURES } from './fixtures/strapi'
 import type {
   StrapiAbout,
@@ -94,8 +95,8 @@ describe('single type mappers', () => {
       slogan: 'Rise Higher.',
       findLabel: 'FIND ITRAWS',
       socials: [
-        { label: 'LinkedIn', href: 'https://linkedin.com/company/itraws' },
-        { label: 'GitHub', href: 'https://github.com/itraws' },
+        { label: 'LinkedIn', href: 'https://linkedin.com/company/itraws', display: true },
+        { label: 'GitHub', href: 'https://github.com/itraws', display: true },
       ],
       copyright: '© Itraws. All rights reserved.',
       privacyLink: { label: 'Privacy policy ↗', href: '/privacy' },
@@ -111,6 +112,13 @@ describe('single type mappers', () => {
       },
       { name: 'Github', url: 'https://github.com/itraws', display: true },
     ])
+    expect(visibleSocials(settings.socialLinks).map((social) => social.name)).toEqual([
+      'Twitter',
+      'Linkedin',
+      'Youtube',
+      'Github',
+    ])
+    expect(settings.footer.socials.map((social) => social.label)).toEqual(['LinkedIn', 'GitHub'])
   })
 
   test('mapSiteSettings keeps hidden site social links flagged as not displayed', () => {
@@ -132,6 +140,30 @@ describe('single type mappers', () => {
         { name: 'GitHub', url: 'https://github.com/itraws', display: true },
       ])
     }
+  })
+
+  test('preserves hidden footer socials and excludes them from displayed links', () => {
+    const raw = structuredClone(enFixture<StrapiSiteSetting>('site-setting'))
+    raw.socialLinks = []
+    raw.footer!.socials = [
+      { label: 'LinkedIn', href: 'https://linkedin.com/company/itraws', display: true },
+      { label: 'Facebook', href: 'https://facebook.com/itraws', display: false },
+    ]
+
+    const settings = mapSiteSettings(raw)
+
+    expect(settings.footer.socials).toEqual([
+      { label: 'LinkedIn', href: 'https://linkedin.com/company/itraws', display: true },
+      { label: 'Facebook', href: 'https://facebook.com/itraws', display: false },
+    ])
+    expect(settings.socialLinks).toEqual([
+      { name: 'LinkedIn', url: 'https://linkedin.com/company/itraws', display: true },
+      { name: 'Facebook', url: 'https://facebook.com/itraws', display: false },
+    ])
+    expect(visibleSocials(settings.footer.socials).map((social) => social.label)).toEqual([
+      'LinkedIn',
+    ])
+    expect(visibleSocials(settings.socialLinks).map((social) => social.name)).toEqual(['LinkedIn'])
   })
 
   test('mapHome maps captioned images, logos and product image dimensions', () => {

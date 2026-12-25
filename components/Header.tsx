@@ -6,7 +6,12 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Menu, X } from 'lucide-react'
 import { Link, usePathname } from '@/i18n/navigation'
 import BrandLogo from '@/components/BrandLogo'
-import { blogArticleSlug, languageSwitchPath } from '@/lib/language-switch'
+import {
+  blogArticleSlug,
+  languageSwitchPath,
+  matchingInitialAlternates,
+  type ArticleAlternatesSeed,
+} from '@/lib/language-switch'
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/locale'
 import { useTRPC } from '@/trpc/client'
 import { cn } from '@/lib/utils'
@@ -15,17 +20,24 @@ import type { Locale, NavigationItem } from '@/content/types'
 interface HeaderProps {
   navigation: NavigationItem[]
   languageLabel: string
+  initialArticleAlternates?: ArticleAlternatesSeed
 }
 
-export default function Header({ navigation, languageLabel }: HeaderProps) {
+export default function Header({
+  navigation,
+  languageLabel,
+  initialArticleAlternates,
+}: HeaderProps) {
   const locale = useLocale() as Locale
   const t = useTranslations('nav')
   const pathname = usePathname()
   const articleSlug = blogArticleSlug(pathname)
   const trpc = useTRPC()
+  const initialAlternates = matchingInitialAlternates(initialArticleAlternates, locale, articleSlug)
   const alternatesQuery = useQuery({
     ...trpc.content.getArticleAlternates.queryOptions({ locale, slug: articleSlug ?? '' }),
     enabled: articleSlug !== null,
+    ...(initialAlternates ? { initialData: initialAlternates } : {}),
   })
   const [open, setOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
