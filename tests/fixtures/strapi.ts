@@ -45,7 +45,11 @@ const SITE_SETTING_EN: StrapiSiteSetting = {
     { label: 'Twitter', href: 'https://twitter.com/itraws', display: true },
     { label: 'Facebook', href: 'https://facebook.com/itraws', display: false },
     { label: 'Linkedin', href: 'https://linkedin.com/company/itraws', display: true },
-    { label: 'Youtube', href: 'https://www.youtube.com/channel/UCtJSf86amJEgOnVWtfgGuTA', display: true },
+    {
+      label: 'Youtube',
+      href: 'https://www.youtube.com/channel/UCtJSf86amJEgOnVWtfgGuTA',
+      display: true,
+    },
     { label: 'Github', href: 'https://github.com/itraws', display: true },
   ],
 }

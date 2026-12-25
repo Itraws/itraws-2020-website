@@ -40,8 +40,8 @@ describe('share links', () => {
   })
 
   test('skips inherited prototype names without throwing', () => {
-    expect(
-      buildShareLinks(['__proto__', 'constructor', 'toString', 'Facebook'], target),
-    ).toEqual([{ label: 'Facebook', href: facebookHref }])
+    expect(buildShareLinks(['__proto__', 'constructor', 'toString', 'Facebook'], target)).toEqual([
+      { label: 'Facebook', href: facebookHref },
+    ])
   })
 })

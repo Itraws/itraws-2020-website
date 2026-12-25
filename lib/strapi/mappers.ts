@@ -114,13 +114,11 @@ function mapFooter(footer: StrapiSiteFooter | null | undefined): SiteFooterConte
     tagline: component.tagline ?? '',
     slogan: component.slogan ?? '',
     findLabel: component.findLabel ?? '',
-    socials: (component.socials ?? []).map(
-      (social): FooterSocialLink => ({
-        label: social.label ?? '',
-        href: social.href ?? '',
-        display: social.display !== false,
-      }),
-    ),
+    socials: (component.socials ?? []).map((social): FooterSocialLink => ({
+      label: social.label ?? '',
+      href: social.href ?? '',
+      display: social.display !== false,
+    })),
     copyright: component.copyright ?? '',
     privacyLink: mapLink(component.privacyLink),
   }

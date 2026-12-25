@@ -245,9 +245,10 @@ describe('prototype-safe CMS lookups', () => {
       const olderMatching = makePost('matching', formatSlug, '2020-01-01')
       const newerOther = makePost('other', 'engineering', '2020-01-02')
 
-      expect(
-        slugs(getRelatedPosts([current, olderMatching, newerOther], 'current', 2)),
-      ).toEqual(['matching', 'other'])
+      expect(slugs(getRelatedPosts([current, olderMatching, newerOther], 'current', 2))).toEqual([
+        'matching',
+        'other',
+      ])
     }
   })
 })
