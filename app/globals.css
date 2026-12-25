@@ -132,6 +132,8 @@
 
   --text-body: 1rem;
   --text-body--line-height: 1.4;
+  --text-body--letter-spacing: -0.02em;
+  --text-body--font-weight: 400;
   --text-lead: 1rem;
   --text-lead--line-height: 1.4;
   --text-large: 1rem;
@@ -139,6 +141,11 @@
   --text-small--line-height: 1.4;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.35;
+
+  --text-footer: 3rem;
+  --text-footer--line-height: 0.95;
+  --text-footer--letter-spacing: -0.02em;
+  --text-footer--font-weight: 400;
 
   --text-label: 0.75rem;
   --text-label--line-height: 1.35;
@@ -223,7 +230,7 @@
 
   body {
     @apply bg-background font-sans text-foreground;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--text-body--letter-spacing);
   }
 
   :focus-visible {

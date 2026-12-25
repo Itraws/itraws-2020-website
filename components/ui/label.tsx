@@ -7,7 +7,7 @@ function Label({ className, htmlFor, ...props }: React.ComponentProps<'label'>) 
       data-slot="label"
       htmlFor={htmlFor}
       className={cn(
-        'flex items-center gap-2 text-base leading-none font-normal text-foreground select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
+        'flex items-center gap-2 text-body leading-none text-foreground select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
         className,
       )}
       {...props}

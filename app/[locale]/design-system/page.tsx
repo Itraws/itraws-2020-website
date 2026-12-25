@@ -107,12 +107,12 @@ export default async function DesignSystemPage({
                 <h3 className="type-data text-peru">{group}</h3>
                 <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                   {BRAND_PALETTE.filter((color) => color.group === group).map((color) => (
-                    <li key={color.token} className="rounded-[16px] border border-tan bg-white p-4">
+                    <li key={color.token} className="rounded-card border border-tan bg-white p-4">
                       <div
                         className="h-24 rounded-input border border-wheat"
                         style={{ backgroundColor: `var(${color.token})` }}
                       />
-                      <p className="mt-3 text-base font-bold text-ink">{color.name}</p>
+                      <p className="mt-3 text-body font-bold text-ink">{color.name}</p>
                       <p className="type-label mt-1 text-saddle-brown">{color.token}</p>
                     </li>
                   ))}

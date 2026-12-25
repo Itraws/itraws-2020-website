@@ -6,9 +6,10 @@ import tailwind from '@tailwindcss/postcss'
 import * as React from 'react'
 import { BRAND_PALETTE, PALETTE_GROUPS, TYPE_SCALE } from '../lib/design-tokens'
 import { cn } from '../lib/utils'
-import { badgeVariants } from '../components/ui/badge'
-import { buttonVariants } from '../components/ui/button'
-import { Card } from '../components/ui/card'
+import { Badge, badgeVariants } from '../components/ui/badge'
+import { Button, buttonVariants } from '../components/ui/button'
+import { Card, CardDescription, CardFooter, CardHeader } from '../components/ui/card'
+import { Input } from '../components/ui/input'
 import { Container, Nav } from 'craft-ds/ds'
 import ShowcaseFooter from '../components/ShowcaseFooter'
 import ShowcaseNav from '../components/ShowcaseNav'
@@ -120,6 +121,16 @@ const GUIDE_THEME_TYPE_TOKENS = {
   '--text-h3--font-weight': '700',
   '--text-body': '1rem',
   '--text-body--line-height': '1.4',
+  '--text-body--letter-spacing': '-0.02em',
+  '--text-body--font-weight': '400',
+  '--text-footer': '3rem',
+  '--text-footer--line-height': '0.95',
+  '--text-footer--letter-spacing': '-0.02em',
+  '--text-footer--font-weight': '400',
+  '--text-label': '0.75rem',
+  '--text-label--line-height': '1.35',
+  '--text-label--letter-spacing': '0.05em',
+  '--text-label--font-weight': '400',
   '--text-caption': '0.75rem',
   '--text-caption--line-height': '1.35',
 } as const
@@ -171,17 +182,54 @@ function compileGlobals(): Promise<CompiledGlobals> {
   return compiledGlobals
 }
 
-function resolveVars(
+function splitVarArguments(inner: string): [string, string | undefined] {
+  let depth = 0
+  for (let i = 0; i < inner.length; i += 1) {
+    if (inner[i] === '(') depth += 1
+    else if (inner[i] === ')') depth -= 1
+    else if (inner[i] === ',' && depth === 0) {
+      return [inner.slice(0, i).trim(), inner.slice(i + 1).trim()]
+    }
+  }
+  return [inner.trim(), undefined]
+}
+
+function mapVars(
   value: string,
-  vars: Map<string, string>,
-  seen = new Set<string>(),
+  replace: (name: string, fallback: string | undefined) => string | undefined,
 ): string {
+  let output = ''
+  let index = 0
+  while (index < value.length) {
+    const start = value.indexOf('var(', index)
+    if (start === -1) {
+      output += value.slice(index)
+      break
+    }
+    output += value.slice(index, start)
+    let depth = 1
+    let end = start + 4
+    while (end < value.length && depth > 0) {
+      if (value[end] === '(') depth += 1
+      else if (value[end] === ')') depth -= 1
+      end += 1
+    }
+    const raw = value.slice(start, end)
+    const [name, fallback] = splitVarArguments(value.slice(start + 4, end - 1))
+    const replacement = /^--[a-zA-Z0-9-]+$/.test(name) ? replace(name, fallback) : undefined
+    output += replacement ?? raw
+    index = end
+  }
+  return output
+}
+
+function resolveVars(value: string, vars: Map<string, string>, seen = new Set<string>()): string {
   let result = value
   for (let pass = 0; pass < 10; pass += 1) {
-    const next = result.replace(/var\(\s*(--[a-zA-Z0-9-]+)\s*\)/g, (match, name: string) => {
-      if (seen.has(name)) return match
-      const replacement = vars.get(name)
-      if (replacement === undefined) return match
+    const next = mapVars(result, (name, fallback) => {
+      if (seen.has(name)) return undefined
+      const replacement = vars.get(name) ?? fallback
+      if (replacement === undefined) return undefined
       return resolveVars(replacement, vars, new Set([...seen, name]))
     })
     if (next === result) break
@@ -298,15 +346,15 @@ describe('card radius', () => {
     return element.props.className
   }
 
-  test('primary and secondary cards render with the 24px guide radius', async () => {
+  test('default, primary and secondary cards render with the 24px guide radius', async () => {
     const { vars, rules } = await compileGlobals()
     const radiusTokens = new Set(
       [...rules.keys()]
         .map((selector) => selector.replace(/^\./, ''))
         .filter((name) => name === 'rounded' || name.startsWith('rounded-')),
     )
-    for (const variant of ['primary', 'secondary'] as const) {
-      const radiusClasses = cardClasses({ variant })
+    for (const variant of [undefined, 'primary', 'secondary'] as const) {
+      const radiusClasses = cardClasses(variant ? { variant } : {})
         .split(/\s+/)
         .filter(
           (token) =>
@@ -321,21 +369,36 @@ describe('card radius', () => {
     const radius = rules.get('.rounded-card')?.['border-radius'] ?? ''
     expect(resolveVars(radius, vars)).toBe('1.5rem')
 
-    const defaultRadiusClasses = cardClasses({})
-      .split(/\s+/)
-      .filter(
-        (token) =>
-          radiusTokens.has(token) &&
-          !token.startsWith('rounded-t-') &&
-          !token.startsWith('rounded-b-'),
-      )
-    expect(defaultRadiusClasses).toEqual(['rounded-xl'])
+    const baseClasses = cardClasses({})
+    expect(baseClasses).toContain('*:[img:first-child]:rounded-t-card')
+    expect(baseClasses).toContain('*:[img:last-child]:rounded-b-card')
+
+    const header = CardHeader({}) as React.ReactElement<{ className: string }>
+    expect(header.props.className).toContain('rounded-t-card')
+    expect(header.props.className).not.toContain('rounded-t-xl')
+
+    const footer = CardFooter({}) as React.ReactElement<{ className: string }>
+    expect(footer.props.className).toContain('rounded-b-card')
+    expect(footer.props.className).not.toContain('rounded-b-xl')
+
+    for (const selector of ['.rounded-t-card', '.rounded-b-card']) {
+      for (const property of [
+        'border-top-left-radius',
+        'border-top-right-radius',
+        'border-bottom-left-radius',
+        'border-bottom-right-radius',
+      ]) {
+        const value = rules.get(selector)?.[property]
+        if (value !== undefined) expect(resolveVars(value, vars)).toBe('1.5rem')
+      }
+    }
   })
 
   test('theme token overrides merge deterministically in cn', () => {
     expect(cn('rounded-xl', 'rounded-card')).toBe('rounded-card')
     expect(cn('rounded-input', 'rounded-none')).toBe('rounded-none')
     expect(cn('max-w-5xl', 'max-w-page')).toBe('max-w-page')
+    expect(cn('text-body', 'text-ink')).toBe('text-body text-ink')
   })
 
   test('craft-ds containers replace max-w-5xl with the guide width', async () => {
@@ -383,7 +446,56 @@ describe('guide component variants', () => {
       const classes = badgeVariants({ variant })
       expect(classes).toContain('h-[25px]')
       expect(classes).toContain('font-mono')
+      expect(classes).toContain('text-label')
       expect(classes).toContain('uppercase')
     }
+  })
+
+  test('shadcn variants and compositions consume the guide typography tokens', async () => {
+    const { vars, rules } = await compileGlobals()
+    const expected = [
+      {
+        selector: '.text-body',
+        size: '1rem',
+        lineHeight: '1.4',
+        letterSpacing: '-0.02em',
+        weight: '400',
+      },
+      {
+        selector: '.text-label',
+        size: '0.75rem',
+        lineHeight: '1.35',
+        letterSpacing: '0.05em',
+        weight: '400',
+      },
+      {
+        selector: '.text-footer',
+        size: '3rem',
+        lineHeight: '0.95',
+        letterSpacing: '-0.02em',
+        weight: '400',
+      },
+    ] as const
+
+    for (const token of expected) {
+      const rule = rules.get(token.selector) ?? {}
+      expect(resolveVars(rule['font-size'] ?? '', vars)).toBe(token.size)
+      expect(resolveVars(rule['line-height'] ?? '', vars)).toBe(token.lineHeight)
+      expect(resolveVars(rule['letter-spacing'] ?? '', vars)).toBe(token.letterSpacing)
+      expect(resolveVars(rule['font-weight'] ?? '', vars)).toBe(token.weight)
+    }
+
+    expect(buttonVariants({})).toContain('text-body')
+    expect(badgeVariants({})).toContain('text-label')
+    const button = Button({}) as React.ReactElement<{ className: string }>
+    expect(button.props.className).toContain('text-body')
+    const badge = Badge({}) as React.ReactElement<{ className: string }>
+    expect(badge.props.className).toContain('text-label')
+    const input = Input({}) as React.ReactElement<{ className: string }>
+    expect(input.props.className).toContain('text-body')
+    const description = CardDescription({}) as React.ReactElement<{ className: string }>
+    expect(description.props.className).toContain('text-body')
+    const card = Card({}) as React.ReactElement<{ className: string }>
+    expect(card.props.className).toContain('text-body')
   })
 })

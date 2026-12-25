@@ -16,12 +16,10 @@ export default function ShowcaseFooter() {
             <BrandLogo variant="light" height={32} />
             <p className="type-body text-wheat">Software and business tools for Africa.</p>
           </div>
-          <p className="font-display text-[48px] leading-[0.95] tracking-[-0.02em] text-white capitalize">
-            Rise Higher.
-          </p>
+          <p className="font-display text-footer text-white capitalize">Rise Higher.</p>
           <div className="flex flex-col gap-[11px]">
             <p className="type-label text-wheat">Find Itraws</p>
-            <div className="flex gap-[22px] text-base leading-[1.4] tracking-[-0.02em]">
+            <div className="flex gap-[22px] text-body">
               {SOCIAL_LINKS.map((link) => (
                 <a
                   key={link.label}

@@ -22,7 +22,7 @@ export default function ShowcaseNav({ locale }: { locale: Locale }) {
       <Link href="/" aria-label="Itraws home" className="shrink-0">
         <BrandLogo height={26} />
       </Link>
-      <ul className="hidden items-center gap-[42px] text-base leading-[1.4] tracking-[-0.02em] text-ink md:flex">
+      <ul className="hidden items-center gap-[42px] text-body text-ink md:flex">
         {LINKS.map((item) => (
           <li key={item.href}>
             <Link href={item.href} className="transition-colors hover:text-peru">
