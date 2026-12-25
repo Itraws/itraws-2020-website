@@ -10,6 +10,7 @@ import JournalCard from '@/components/JournalCard'
 import { Button } from '@/components/ui/button'
 import { getCaller } from '@/trpc/server'
 import { resolveLocale } from '@/lib/locale'
+import { getPreviewState } from '@/lib/preview-server'
 import { buildPageMetadata } from '@/lib/seo'
 
 interface HomePageProps {
@@ -20,9 +21,11 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
   const { locale: rawLocale } = await params
   const locale = resolveLocale(rawLocale)
   const caller = await getCaller()
+  const preview = await getPreviewState()
+  const previewToken = preview.previewToken
   const [settings, content] = await Promise.all([
-    caller.content.getSiteSettings({ locale }),
-    caller.content.getHome({ locale }),
+    caller.content.getSiteSettings({ locale, previewToken }),
+    caller.content.getHome({ locale, previewToken }),
   ])
 
   return buildPageMetadata({
@@ -31,6 +34,7 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
     title: content.metaTitle,
     description: content.metaDescription,
     path: '/',
+    noindex: preview.isPreview || preview.expired,
   })
 }
 
@@ -40,10 +44,12 @@ export default async function HomePage({ params }: HomePageProps) {
   setRequestLocale(locale)
 
   const caller = await getCaller()
+  const preview = await getPreviewState()
+  const previewToken = preview.previewToken
   const [content, postsContent, blogContent] = await Promise.all([
-    caller.content.getHome({ locale }),
-    caller.content.getPosts({ locale }),
-    caller.content.getBlogPage({ locale }),
+    caller.content.getHome({ locale, previewToken }),
+    caller.content.getPosts({ locale, previewToken }),
+    caller.content.getBlogPage({ locale, previewToken }),
   ])
   const latestPosts = postsContent.posts.slice(0, 3)
 

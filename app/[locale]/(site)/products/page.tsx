@@ -8,6 +8,7 @@ import ProductLogo from '@/components/ProductLogo'
 import { Button } from '@/components/ui/button'
 import { getCaller } from '@/trpc/server'
 import { resolveLocale } from '@/lib/locale'
+import { getPreviewState } from '@/lib/preview-server'
 import { buildPageMetadata } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
@@ -19,9 +20,11 @@ export async function generateMetadata({ params }: ProductsPageProps): Promise<M
   const { locale: rawLocale } = await params
   const locale = resolveLocale(rawLocale)
   const caller = await getCaller()
+  const preview = await getPreviewState()
+  const previewToken = preview.previewToken
   const [settings, content] = await Promise.all([
-    caller.content.getSiteSettings({ locale }),
-    caller.content.getProducts({ locale }),
+    caller.content.getSiteSettings({ locale, previewToken }),
+    caller.content.getProducts({ locale, previewToken }),
   ])
 
   return buildPageMetadata({
@@ -30,6 +33,7 @@ export async function generateMetadata({ params }: ProductsPageProps): Promise<M
     title: content.metaTitle,
     description: content.metaDescription,
     path: '/products',
+    noindex: preview.isPreview || preview.expired,
   })
 }
 
@@ -39,7 +43,11 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
   setRequestLocale(locale)
 
   const caller = await getCaller()
-  const content = await caller.content.getProducts({ locale })
+  const preview = await getPreviewState()
+  const content = await caller.content.getProducts({
+    locale,
+    previewToken: preview.previewToken,
+  })
 
   return (
     <>

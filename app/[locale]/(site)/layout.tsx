@@ -8,6 +8,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { resolveArticleAlternates } from '@/lib/language-switch'
 import { DEFAULT_LOCALE, isLocale } from '@/lib/locale'
+import { getPreviewState } from '@/lib/preview-server'
 import { SITE_URL, buildOgImage, buildSiteJsonLd } from '@/lib/seo'
 import { getCaller } from '@/trpc/server'
 
@@ -19,7 +20,11 @@ export async function generateMetadata({
   const { locale: rawLocale } = await params
   const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE
   const caller = await getCaller()
-  const settings = await caller.content.getSiteSettings({ locale })
+  const preview = await getPreviewState()
+  const settings = await caller.content.getSiteSettings({
+    locale,
+    previewToken: preview.previewToken,
+  })
   const meta = settings.meta
   const image = buildOgImage(meta)
 
@@ -52,7 +57,10 @@ export async function generateMetadata({
       description: meta.description,
       ...(image ? { images: [image.url] } : {}),
     },
-    robots: { index: true, follow: true },
+    robots: {
+      index: !preview.isPreview && !preview.expired,
+      follow: !preview.isPreview && !preview.expired,
+    },
   }
 }
 
@@ -69,10 +77,12 @@ export default async function SiteLayout({
   setRequestLocale(rawLocale)
   const requestHeaders = await headers()
   const caller = await getCaller()
+  const preview = await getPreviewState()
+  const previewToken = preview.previewToken
   const [settings, initialArticleAlternates] = await Promise.all([
-    caller.content.getSiteSettings({ locale: rawLocale }),
+    caller.content.getSiteSettings({ locale: rawLocale, previewToken }),
     resolveArticleAlternates(requestHeaders.get('x-pathname'), rawLocale, (input) =>
-      caller.content.getArticleAlternates(input),
+      caller.content.getArticleAlternates({ ...input, previewToken }),
     ),
   ])
   const jsonLd = buildSiteJsonLd(rawLocale, settings.meta, settings.socialLinks)
@@ -80,6 +90,19 @@ export default async function SiteLayout({
   return (
     <>
       <div className="flex min-h-screen flex-col gap-4 bg-smoke">
+        {preview.isPreview ? (
+          <output className="block bg-ink px-4 py-2 text-center font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-smoke uppercase">
+            {rawLocale === 'fr'
+              ? 'Mode aperçu : contenu brouillon — ne pas partager ce lien.'
+              : 'Preview mode: showing draft content — do not share this link.'}
+          </output>
+        ) : preview.expired ? (
+          <output className="block bg-tomato px-4 py-2 text-center font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-white uppercase">
+            {rawLocale === 'fr'
+              ? 'Aperçu expiré. Relancez l’aperçu depuis Strapi pour voir le contenu brouillon.'
+              : 'Preview expired. Reopen the preview from Strapi to see draft content.'}
+          </output>
+        ) : null}
         <Header
           navigation={settings.navigation.main}
           languageLabel={settings.languageLabel}

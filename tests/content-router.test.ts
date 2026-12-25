@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { createPreviewToken } from '../lib/preview-token'
 import { createCallerFactory, createTRPCContext } from '../trpc/init'
 import { appRouter } from '../trpc/routers/_app'
 import {
@@ -9,9 +10,10 @@ import {
   type StrapiFetchHandler,
 } from './fixtures/strapi'
 
-const ENV_KEYS = ['STRAPI_URL', 'STRAPI_API_TOKEN'] as const
+const ENV_KEYS = ['STRAPI_URL', 'STRAPI_API_TOKEN', 'PREVIEW_SECRET'] as const
 const BASE_URL = 'https://strapi.example.test'
 const TOKEN = 'test-read-token'
+const PREVIEW_SECRET = 'test-preview-secret'
 const originalFetch = globalThis.fetch
 
 let savedEnv: Partial<Record<(typeof ENV_KEYS)[number], string | undefined>> = {}
@@ -30,6 +32,7 @@ beforeEach(() => {
   }
   process.env.STRAPI_URL = BASE_URL
   process.env.STRAPI_API_TOKEN = TOKEN
+  process.env.PREVIEW_SECRET = PREVIEW_SECRET
   handler = createStrapiFetchHandler()
   globalThis.fetch = handler.fetchImpl as unknown as typeof fetch
 })
@@ -238,5 +241,109 @@ describe('content tRPC router contract', () => {
     await expect(caller().content.getPosts({ locale: 'en' })).rejects.toThrow(
       /STRAPI_URL.*STRAPI_API_TOKEN/,
     )
+  })
+
+  test('valid preview tokens read draft articles with no-store caching', async () => {
+    const previewToken = createPreviewToken({ secret: PREVIEW_SECRET })!
+    const result = await caller().content.getPosts({ locale: 'en', previewToken })
+    expect(result.posts).toHaveLength(8)
+
+    const articleCalls = handler.calls.filter((call) => call.url.pathname === '/api/articles')
+    expect(articleCalls.length).toBeGreaterThan(0)
+    for (const call of articleCalls) {
+      expect(call.url.searchParams.get('status')).toBe('draft')
+      expect(call.init?.cache).toBe('no-store')
+      expect(call.init?.next).toBeUndefined()
+    }
+  })
+
+  test('valid preview tokens read single types with no-store caching', async () => {
+    const previewToken = createPreviewToken({ secret: PREVIEW_SECRET })!
+    const home = await caller().content.getHome({ locale: 'en', previewToken })
+    expect(home.metaTitle).toBe('Itraws - Software and business tools for Africa.')
+
+    const homeCall = handler.calls.find((call) => call.url.pathname === '/api/home')
+    expect(homeCall?.init?.cache).toBe('no-store')
+    expect(homeCall?.init?.next).toBeUndefined()
+  })
+
+  test('getArticleBySlug and getArticleAlternates read drafts only with a valid token', async () => {
+    const previewToken = createPreviewToken({ secret: PREVIEW_SECRET })!
+    const page = await caller().content.getArticleBySlug({
+      locale: 'en',
+      slug: 'introducing-victoria-analytica',
+      previewToken,
+    })
+    expect(page?.article.title).toBe('Introducing Victoria Analytica')
+
+    const articleCalls = handler.calls.filter((call) => call.url.pathname === '/api/articles')
+    expect(articleCalls.length).toBeGreaterThanOrEqual(2)
+    for (const call of articleCalls) {
+      expect(call.url.searchParams.get('status')).toBe('draft')
+      expect(call.init?.cache).toBe('no-store')
+    }
+
+    handler.calls.length = 0
+    await caller().content.getArticleAlternates({
+      locale: 'en',
+      slug: 'introducing-victoria-analytica',
+      previewToken,
+    })
+    const alternateCalls = handler.calls.filter((call) => call.url.pathname === '/api/articles')
+    expect(alternateCalls.length).toBeGreaterThan(0)
+    for (const call of alternateCalls) {
+      expect(call.url.searchParams.get('status')).toBe('draft')
+      expect(call.init?.cache).toBe('no-store')
+    }
+  })
+
+  test('invalid, tampered, expired or wrong-secret tokens never read drafts', async () => {
+    const valid = createPreviewToken({ secret: PREVIEW_SECRET })!
+    const expired = createPreviewToken({
+      secret: PREVIEW_SECRET,
+      now: Date.now() - 60 * 60 * 1000,
+      ttlSeconds: 60,
+    })!
+    const wrongSecret = createPreviewToken({ secret: 'not-the-preview-secret' })!
+    const tokens = [
+      'not-a-token',
+      `${valid}tampered`,
+      expired,
+      wrongSecret,
+      createPreviewToken({
+        secret: PREVIEW_SECRET,
+        now: Date.now() - 2000,
+        ttlSeconds: 1,
+      })!,
+    ]
+
+    for (const previewToken of tokens) {
+      handler.calls.length = 0
+      const result = await caller().content.getPosts({ locale: 'en', previewToken })
+      expect(result.posts).toHaveLength(8)
+      const articleCalls = handler.calls.filter((call) => call.url.pathname === '/api/articles')
+      expect(articleCalls.length).toBeGreaterThan(0)
+      for (const call of articleCalls) {
+        expect(call.url.searchParams.get('status')).toBeNull()
+        expect(call.init?.cache).toBeUndefined()
+        expect(call.init?.next).toEqual({ revalidate: 60, tags: ['strapi'] })
+      }
+    }
+  })
+
+  test('published reads without a token stay cached with the strapi tag', async () => {
+    await caller().content.getPosts({ locale: 'en' })
+    const articleCalls = handler.calls.filter((call) => call.url.pathname === '/api/articles')
+    expect(articleCalls.length).toBeGreaterThan(0)
+    for (const call of articleCalls) {
+      expect(call.url.searchParams.get('status')).toBeNull()
+      expect(call.init?.next).toEqual({ revalidate: 60, tags: ['strapi'] })
+    }
+  })
+
+  test('rejects oversized preview tokens through input validation', async () => {
+    await expect(
+      caller().content.getPosts({ locale: 'en', previewToken: 'x'.repeat(3000) }),
+    ).rejects.toThrow()
   })
 })

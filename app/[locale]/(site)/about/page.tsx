@@ -8,6 +8,7 @@ import SectionKicker from '@/components/SectionKicker'
 import { Button } from '@/components/ui/button'
 import { getCaller } from '@/trpc/server'
 import { resolveLocale } from '@/lib/locale'
+import { getPreviewState } from '@/lib/preview-server'
 import { buildPageMetadata } from '@/lib/seo'
 
 interface AboutPageProps {
@@ -18,9 +19,11 @@ export async function generateMetadata({ params }: AboutPageProps): Promise<Meta
   const { locale: rawLocale } = await params
   const locale = resolveLocale(rawLocale)
   const caller = await getCaller()
+  const preview = await getPreviewState()
+  const previewToken = preview.previewToken
   const [settings, content] = await Promise.all([
-    caller.content.getSiteSettings({ locale }),
-    caller.content.getAbout({ locale }),
+    caller.content.getSiteSettings({ locale, previewToken }),
+    caller.content.getAbout({ locale, previewToken }),
   ])
 
   return buildPageMetadata({
@@ -29,6 +32,7 @@ export async function generateMetadata({ params }: AboutPageProps): Promise<Meta
     title: content.metaTitle,
     description: content.metaDescription,
     path: '/about',
+    noindex: preview.isPreview || preview.expired,
   })
 }
 
@@ -38,7 +42,11 @@ export default async function AboutPage({ params }: AboutPageProps) {
   setRequestLocale(locale)
 
   const caller = await getCaller()
-  const content = await caller.content.getAbout({ locale })
+  const preview = await getPreviewState()
+  const content = await caller.content.getAbout({
+    locale,
+    previewToken: preview.previewToken,
+  })
 
   return (
     <>

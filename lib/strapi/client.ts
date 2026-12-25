@@ -22,6 +22,7 @@ type FetchImpl = typeof fetch
 interface BaseRequestOptions {
   locale: Locale
   fetchImpl?: FetchImpl
+  preview?: boolean
 }
 
 interface SingleRequestOptions extends BaseRequestOptions {
@@ -51,14 +52,13 @@ async function strapiRequest<T>(
 ): Promise<T> {
   const config = getStrapiConfig()
   const url = `${config.url}/api/${path}?${params.toString()}`
-  const init: StrapiRequestInit = {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${config.token}`,
-      Accept: 'application/json',
-    },
-    ...STRAPI_CACHE,
+  const headers = {
+    Authorization: `Bearer ${config.token}`,
+    Accept: 'application/json',
   }
+  const init: StrapiRequestInit = options.preview
+    ? { method: 'GET', headers, cache: 'no-store' }
+    : { method: 'GET', headers, ...STRAPI_CACHE }
 
   const fetchImpl = options.fetchImpl ?? fetch
   let response: Response
@@ -83,12 +83,13 @@ async function strapiRequest<T>(
   }
 }
 
-function articleParams(locale: Locale): URLSearchParams {
+function articleParams(locale: Locale, preview = false): URLSearchParams {
   const params = new URLSearchParams({
     locale,
     sort: 'date:desc',
     'pagination[pageSize]': '100',
   })
+  if (preview) params.set('status', 'draft')
   appendPopulate(params, ARTICLE_POPULATE)
   return params
 }
@@ -113,7 +114,7 @@ export async function getArticles(options: ArticleRequestOptions): Promise<Strap
   let page = 1
   let pageCount = 1
   do {
-    const params = articleParams(options.locale)
+    const params = articleParams(options.locale, options.preview)
     params.set('pagination[page]', String(page))
     const body = await strapiRequest<StrapiCollectionResponse<StrapiArticle>>(
       'articles',
@@ -132,7 +133,7 @@ async function findFirstArticle(
   filterValue: string,
   options: ArticleRequestOptions,
 ): Promise<StrapiArticle | null> {
-  const params = articleParams(options.locale)
+  const params = articleParams(options.locale, options.preview)
   params.set(filterKey, filterValue)
   params.set('pagination[pageSize]', '1')
 

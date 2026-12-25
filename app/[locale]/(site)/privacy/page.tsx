@@ -5,6 +5,7 @@ import SectionKicker from '@/components/SectionKicker'
 import Markdown from '@/components/Markdown'
 import { getCaller } from '@/trpc/server'
 import { resolveLocale } from '@/lib/locale'
+import { getPreviewState } from '@/lib/preview-server'
 import { buildPageMetadata } from '@/lib/seo'
 
 interface PrivacyPageProps {
@@ -15,9 +16,11 @@ export async function generateMetadata({ params }: PrivacyPageProps): Promise<Me
   const { locale: rawLocale } = await params
   const locale = resolveLocale(rawLocale)
   const caller = await getCaller()
+  const preview = await getPreviewState()
+  const previewToken = preview.previewToken
   const [settings, content] = await Promise.all([
-    caller.content.getSiteSettings({ locale }),
-    caller.content.getPrivacy({ locale }),
+    caller.content.getSiteSettings({ locale, previewToken }),
+    caller.content.getPrivacy({ locale, previewToken }),
   ])
 
   return buildPageMetadata({
@@ -26,6 +29,7 @@ export async function generateMetadata({ params }: PrivacyPageProps): Promise<Me
     title: content.metaTitle,
     description: content.metaDescription,
     path: '/privacy',
+    noindex: preview.isPreview || preview.expired,
   })
 }
 
@@ -35,7 +39,11 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
   setRequestLocale(locale)
 
   const caller = await getCaller()
-  const content = await caller.content.getPrivacy({ locale })
+  const preview = await getPreviewState()
+  const content = await caller.content.getPrivacy({
+    locale,
+    previewToken: preview.previewToken,
+  })
 
   return (
     <>

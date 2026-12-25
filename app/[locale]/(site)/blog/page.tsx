@@ -7,6 +7,7 @@ import BlogArchive from '@/components/BlogArchive'
 import { Button } from '@/components/ui/button'
 import { formatPostDate } from '@/lib/format'
 import { resolveLocale } from '@/lib/locale'
+import { getPreviewState } from '@/lib/preview-server'
 import { buildPageMetadata } from '@/lib/seo'
 import { getFeaturedPost } from '@/lib/strapi/articles'
 import { getCaller } from '@/trpc/server'
@@ -19,9 +20,11 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
   const { locale: rawLocale } = await params
   const locale = resolveLocale(rawLocale)
   const caller = await getCaller()
+  const preview = await getPreviewState()
+  const previewToken = preview.previewToken
   const [settings, content] = await Promise.all([
-    caller.content.getSiteSettings({ locale }),
-    caller.content.getBlogPage({ locale }),
+    caller.content.getSiteSettings({ locale, previewToken }),
+    caller.content.getBlogPage({ locale, previewToken }),
   ])
 
   return buildPageMetadata({
@@ -30,6 +33,7 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
     title: content.metaTitle,
     description: content.metaDescription,
     path: '/blog',
+    noindex: preview.isPreview || preview.expired,
   })
 }
 
@@ -39,10 +43,12 @@ export default async function BlogPage({ params }: BlogPageProps) {
   setRequestLocale(locale)
 
   const caller = await getCaller()
+  const preview = await getPreviewState()
+  const previewToken = preview.previewToken
   const [postsContent, content, postContent] = await Promise.all([
-    caller.content.getPosts({ locale }),
-    caller.content.getBlogPage({ locale }),
-    caller.content.getBlogPostPage({ locale }),
+    caller.content.getPosts({ locale, previewToken }),
+    caller.content.getBlogPage({ locale, previewToken }),
+    caller.content.getBlogPostPage({ locale, previewToken }),
   ])
   const posts = postsContent.posts
   const categories = postsContent.categories
