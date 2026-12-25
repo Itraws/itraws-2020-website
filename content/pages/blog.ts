@@ -29,6 +29,9 @@ export const blogPageContent: Localized<BlogPageContent> = {
       Publication: 'Publication',
       'Open source': 'Open source',
       Podcast: 'Podcast',
+      Product: 'Product',
+      Engineering: 'Engineering',
+      Culture: 'Culture',
     },
   },
   fr: {
@@ -61,6 +64,9 @@ export const blogPageContent: Localized<BlogPageContent> = {
       Publication: 'Publication',
       'Open source': 'Open source',
       Podcast: 'Podcast',
+      Product: 'Produit',
+      Engineering: 'Ingénierie',
+      Culture: 'Culture',
     },
   },
 }

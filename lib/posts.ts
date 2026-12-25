@@ -144,7 +144,8 @@ export function getRelatedPosts(slug: string, limit = 3): BlogPost[] {
   const currentFirstTag = current.tags.find((tag) => !FORMAT_TAG_SLUGS[tag.slug])?.slug
 
   const score = (post: BlogPost): number => {
-    const sameFirstTag = Boolean(currentFirstTag && post.tags[0]?.slug === currentFirstTag)
+    const candidateFirstTag = post.tags.find((tag) => !FORMAT_TAG_SLUGS[tag.slug])?.slug
+    const sameFirstTag = Boolean(currentFirstTag && candidateFirstTag === currentFirstTag)
     const sharesTag = post.tags.some((tag) => currentTagSlugs.has(tag.slug))
     return (sameFirstTag ? 2 : 0) + (sharesTag ? 1 : 0)
   }

@@ -11,7 +11,7 @@ export const productsContent: Localized<ProductsContent> = {
       title: 'Victoria Analytica',
       description:
         'An analytics platform that brings data from everyday business tools together and helps teams turn it into clear answers.',
-      action: { label: 'VISIT PROJECT WEBSITE  →', href: '#overview' },
+      action: { label: 'EXPLORE THE PROJECT →', href: '#overview' },
       image: {
         src: '/images/shared/port-infrastructure.jpg',
         alt: 'Port cranes standing over a busy harbour at dusk',
@@ -61,7 +61,7 @@ export const productsContent: Localized<ProductsContent> = {
       title: 'Victoria Analytica',
       description:
         'Une plateforme d’analyse qui rassemble les données des outils métier du quotidien et aide les équipes à en tirer des réponses claires.',
-      action: { label: 'VISITER LE SITE DU PROJET  →', href: '#overview' },
+      action: { label: 'EXPLORER LE PROJET →', href: '#overview' },
       image: {
         src: '/images/shared/port-infrastructure.jpg',
         alt: 'Grues portuaires au-dessus d’un port animé au crépuscule',

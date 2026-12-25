@@ -5,7 +5,7 @@ import { homeContent } from '../content/pages/home'
 import { privacyContent } from '../content/pages/privacy'
 import { productsContent } from '../content/pages/products'
 import { footerContent, languageLabel, navigation } from '../content/site'
-import { getBlogCategories, getRelatedPosts } from '../lib/posts'
+import { getAllPosts, getBlogCategories, getRelatedPosts } from '../lib/posts'
 
 type Shape = string | Shape[] | { [key: string]: Shape }
 
@@ -72,6 +72,16 @@ describe('localized page content', () => {
       expect(labels[category]?.trim().length ?? 0, category).toBeGreaterThan(0)
     }
     expect(labels.All).not.toBe('All')
+  })
+
+  test('French category labels cover every tag on every post', () => {
+    const labels = blogPageContent.fr.categoryLabels
+    const tags = new Set(getAllPosts().flatMap((post) => post.tags.map((tag) => tag.name)))
+    for (const tag of tags) {
+      expect(labels[tag]?.trim().length ?? 0, tag).toBeGreaterThan(0)
+    }
+    expect(labels.Engineering).toBe('Ingénierie')
+    expect(labels.Product).toBe('Produit')
   })
 })
 
