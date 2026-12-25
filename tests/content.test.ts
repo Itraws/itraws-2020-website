@@ -98,6 +98,38 @@ describe('localized page content', () => {
   })
 })
 
+describe('products page content', () => {
+  test('presents both Itraws products with distinct anchors and destinations', () => {
+    for (const locale of ['en', 'fr'] as const) {
+      const { products } = productsContent[locale]
+      expect(products.map((product) => product.hero.title)).toEqual([
+        'Victoria Analytica',
+        'GoLooka',
+      ])
+      expect(products.map((product) => product.anchor)).toEqual(['overview', 'golooka'])
+      expect(new Set(products.map((product) => product.anchor)).size).toBe(products.length)
+
+      const [victoria, goLooka] = products
+      expect(victoria!.hero.action.href).toBe('#overview')
+      expect(goLooka!.hero.action.href).toBe('https://www.golooka.com/')
+      expect(goLooka!.journal.action.href).toBe('/blog/golooka-discovery-for-local-commerce')
+    }
+  })
+
+  test('product entries match in shape and shared links across locales', () => {
+    const en = productsContent.en.products
+    const fr = productsContent.fr.products
+    expect(en).toHaveLength(fr.length)
+
+    for (let index = 0; index < en.length; index += 1) {
+      expect(shapeOf(fr[index])).toEqual(shapeOf(en[index]))
+      expect(fr[index]!.anchor).toBe(en[index]!.anchor)
+      expect(fr[index]!.hero.action.href).toBe(en[index]!.hero.action.href)
+      expect(fr[index]!.journal.action.href).toBe(en[index]!.journal.action.href)
+    }
+  })
+})
+
 describe('related posts for the journal', () => {
   test('featured story suggests the next most recent posts', () => {
     const related = getRelatedPosts('building-infrastructural-technology-for-africa', 2)

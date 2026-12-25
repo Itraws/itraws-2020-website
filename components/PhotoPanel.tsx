@@ -11,6 +11,8 @@ interface PhotoPanelProps {
   preload?: boolean
   /** Home hero variant: wider caption inset, deeper gradient and a tomato marker. */
   hero?: boolean
+  /** Vertical focus for cropped images. */
+  imagePosition?: 'center' | 'top'
 }
 
 export default function PhotoPanel({
@@ -21,6 +23,7 @@ export default function PhotoPanel({
   sizes,
   preload = false,
   hero = false,
+  imagePosition = 'center',
 }: PhotoPanelProps) {
   return (
     <div className={cn('relative overflow-hidden rounded-[16px]', className)}>
@@ -31,7 +34,10 @@ export default function PhotoPanel({
         height={height}
         preload={preload}
         sizes={sizes}
-        className="h-full w-full object-cover"
+        className={cn(
+          'h-full w-full object-cover',
+          imagePosition === 'top' ? 'object-top' : 'object-center',
+        )}
       />
       <div
         aria-hidden="true"
