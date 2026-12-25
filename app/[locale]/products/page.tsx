@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { Fragment } from 'react'
-import Image from 'next/image'
 import { setRequestLocale } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import PageContainer from '@/components/PageContainer'
 import PhotoPanel from '@/components/PhotoPanel'
+import ProductLogo from '@/components/ProductLogo'
 import { Button } from '@/components/ui/button'
 import { productsContent } from '@/content/pages/products'
 import { resolveLocale } from '@/lib/locale'
@@ -63,22 +63,12 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
 
                 <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[608fr_748fr] lg:items-center lg:gap-8 xl:gap-12 2xl:gap-[84px]">
                   <div className="flex w-full min-w-0 flex-col items-start gap-[24px]">
-                    {product.hero.logo ? (
-                      <Image
-                        src={product.hero.logo.src}
-                        alt={product.hero.logo.alt}
-                        width={200}
-                        height={48.052}
-                        unoptimized
-                        className="h-8 w-auto"
-                      />
-                    ) : null}
                     <p className="flex items-center gap-[12px] font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
                       <span aria-hidden="true" className="h-[3px] w-6 shrink-0 bg-tomato" />
                       <span className="text-trim">{product.hero.category}</span>
                     </p>
-                    <h2 className="text-trim font-display text-[44px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[64px] md:text-[76px] xl:text-[96px]">
-                      {product.hero.title}
+                    <h2>
+                      <ProductLogo logo={product.hero.logo} />
                     </h2>
                     <p className="font-sans text-[20px] leading-[1.16] tracking-[-0.02em] text-grey sm:text-[24px] lg:max-w-[506px]">
                       {product.hero.description}

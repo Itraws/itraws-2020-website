@@ -6,7 +6,7 @@ import type { Locale } from '@/content/types'
 
 const LINKS = [
   { href: '/about', label: 'About' },
-  { href: '/products', label: 'Victoria Analytica' },
+  { href: '/products', label: 'Products & Services' },
   { href: '/blog', label: 'Journal' },
 ] as const
 

@@ -4,6 +4,7 @@ import { Link } from '@/i18n/navigation'
 import PageContainer from '@/components/PageContainer'
 import PhotoPanel from '@/components/PhotoPanel'
 import AfricaMapPanel from '@/components/AfricaMapPanel'
+import ProductLogo from '@/components/ProductLogo'
 import SectionKicker from '@/components/SectionKicker'
 import JournalCard from '@/components/JournalCard'
 import { Button } from '@/components/ui/button'
@@ -108,8 +109,8 @@ export default async function HomePage({ params }: HomePageProps) {
           <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[600fr_748fr] lg:items-center lg:gap-8 xl:gap-12 2xl:gap-[92px]">
             <div className="flex w-full min-w-0 flex-col items-start gap-[24px]">
               <SectionKicker label={content.product.kicker} tone="dark" />
-              <h2 className="font-display text-[40px] leading-[0.95] tracking-[-0.02em] text-white sm:text-[56px] md:text-[68px] xl:text-[80px]">
-                {content.product.name}
+              <h2>
+                <ProductLogo logo={content.product.logo} />
               </h2>
               <p className="font-sans text-[20px] leading-[1.16] tracking-[-0.02em] text-wheat sm:text-[24px] lg:max-w-[506px]">
                 {content.product.description}
@@ -123,8 +124,9 @@ export default async function HomePage({ params }: HomePageProps) {
 
             <PhotoPanel
               image={content.product.image}
-              width={1920}
-              height={1280}
+              width={content.product.image.width}
+              height={content.product.image.height}
+              imagePosition="top"
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="h-[300px] w-full sm:h-[380px] lg:h-auto lg:w-auto lg:aspect-[748/416]"
             />

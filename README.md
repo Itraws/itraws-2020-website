@@ -52,7 +52,7 @@ Pages are rendered statically for English (`/`) and French (`/fr/...`). Only the
 
 | Route                         | Description                                                     |
 | ----------------------------- | --------------------------------------------------------------- |
-| `/`                           | Home: hero, mission, Victoria Analytica, latest journal posts   |
+| `/`                           | Home: hero, mission, GoLooka featured product, latest journal   |
 | `/about`                      | About: mission, how we build, our work                          |
 | `/products`                   | Products: Victoria Analytica, GoLooka (`#overview`, `#golooka`) |
 | `/blog`                       | Journal archive: featured story, category chips, search         |
@@ -68,14 +68,14 @@ Pages are rendered statically for English (`/`) and French (`/fr/...`). Only the
 
 The marketing pages implement the Phase 3 Figma frames, adapted responsively (no mobile/tablet frames exist, so 390px and 768px layouts follow the desktop hierarchy):
 
-- **Shared chrome** (`components/Header.tsx`, `components/Footer.tsx`): smoke navigation bar with a current-page indicator on home, underlined active links, locale switch, and a mobile sheet; dark footer with brand signature, slogan and social links. Shared primitives: `PageContainer`, `SectionKicker`, `PhotoPanel`, `AfricaMapPanel`, `JournalCard`, `PostCard`, `EditorialIllustration`.
-- **Home** (`/`): hero split with mountain photograph, About Itraws (Africa map panel + mission + three principles), Victoria Analytica dark split, Journal (three latest posts + View all articles).
+- **Shared chrome** (`components/Header.tsx`, `components/Footer.tsx`): smoke navigation bar with a current-page indicator on home, underlined active links, locale switch, and a mobile sheet; dark footer with brand signature, slogan and social links. Shared primitives: `PageContainer`, `SectionKicker`, `PhotoPanel`, `AfricaMapPanel`, `ProductLogo`, `JournalCard`, `PostCard`, `EditorialIllustration`.
+- **Home** (`/`): hero split with mountain photograph, About Itraws (Africa map panel + mission + three principles), GoLooka featured product dark split, Journal (three latest posts + View all articles).
 - **Blog** (`/blog`): masthead, featured story with the layered editorial illustration, archive heading with live post count, category chips and search (client island in `components/BlogArchive.tsx`), two-column grid of all posts, and an empty state.
 - **Blog post** (`/blog/[slug]`): breadcrumb hero, publishing details (date, authors, share links), Markdown article body styled with the `prose-journal` layer in `app/globals.css`, and two related posts.
-- **Products** (`/products`): Victoria Analytica and GoLooka sections, each with a hero, "How it helps" overview, and related journal entry.
+- **Products** (`/products`): Victoria Analytica and GoLooka sections, each with a product logo hero, "How it helps" overview, and related journal entry.
 - **About** (`/about`): mission split, How we build principles, Our work dark feature.
 - **Privacy** (`/privacy`) and **404**: restyled with the same tokens and chrome (no Figma frame).
-- **Assets**: photographs, illustration layers and product logos (e.g. `public/images/products/golooka-logo.svg`) live under `public/images/` (copied from Figma); logo marks and canonical brand SVGs stay in `public/brand/`.
+- **Assets**: photographs, illustration layers and product logos (e.g. `public/images/products/golooka-logo.svg`, `public/images/products/victoria-analytica-logo.png`) live under `public/images/` (copied from Figma); logo marks and canonical brand SVGs stay in `public/brand/`.
 
 ## Design system
 

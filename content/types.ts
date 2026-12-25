@@ -14,6 +14,11 @@ export interface MediaContent {
   alt: string
 }
 
+export interface LogoContent extends MediaContent {
+  width: number
+  height: number
+}
+
 export interface CaptionedImage extends MediaContent {
   caption: string
 }
@@ -48,10 +53,10 @@ export interface HomeContent {
   }
   product: {
     kicker: string
-    name: string
+    logo: LogoContent
     description: string
     action: PageLink
-    image: CaptionedImage
+    image: ProductHeroImage
   }
   journal: {
     kicker: string
@@ -95,10 +100,9 @@ export interface ProductContent {
   anchor: string
   hero: {
     category: string
-    title: string
     description: string
     action: PageLink
-    logo?: MediaContent
+    logo: LogoContent
     imagePosition?: 'center' | 'top'
     image: ProductHeroImage
   }

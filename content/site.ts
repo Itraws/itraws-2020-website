@@ -37,14 +37,14 @@ export const navigation: Localized<SiteNavigation> = {
   en: {
     main: [
       { label: 'About', href: '/about' },
-      { label: 'Victoria Analytica', href: '/products' },
+      { label: 'Products & Services', href: '/products' },
       { label: 'Journal', href: '/blog' },
     ],
   },
   fr: {
     main: [
       { label: 'À propos', href: '/about' },
-      { label: 'Victoria Analytica', href: '/products' },
+      { label: 'Produits et services', href: '/products' },
       { label: 'Journal', href: '/blog' },
     ],
   },
