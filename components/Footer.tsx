@@ -1,3 +1,4 @@
+import { Container } from 'craft-ds/ds'
 import { Link } from '@/i18n/navigation'
 import { navigation, socialLinks, uiSettings } from '@/content/site'
 import type { Locale } from '@/content/types'
@@ -8,7 +9,7 @@ export default function Footer({ locale }: { locale: Locale }) {
 
   return (
     <footer className="border-t border-slate-200 bg-slate-50">
-      <div className="mx-auto max-w-5xl px-5 py-10 sm:px-6">
+      <Container className="p-0 px-5 py-10 sm:p-0 sm:px-6 sm:py-10">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <Link href="/" className="text-base font-bold tracking-tight text-slate-900">
             Itraws
@@ -39,7 +40,7 @@ export default function Footer({ locale }: { locale: Locale }) {
             </span>
           ))}
         </p>
-      </div>
+      </Container>
     </footer>
   )
 }

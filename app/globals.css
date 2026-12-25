@@ -1,141 +1,371 @@
 @import 'tailwindcss';
+@import 'craft-ds/ds.css';
+@import 'shadcn/tailwind.css';
+@source '../node_modules/craft-ds';
+@source not '../tests';
 
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+ * ITRAWS brand tokens — single source for Tailwind utilities and shadcn/ui.
+ * Palette, type scale, radii and container width come from the Figma guide
+ * "Brand - Style guideline and UI" (node 371:494).
+ * ------------------------------------------------------------------------- */
 :root {
   color-scheme: light;
+
+  --brand-peru: #c2825e;
+  --brand-wheat: #d8c3b6;
+  --brand-tan: #c7a995;
+  --brand-saddle-brown: #443223;
+  --brand-black: #041314;
+  --brand-grey: #2b322e;
+  --brand-white: #ffffff;
+  --brand-white-smoke: #f6f1ee;
+  --brand-light-blue: #6b8cce;
+  --brand-dark-blue: #1d3e86;
+  --brand-dark-purple: #2a044a;
+  --brand-yellow: #ffe9af;
+  --brand-tomato: #f07241;
+
+  /* shadcn/ui semantic roles mapped onto the ITRAWS palette */
+  --background: var(--brand-white-smoke);
+  --foreground: var(--brand-black);
+  --card: var(--brand-white);
+  --card-foreground: var(--brand-black);
+  --popover: var(--brand-white);
+  --popover-foreground: var(--brand-black);
+  --primary: var(--brand-peru);
+  --primary-foreground: var(--brand-white-smoke);
+  --secondary: var(--brand-white);
+  --secondary-foreground: var(--brand-black);
+  --muted: var(--brand-wheat);
+  --muted-foreground: var(--brand-saddle-brown);
+  --accent: var(--brand-tan);
+  --accent-foreground: var(--brand-black);
+  --destructive: var(--brand-tomato);
+  --destructive-foreground: var(--brand-black);
+  --border: var(--brand-tan);
+  --input: var(--brand-tan);
+  --ring: var(--brand-peru);
+
+  --chart-1: var(--brand-peru);
+  --chart-2: var(--brand-light-blue);
+  --chart-3: var(--brand-dark-blue);
+  --chart-4: var(--brand-dark-purple);
+  --chart-5: var(--brand-yellow);
+
+  --sidebar: var(--brand-white-smoke);
+  --sidebar-foreground: var(--brand-black);
+  --sidebar-primary: var(--brand-peru);
+  --sidebar-primary-foreground: var(--brand-white-smoke);
+  --sidebar-accent: var(--brand-wheat);
+  --sidebar-accent-foreground: var(--brand-saddle-brown);
+  --sidebar-border: var(--brand-tan);
+  --sidebar-ring: var(--brand-peru);
 }
 
-html {
-  scroll-behavior: smooth;
+/* Override craft-ds typography with the ITRAWS type scale. */
+@theme {
+  /* Guide radii: controls 4px, inputs 8px, journal card 12px, cards 24px */
+  --radius: 0.25rem;
+  --radius-input: 0.5rem;
+  --radius-journal: 0.75rem;
+  --radius-card: 1.5rem;
+
+  /* Layout: 1440px content inside a 1920px design */
+  --container-page: 90rem;
+
+  --text-h1: 4rem;
+  --text-h1--line-height: 0.95;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 400;
+  --text-h1-sm: 6rem;
+  --text-h1-sm--line-height: 0.95;
+  --text-h1-sm--letter-spacing: -0.02em;
+  --text-h1-sm--font-weight: 400;
+
+  --text-h2: 2.5rem;
+  --text-h2--line-height: 0.95;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 400;
+  --text-h2-sm: 3.5rem;
+  --text-h2-sm--line-height: 0.95;
+  --text-h2-sm--letter-spacing: -0.02em;
+  --text-h2-sm--font-weight: 400;
+
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.16;
+  --text-h3--letter-spacing: -0.02em;
+  --text-h3--font-weight: 700;
+  --text-h3-sm: 2rem;
+  --text-h3-sm--line-height: 1.16;
+  --text-h3-sm--letter-spacing: -0.02em;
+  --text-h3-sm--font-weight: 700;
+
+  --text-h4: 1.5rem;
+  --text-h4--line-height: 1.16;
+  --text-h4--letter-spacing: -0.02em;
+  --text-h4--font-weight: 700;
+  --text-h4-sm: 2rem;
+  --text-h4-sm--line-height: 1.16;
+  --text-h4-sm--letter-spacing: -0.02em;
+  --text-h4-sm--font-weight: 700;
+
+  --text-h5: 1rem;
+  --text-h5--line-height: 1.16;
+  --text-h5--letter-spacing: -0.02em;
+  --text-h5--font-weight: 700;
+  --text-h5-sm: 1rem;
+  --text-h5-sm--line-height: 1.16;
+  --text-h5-sm--letter-spacing: -0.02em;
+  --text-h5-sm--font-weight: 700;
+
+  --text-h6: 1rem;
+  --text-h6--line-height: 1.16;
+  --text-h6--letter-spacing: -0.02em;
+  --text-h6--font-weight: 700;
+  --text-h6-sm: 1rem;
+  --text-h6-sm--line-height: 1.16;
+  --text-h6-sm--letter-spacing: -0.02em;
+  --text-h6-sm--font-weight: 700;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.4;
+  --text-body--letter-spacing: -0.02em;
+  --text-body--font-weight: 400;
+  --text-lead: 1rem;
+  --text-lead--line-height: 1.4;
+  --text-large: 1rem;
+  --text-small: 1rem;
+  --text-small--line-height: 1.4;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.35;
+
+  --text-footer: 3rem;
+  --text-footer--line-height: 0.95;
+  --text-footer--letter-spacing: -0.02em;
+  --text-footer--font-weight: 400;
+
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.35;
+  --text-label--letter-spacing: 0.05em;
+  --text-label--font-weight: 400;
+
+  --text-data: 1rem;
+  --text-data--line-height: 1.35;
+  --text-data--letter-spacing: 0.05em;
+  --text-data--font-weight: 400;
 }
 
-body {
-  background-color: #ffffff;
-  color: #0f172a;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+@theme inline {
+  --font-sans: var(--font-sintony), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-rufina), Georgia, 'Times New Roman', serif;
+  --font-mono: var(--font-fragment-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Brand palette utilities: bg-peru, text-ink, border-tan, ... */
+  --color-peru: var(--brand-peru);
+  --color-smoke: var(--brand-white-smoke);
+  --color-wheat: var(--brand-wheat);
+  --color-tan: var(--brand-tan);
+  --color-saddle-brown: var(--brand-saddle-brown);
+  --color-ink: var(--brand-black);
+  --color-grey: var(--brand-grey);
+  --color-light-blue: var(--brand-light-blue);
+  --color-dark-blue: var(--brand-dark-blue);
+  --color-dark-purple: var(--brand-dark-purple);
+  --color-yellow: var(--brand-yellow);
+  --color-tomato: var(--brand-tomato);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:focus-visible {
-  outline: 2px solid #0284c7;
-  outline-offset: 2px;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply scroll-smooth font-sans;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+    letter-spacing: var(--text-body--letter-spacing);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-peru);
+    outline-offset: 2px;
+  }
 }
 
-/* Readable typography for rendered markdown (.blog-post). */
-.blog-post {
-  max-width: 68ch;
-  color: #334155;
-  line-height: 1.75;
+/* craft-ds type roles inherit the guide's typefaces. */
+.type-h1,
+.type-h1-sm,
+.type-h2,
+.type-h2-sm {
+  font-family: var(--font-display);
+  overflow-wrap: break-word;
 }
 
-.blog-post > :first-child {
-  margin-top: 0;
+.type-h3,
+.type-h3-sm,
+.type-h4,
+.type-h4-sm,
+.type-h5,
+.type-h5-sm,
+.type-h6,
+.type-h6-sm {
+  font-family: var(--font-sans);
+  overflow-wrap: break-word;
 }
 
-.blog-post h2 {
-  margin-top: 2.25rem;
-  margin-bottom: 0.75rem;
-  font-size: 1.5rem;
-  line-height: 1.3;
-  font-weight: 700;
-  color: #0f172a;
+.type-h3 {
+  font-weight: var(--text-h3--font-weight);
 }
 
-.blog-post h3 {
-  margin-top: 1.75rem;
-  margin-bottom: 0.5rem;
-  font-size: 1.25rem;
-  line-height: 1.4;
-  font-weight: 700;
-  color: #0f172a;
+.type-h3-sm {
+  font-weight: var(--text-h3-sm--font-weight);
 }
 
-.blog-post h4 {
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: #0f172a;
+.type-h4 {
+  font-weight: var(--text-h4--font-weight);
 }
 
-.blog-post p {
-  margin-top: 1rem;
-  margin-bottom: 1rem;
+.type-h4-sm {
+  font-weight: var(--text-h4-sm--font-weight);
 }
 
-.blog-post ul,
-.blog-post ol {
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-  padding-left: 1.5rem;
+.type-h5 {
+  font-weight: var(--text-h5--font-weight);
 }
 
-.blog-post ul {
-  list-style: disc;
+.type-h5-sm {
+  font-weight: var(--text-h5-sm--font-weight);
 }
 
-.blog-post ol {
-  list-style: decimal;
+.type-h6 {
+  font-weight: var(--text-h6--font-weight);
 }
 
-.blog-post li {
-  margin-top: 0.35rem;
-  margin-bottom: 0.35rem;
+.type-h6-sm {
+  font-weight: var(--text-h6-sm--font-weight);
 }
 
-.blog-post li > ul,
-.blog-post li > ol {
-  margin-top: 0.35rem;
-  margin-bottom: 0.35rem;
+.ds-prose h1,
+.ds-prose h2 {
+  font-family: var(--font-display);
 }
 
-.blog-post a {
-  color: #0369a1;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+.ds-prose h3,
+.ds-prose h4,
+.ds-prose h5,
+.ds-prose h6 {
+  font-family: var(--font-sans);
+  overflow-wrap: break-word;
 }
 
-.blog-post a:hover {
-  color: #075985;
+.ds-prose h3 {
+  font-weight: var(--text-h3--font-weight);
 }
 
-.blog-post strong {
-  font-weight: 600;
-  color: #0f172a;
+.ds-prose h4 {
+  font-weight: var(--text-h4--font-weight);
 }
 
-.blog-post blockquote {
-  margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
-  border-left: 4px solid #cbd5e1;
-  padding-left: 1rem;
-  color: #475569;
-  font-style: italic;
+.ds-prose h5 {
+  font-weight: var(--text-h5--font-weight);
 }
 
-.blog-post code {
-  border-radius: 0.25rem;
-  background-color: #f1f5f9;
-  padding: 0.125rem 0.3rem;
-  font-size: 0.875em;
+.ds-prose h6 {
+  font-weight: var(--text-h6--font-weight);
 }
 
-.blog-post pre {
-  margin-top: 1.25rem;
-  margin-bottom: 1.25rem;
-  overflow-x: auto;
-  border-radius: 0.5rem;
-  background-color: #0f172a;
-  padding: 1rem;
-  color: #f8fafc;
+/* ITRAWS guide type roles (Brand/Typography). */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-h1), 3.5rem + 2.09vw, var(--text-h1-sm));
+  line-height: var(--text-h1--line-height);
+  letter-spacing: var(--text-h1--letter-spacing);
+  font-weight: var(--text-h1--font-weight);
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
-.blog-post pre code {
-  background-color: transparent;
-  padding: 0;
-  color: inherit;
+@utility type-section-heading {
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-h2), 2.25rem + 1.05vw, var(--text-h2-sm));
+  line-height: var(--text-h2--line-height);
+  letter-spacing: var(--text-h2--letter-spacing);
+  font-weight: var(--text-h2--font-weight);
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
-.blog-post hr {
-  margin-top: 2rem;
-  margin-bottom: 2rem;
-  border-color: #e2e8f0;
+@utility type-title {
+  font-family: var(--font-sans);
+  font-size: clamp(var(--text-h3), 1.375rem + 0.52vw, var(--text-h3-sm));
+  line-height: var(--text-h3--line-height);
+  letter-spacing: var(--text-h3--letter-spacing);
+  font-weight: var(--text-h3--font-weight);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+@utility type-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: var(--text-label--font-weight);
+  text-transform: uppercase;
+}
+
+@utility type-data {
+  font-family: var(--font-mono);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  letter-spacing: var(--text-data--letter-spacing);
+  font-weight: var(--text-data--font-weight);
+  text-transform: uppercase;
 }
