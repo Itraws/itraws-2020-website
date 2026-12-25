@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
-import { SITE_URL, siteSettings } from '@/content/site'
-import type { Locale } from '@/content/types'
+import type { Locale, SiteMetaSettings } from '@/content/types'
 import { DEFAULT_LOCALE, LOCALES } from './locale'
 
-export { SITE_URL }
+export const SITE_URL = 'https://www.itraws.com'
 
 export function localizedPath(locale: Locale, path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`
@@ -22,6 +21,7 @@ export function absoluteLocalizedUrl(locale: Locale, path: string): string {
 
 interface PageMetadataOptions {
   locale: Locale
+  site: SiteMetaSettings
   title: string
   description: string
   path: string
@@ -33,6 +33,7 @@ interface PageMetadataOptions {
 
 export function buildPageMetadata({
   locale,
+  site,
   title,
   description,
   path,
@@ -41,20 +42,19 @@ export function buildPageMetadata({
   authors,
   tags,
 }: PageMetadataOptions): Metadata {
-  const meta = siteSettings[locale]
   const canonical = absoluteLocalizedUrl(locale, path)
   const image = {
-    url: absoluteUrl(meta.metaImage),
-    width: meta.metaImageWidth,
-    height: meta.metaImageHeight,
-    alt: meta.title,
+    url: absoluteUrl(site.metaImage),
+    width: site.metaImageWidth,
+    height: site.metaImageHeight,
+    alt: site.title,
   }
 
   const openGraph: Metadata['openGraph'] =
     type === 'article'
       ? {
           type: 'article',
-          siteName: meta.title,
+          siteName: site.title,
           title,
           description,
           url: canonical,
@@ -66,7 +66,7 @@ export function buildPageMetadata({
         }
       : {
           type: 'website',
-          siteName: meta.title,
+          siteName: site.title,
           title,
           description,
           url: canonical,
@@ -77,8 +77,8 @@ export function buildPageMetadata({
   return {
     title: { absolute: title },
     description,
-    keywords: meta.keywords,
-    authors: [{ name: meta.author }],
+    keywords: site.keywords,
+    authors: [{ name: site.author }],
     alternates: {
       canonical,
       languages: Object.fromEntries(
@@ -92,7 +92,7 @@ export function buildPageMetadata({
       creator: '@itraws',
       title,
       description,
-      images: [absoluteUrl(meta.metaImage)],
+      images: [absoluteUrl(site.metaImage)],
     },
     robots: { index: true, follow: true },
   }

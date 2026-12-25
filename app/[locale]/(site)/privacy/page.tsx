@@ -3,9 +3,11 @@ import { setRequestLocale } from 'next-intl/server'
 import PageContainer from '@/components/PageContainer'
 import SectionKicker from '@/components/SectionKicker'
 import Markdown from '@/components/Markdown'
-import { privacyContent } from '@/content/pages/privacy'
+import { getCaller } from '@/trpc/server'
 import { resolveLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
+
+export const dynamic = 'force-dynamic'
 
 interface PrivacyPageProps {
   params: Promise<{ locale: string }>
@@ -14,10 +16,15 @@ interface PrivacyPageProps {
 export async function generateMetadata({ params }: PrivacyPageProps): Promise<Metadata> {
   const { locale: rawLocale } = await params
   const locale = resolveLocale(rawLocale)
-  const content = privacyContent[locale]
+  const caller = await getCaller()
+  const [settings, content] = await Promise.all([
+    caller.content.getSiteSettings({ locale }),
+    caller.content.getPrivacy({ locale }),
+  ])
 
   return buildPageMetadata({
     locale,
+    site: settings.meta,
     title: content.metaTitle,
     description: content.metaDescription,
     path: '/privacy',
@@ -29,7 +36,8 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
   const locale = resolveLocale(rawLocale)
   setRequestLocale(locale)
 
-  const content = privacyContent[locale]
+  const caller = await getCaller()
+  const content = await caller.content.getPrivacy({ locale })
 
   return (
     <>

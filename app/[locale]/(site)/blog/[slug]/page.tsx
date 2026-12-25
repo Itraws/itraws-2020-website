@@ -6,37 +6,37 @@ import PageContainer from '@/components/PageContainer'
 import EditorialIllustration from '@/components/EditorialIllustration'
 import PostCard from '@/components/PostCard'
 import Markdown from '@/components/Markdown'
-import { blogPageContent, blogPostPageContent } from '@/content/pages/blog'
-import { siteSettings } from '@/content/site'
 import { authorInitials, formatPostDate } from '@/lib/format'
 import { resolveLocale } from '@/lib/locale'
-import { getAllPosts, getPostBySlug, getRelatedPosts } from '@/lib/posts'
 import { absoluteLocalizedUrl, buildPageMetadata } from '@/lib/seo'
+import { getCaller } from '@/trpc/server'
+
+export const dynamic = 'force-dynamic'
 
 interface BlogPostPageProps {
   params: Promise<{ locale: string; slug: string }>
 }
 
-export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }))
-}
-
-export const dynamicParams = false
-
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { locale: rawLocale, slug } = await params
   const locale = resolveLocale(rawLocale)
-  const post = getPostBySlug(slug)
+  const caller = await getCaller()
+  const [articlePage, settings] = await Promise.all([
+    caller.content.getArticleBySlug({ locale, slug }),
+    caller.content.getSiteSettings({ locale }),
+  ])
+  const post = articlePage?.article
 
   if (!post) {
     return {
-      title: `Page not found - ${siteSettings[locale].title}`,
+      title: `Page not found - ${settings.meta.title}`,
     }
   }
 
   return buildPageMetadata({
     locale,
-    title: `${post.title} - ${siteSettings[locale].title}`,
+    site: settings.meta,
+    title: `${post.title} - ${settings.meta.title}`,
     description: post.excerpt,
     path: `/blog/${post.slug}`,
     type: 'article',
@@ -51,12 +51,16 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const locale = resolveLocale(rawLocale)
   setRequestLocale(locale)
 
-  const post = getPostBySlug(slug)
-  if (!post) notFound()
+  const caller = await getCaller()
+  const [articlePage, content, blogLabels] = await Promise.all([
+    caller.content.getArticleBySlug({ locale, slug }),
+    caller.content.getBlogPostPage({ locale }),
+    caller.content.getBlogPage({ locale }),
+  ])
+  if (!articlePage) notFound()
 
-  const relatedPosts = getRelatedPosts(slug, 2)
-  const content = blogPostPageContent[locale]
-  const blogLabels = blogPageContent[locale]
+  const post = articlePage.article
+  const relatedPosts = articlePage.related
   const labelFor = (name: string) => blogLabels.categoryLabels[name] ?? name
   const categoryLine = post.tags.map((tag) => labelFor(tag.name)).join('  /  ')
 
@@ -192,7 +196,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
           <div className="grid gap-6 md:grid-cols-2">
             {relatedPosts.map((related) => (
-              <PostCard key={related.slug} post={related} locale={locale} />
+              <PostCard
+                key={related.slug}
+                post={related}
+                locale={locale}
+                categoryLabels={blogLabels.categoryLabels}
+                readPostLabel={blogLabels.archive.readPostLabel}
+              />
             ))}
           </div>
         </PageContainer>

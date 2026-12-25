@@ -1,10 +1,15 @@
 import { describe, expect, test } from 'bun:test'
-import { buildSitemap } from '../app/sitemap'
-import { getAllPosts } from '../lib/posts'
+import { buildSitemapEntries } from '../lib/sitemap'
+import { ARTICLE_FIXTURES } from './fixtures/strapi'
 
-describe('sitemap', () => {
+const posts = ARTICLE_FIXTURES.en.map((article) => ({
+  slug: article.slug as string,
+  date: article.date as string,
+}))
+
+describe('sitemap builder', () => {
   test('includes EN and FR static routes', () => {
-    const urls = new Set(buildSitemap().map((entry) => entry.url))
+    const urls = new Set(buildSitemapEntries(posts).map((entry) => entry.url))
 
     expect(urls.has('https://www.itraws.com/')).toBe(true)
     expect(urls.has('https://www.itraws.com/fr')).toBe(true)
@@ -15,26 +20,29 @@ describe('sitemap', () => {
     }
   })
 
-  test('includes every blog post in both locales', () => {
-    const urls = new Set(buildSitemap().map((entry) => entry.url))
-    const posts = getAllPosts()
+  test('includes every CMS article in both locales with its date', () => {
+    const entries = buildSitemapEntries(posts)
+    const urls = new Set(entries.map((entry) => entry.url))
 
     expect(posts).toHaveLength(8)
     for (const post of posts) {
-      expect(urls.has(`https://www.itraws.com/blog/${post.slug}`)).toBe(true)
-      expect(urls.has(`https://www.itraws.com/fr/blog/${post.slug}`)).toBe(true)
+      const enUrl = `https://www.itraws.com/blog/${post.slug}`
+      const frUrl = `https://www.itraws.com/fr/blog/${post.slug}`
+      expect(urls.has(enUrl)).toBe(true)
+      expect(urls.has(frUrl)).toBe(true)
+      expect(entries.find((entry) => entry.url === enUrl)?.lastModified).toBe(post.date)
+      expect(entries.find((entry) => entry.url === frUrl)?.lastModified).toBe(post.date)
     }
   })
 
   test('emits one entry per localized route', () => {
-    const entries = buildSitemap()
-    const posts = getAllPosts()
+    const entries = buildSitemapEntries(posts)
     expect(entries).toHaveLength((5 + posts.length) * 2)
     expect(new Set(entries.map((entry) => entry.url)).size).toBe(entries.length)
   })
 
   test('excludes the temporary design-system showcase route', () => {
-    const urls = buildSitemap().map((entry) => entry.url)
+    const urls = buildSitemapEntries(posts).map((entry) => entry.url)
     expect(urls.some((url) => url.includes('/design-system'))).toBe(false)
   })
 })

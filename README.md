@@ -41,12 +41,20 @@ $ bun run start
 
 ## Content
 
-- Blog posts live in `content/blog/*.md` as plain Markdown with YAML front-matter (`title`, `excerpt`, `date`, `featured`, `feature_image`, `tags`, `authors`). Loaders in `lib/posts.ts` parse and validate them with `gray-matter` and `zod`; Markdown bodies render with `next-mdx-remote/rsc`.
-- Page copy (home, about, products, blog, blog post chrome, privacy) lives in typed modules under `content/pages/` with `en` and `fr` variants.
-- Site metadata, navigation, footer content, social links and language labels live in `content/site.ts`.
+Content is managed in Strapi CMS (localized `en`/`fr` entries for site settings, the home/about/products/blog/blog-post/privacy single types, and published articles). Page copy and articles can be edited in Strapi without changing code.
+
+```
+user -> Next.js page -> tRPC (/api/trpc or server caller) -> Strapi REST Content API -> tRPC -> page
+```
+
+- **tRPC**: `trpc/init.ts`, `trpc/routers/content.ts` (`getSiteSettings`, `getHome`, `getAbout`, `getProducts`, `getBlogPage`, `getBlogPostPage`, `getPrivacy`, `getPosts`, `getFeaturedPost`, `getArticleBySlug`), `trpc/routers/_app.ts`, client/server bindings in `trpc/client.tsx` and `trpc/server.tsx`, and the HTTP handler at `app/api/trpc/[trpc]/route.ts`.
+- **Strapi client**: `lib/strapi/` contains the server-side fetch client with explicit populate paths (`client.ts`, `populate.ts`), raw response types (`types.ts`), mappers to the domain types in `content/types.ts` (`mappers.ts`), and article helpers (`articles.ts`). Published reads use `next: { revalidate: 60, tags: ['strapi'] }`; draft/preview reads use `cache: 'no-store'`. Missing `STRAPI_URL`/`STRAPI_API_TOKEN` raises a configuration error instead of falling back to static content.
+- **Rendering**: the `(site)` layout, pages and `generateMetadata` call tRPC server procedures; the blog archive hydrates client `BlogArchive` with prefetched tRPC queries; `app/sitemap.ts` is dynamic and reads article slugs from Strapi. `/design-system` and `/api/subscribe` stay independent of Strapi.
+- **Static modules**: `content/pages/`, `content/site.ts` and `content/blog/*.md` are kept only as seed/migration source for the Phase 1 Strapi scripts (`lib/posts.ts` exposes the front-matter parser for that tooling); runtime app code does not import them.
+- **Markdown**: article bodies and the privacy policy are stored as Markdown in Strapi and rendered with `next-mdx-remote/rsc` in `components/Markdown.tsx`.
 - UI messages for next-intl (navigation chrome, 404) live in `i18n/messages/en.json` and `i18n/messages/fr.json`.
 
-Pages are rendered statically for English (`/`) and French (`/fr/...`). Only the newsletter endpoint (`/api/subscribe`) is dynamic.
+All CMS-backed pages are rendered dynamically per request (the CI build runs without Strapi env or network access) and cache Strapi reads for 60 seconds. Only the newsletter endpoint (`/api/subscribe`) has its own dynamic handler.
 
 ## Content CMS
 
@@ -70,13 +78,14 @@ Both scripts read `STRAPI_ADMIN_TOKEN` (Content-Type Builder + Content Manager) 
 | `/about`                      | About: mission, how we build, our work                          |
 | `/products`                   | Products: Victoria Analytica, GoLooka (`#overview`, `#golooka`) |
 | `/blog`                       | Journal archive: featured story, category chips, search         |
-| `/blog/<slug>`                | Article page for each of the 8 posts in `content/blog/*.md`     |
+| `/blog/<slug>`                | Article page for each published article in Strapi               |
 | `/privacy`                    | Privacy policy (`prose-journal prose-legal`)                    |
 | `/fr/...`                     | French equivalents of every route above                         |
-| `/design-system`              | Noindex design-system showcase (excluded from sitemap)          |
-| `/sitemap.xml`, `/robots.txt` | Generated metadata routes                                       |
+| `/design-system`              | Noindex static design-system showcase (excluded from sitemap)   |
+| `/sitemap.xml`, `/robots.txt` | Dynamic sitemap from Strapi articles and robots route           |
+| `/api/trpc/*`                 | tRPC HTTP endpoint (batch link + superjson)                     |
 | `/api/subscribe`              | POST newsletter endpoint (Resend integration)                   |
-| unknown paths                 | Localized 404 page (`app/[locale]/not-found.tsx`)               |
+| unknown paths                 | Localized 404 page (`app/[locale]/(site)/not-found.tsx`)        |
 
 ## Page designs
 
@@ -105,11 +114,17 @@ The marketing pages implement the Phase 3 Figma frames, adapted responsively (no
 
 The repository is imported in Vercel, which detects Next.js automatically (`bun run build`, Bun 1.4.5; `vercel.json` pins the framework). Every branch/PR gets a Vercel preview deployment; production uses the project's configured domain and settings. The `/api/subscribe` endpoint accepts newsletter signups and emails submissions through Resend. Configure these environment variables in the Vercel project (Preview and Production):
 
-| Variable          | Example                          | Purpose                                                        |
-| ----------------- | -------------------------------- | -------------------------------------------------------------- |
-| `RESEND_API_KEY`  | `re_...`                         | Resend API key                                                 |
-| `NEWSLETTER_TO`   | `hello@itraws.com`               | Destination inbox                                              |
-| `NEWSLETTER_FROM` | `Itraws <newsletter@itraws.com>` | Verified sender (defaults to `Itraws <onboarding@resend.dev>`) |
+| Variable            | Example                                             | Purpose                                                                                          |
+| ------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `STRAPI_URL`        | `https://strapi-7nqfttxqa8e2c0izi9td905q.sambea.ca` | Strapi base URL (server-side only)                                                               |
+| `STRAPI_API_TOKEN`  | read-only Content API token                         | Strapi Bearer token used by the tRPC content procedures (server-side only, never `NEXT_PUBLIC_`) |
+| `REVALIDATE_SECRET` | random secret                                       | Phase 3 revalidation webhook secret placeholder                                                  |
+| `PREVIEW_SECRET`    | random secret                                       | Phase 3 preview signing secret placeholder                                                       |
+| `RESEND_API_KEY`    | `re_...`                                            | Resend API key                                                                                   |
+| `NEWSLETTER_TO`     | `hello@itraws.com`                                  | Destination inbox                                                                                |
+| `NEWSLETTER_FROM`   | `Itraws <newsletter@itraws.com>`                    | Verified sender (defaults to `Itraws <onboarding@resend.dev>`)                                   |
+
+`STRAPI_URL` and `STRAPI_API_TOKEN` are required at runtime for every CMS-backed route; when they are missing, requests fail with a clear configuration error rather than serving stale static content. Next.js image optimization allows the Strapi hosts (`strapi-7nqfttxqa8e2c0izi9td905q.sambea.ca`, `strapi.itraws.com`) plus the `STRAPI_URL` host when configured.
 
 Until `RESEND_API_KEY` and `NEWSLETTER_TO` are set the endpoint responds `503` (`Newsletter signup is not configured`), so the site degrades gracefully with no provider call. The endpoint validates JSON/name/email with `400`, uses a `website` honeypot field (silent `200` without sending), applies basic in-memory per-IP rate limiting (5 requests per minute, `429` + `Retry-After`), and returns a generic `502` without leaking Resend error details. `NEWSLETTER_FROM` defaults to `Itraws <onboarding@resend.dev>`.
 

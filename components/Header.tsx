@@ -5,12 +5,16 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Menu, X } from 'lucide-react'
 import { Link, usePathname } from '@/i18n/navigation'
 import BrandLogo from '@/components/BrandLogo'
-import { languageLabel, navigation } from '@/content/site'
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/locale'
 import { cn } from '@/lib/utils'
-import type { Locale } from '@/content/types'
+import type { Locale, NavigationItem } from '@/content/types'
 
-export default function Header() {
+interface HeaderProps {
+  navigation: NavigationItem[]
+  languageLabel: string
+}
+
+export default function Header({ navigation, languageLabel }: HeaderProps) {
   const locale = useLocale() as Locale
   const t = useTranslations('nav')
   const pathname = usePathname()
@@ -20,7 +24,7 @@ export default function Header() {
   const mobileNavRef = useRef<HTMLElement>(null)
   const restoreFocusRef = useRef(false)
 
-  const items = navigation[locale].main
+  const items = navigation
   const otherLocale: Locale = LOCALES.find((item) => item !== locale) ?? DEFAULT_LOCALE
   const isHome = pathname === '/'
   const activeHref = items.find(
@@ -135,7 +139,7 @@ export default function Header() {
             aria-label={t('languageSwitchLabel')}
             className="flex min-h-[44px] items-center gap-[12px] font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink sm:min-w-[174px] sm:justify-end"
           >
-            <span className="text-trim">{languageLabel[locale]}</span>
+            <span className="text-trim">{languageLabel}</span>
             <span aria-hidden="true" className="text-trim text-[16px] leading-none">
               ↗
             </span>
