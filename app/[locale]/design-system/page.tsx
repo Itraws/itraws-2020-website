@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import Image from 'next/image'
+import { setRequestLocale } from 'next-intl/server'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Container, Section } from 'craft-ds/ds'
 import BrandCard from '@/components/BrandCard'
@@ -82,11 +83,12 @@ export default async function DesignSystemPage({
 }) {
   const { locale } = await params
   const currentLocale = resolveLocale(locale)
+  setRequestLocale(currentLocale)
 
   return (
     <>
       <Section className="bg-background pt-8 pb-0 sm:pt-10">
-        <Container className="max-w-page px-6 py-10 sm:px-10 sm:py-12">
+        <Container className="max-w-[var(--container-page)] px-6 py-10 sm:px-10 sm:py-12">
           <p className="type-data text-peru">04 - Components</p>
           <h1 className="type-display mt-3 text-ink">Design System</h1>
           <p className="mt-6 max-w-3xl type-body text-saddle-brown">
@@ -97,7 +99,7 @@ export default async function DesignSystemPage({
       </Section>
 
       <Section id="palette" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-[var(--container-page)] px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="02 - Color" heading="Palette" />
           <div className="mt-10 flex flex-col gap-10">
             {PALETTE_GROUPS.map((group) => (
@@ -122,7 +124,7 @@ export default async function DesignSystemPage({
       </Section>
 
       <Section id="typography" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-[var(--container-page)] px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="03 - Typography" heading="Typography">
             Three typefaces working in concert, each with a fixed role. Misuse dilutes the brand.
           </SectionIntro>
@@ -147,7 +149,7 @@ export default async function DesignSystemPage({
       </Section>
 
       <Section id="assets" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-[var(--container-page)] px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="01 - Logos & Assets" heading="Logos & Africa assets" />
 
           <div className="mt-10 grid gap-4 md:grid-cols-2">
@@ -218,7 +220,7 @@ export default async function DesignSystemPage({
       </Section>
 
       <Section id="buttons" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-[var(--container-page)] px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="04 - Components" heading="Buttons" />
           <ul className="mt-10 flex flex-wrap items-start gap-6">
             {BUTTON_VARIANTS.map((item) => (
@@ -238,7 +240,7 @@ export default async function DesignSystemPage({
       </Section>
 
       <Section id="badges" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-[var(--container-page)] px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="04 - Components" heading="Badges" />
           <ul className="mt-10 flex flex-wrap items-start gap-6">
             {BADGE_VARIANTS.map((item) => (
@@ -262,7 +264,7 @@ export default async function DesignSystemPage({
       </Section>
 
       <Section id="inputs" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-[var(--container-page)] px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="04 - Components" heading="Inputs" />
           <div className="mt-10 grid gap-8 lg:grid-cols-2">
             <div className="max-w-sm space-y-2">
@@ -278,7 +280,7 @@ export default async function DesignSystemPage({
       </Section>
 
       <Section id="cards" className="scroll-mt-24 border-t border-wheat">
-        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-[var(--container-page)] px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="04 - Components" heading="Cards" />
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
             <div className="flex flex-col gap-2">
@@ -316,7 +318,7 @@ export default async function DesignSystemPage({
       </Section>
 
       <Section className="border-t border-wheat">
-        <Container className="max-w-page px-6 py-12 sm:px-10 sm:py-16">
+        <Container className="max-w-[var(--container-page)] px-6 py-12 sm:px-10 sm:py-16">
           <SectionIntro eyebrow="Notes" heading="Phase 2 boundary">
             The page redesigns that consume these primitives are Phase 3. Existing routes, metadata
             and i18n routing are unchanged and this showcase is excluded from the sitemap.

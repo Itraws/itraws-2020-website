@@ -10,7 +10,7 @@ const SOCIAL_LINKS = [
 export default function ShowcaseFooter() {
   return (
     <footer className="bg-ink text-white">
-      <Container className="max-w-page p-0 px-6 py-12 sm:p-0 sm:px-10 sm:py-12">
+      <Container className="max-w-[var(--container-page)] p-0 px-6 py-12 sm:p-0 sm:px-10 sm:py-12">
         <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-[18px]">
             <BrandLogo variant="light" height={32} />

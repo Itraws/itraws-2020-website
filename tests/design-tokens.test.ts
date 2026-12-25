@@ -9,6 +9,9 @@ import { cn } from '../lib/utils'
 import { badgeVariants } from '../components/ui/badge'
 import { buttonVariants } from '../components/ui/button'
 import { Card } from '../components/ui/card'
+import { Container, Nav } from 'craft-ds/ds'
+import ShowcaseFooter from '../components/ShowcaseFooter'
+import ShowcaseNav from '../components/ShowcaseNav'
 
 const root = path.join(import.meta.dir, '..')
 const globalsPath = path.join(root, 'app', 'globals.css')
@@ -333,6 +336,34 @@ describe('card radius', () => {
     expect(cn('rounded-xl', 'rounded-card')).toBe('rounded-card')
     expect(cn('rounded-input', 'rounded-none')).toBe('rounded-none')
     expect(cn('max-w-5xl', 'max-w-page')).toBe('max-w-page')
+  })
+
+  test('craft-ds containers replace max-w-5xl with the guide width', async () => {
+    const { vars, rules } = await compileGlobals()
+    const arbitrary = rules.get('.max-w-\\[var\\(--container-page\\)\\]')
+    expect(resolveVars(arbitrary?.['max-width'] ?? '', vars)).toBe('90rem')
+
+    const guideWidth = 'max-w-[var(--container-page)]'
+
+    const navElement = ShowcaseNav({ locale: 'en' }) as React.ReactElement<
+      React.ComponentProps<typeof Nav>
+    >
+    const nav = Nav(navElement.props) as React.ReactElement<{
+      children: React.ReactElement<{ className: string }>
+    }>
+    const navContainer = nav.props.children.props.className.split(/\s+/)
+    expect(navContainer).toContain(guideWidth)
+    expect(navContainer).not.toContain('max-w-5xl')
+
+    const footer = ShowcaseFooter() as React.ReactElement<{
+      children: React.ReactElement<React.ComponentProps<typeof Container>>
+    }>
+    const footerContainer = Container(footer.props.children.props) as React.ReactElement<{
+      className: string
+    }>
+    const footerTokens = footerContainer.props.className.split(/\s+/)
+    expect(footerTokens).toContain(guideWidth)
+    expect(footerTokens).not.toContain('max-w-5xl')
   })
 })
 

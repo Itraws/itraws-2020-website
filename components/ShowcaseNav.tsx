@@ -17,7 +17,7 @@ export default function ShowcaseNav({ locale }: { locale: Locale }) {
   return (
     <Nav
       className="border-b border-wheat bg-smoke"
-      containerClassName="flex h-[84px] max-w-page items-center justify-between gap-6 px-6 py-0 sm:px-10"
+      containerClassName="flex h-[84px] max-w-[var(--container-page)] items-center justify-between gap-6 px-6 py-0 sm:px-10"
     >
       <Link href="/" aria-label="Itraws home" className="shrink-0">
         <BrandLogo height={26} />

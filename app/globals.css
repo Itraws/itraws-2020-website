@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 @import 'craft-ds/ds.css';
 @import 'shadcn/tailwind.css';
-@import 'tw-animate-css';
 @source '../node_modules/craft-ds';
 @source not '../tests';
 
