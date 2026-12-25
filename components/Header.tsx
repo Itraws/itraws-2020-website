@@ -28,6 +28,15 @@ export default function Header() {
   )?.href
 
   useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 48rem)')
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false)
+    }
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [])
+
+  useEffect(() => {
     if (!open) {
       if (restoreFocusRef.current) {
         restoreFocusRef.current = false
