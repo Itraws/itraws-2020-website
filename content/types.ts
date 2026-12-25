@@ -189,6 +189,10 @@ export interface NavigationItem {
   href: string
 }
 
+export interface FooterSocialLink extends NavigationItem {
+  display: boolean
+}
+
 export interface SiteNavigation {
   main: NavigationItem[]
 }
@@ -197,7 +201,7 @@ export interface SiteFooterContent {
   tagline: string
   slogan: string
   findLabel: string
-  socials: NavigationItem[]
+  socials: FooterSocialLink[]
   copyright: string
   privacyLink: PageLink
 }
@@ -208,9 +212,19 @@ export interface SocialLink {
   display: boolean
 }
 
+export interface SiteSettingsContent {
+  meta: SiteMetaSettings
+  navigation: SiteNavigation
+  languageLabel: string
+  footer: SiteFooterContent
+  socialLinks: SocialLink[]
+}
+
 export interface BlogTag {
   name: string
   slug: string
+  /** English tag name kept alongside the localized `name` for search. */
+  canonicalName?: string
 }
 
 export interface BlogAuthor {
@@ -220,6 +234,8 @@ export interface BlogAuthor {
 
 export interface BlogPostSummary {
   slug: string
+  documentId: string
+  locale: Locale
   title: string
   excerpt: string
   date: string
@@ -233,17 +249,14 @@ export interface BlogPost extends BlogPostSummary {
   body: string
 }
 
-export interface BlogPagination {
-  page: number
-  pages: number
-  total: number
-  next: number | null
-  prev: number | null
+export interface PostsContent {
+  posts: BlogPostSummary[]
+  categories: string[]
 }
 
-export interface BlogPostsPage {
-  posts: BlogPost[]
-  meta: BlogPagination
+export interface ArticlePageContent {
+  article: BlogPost
+  related: BlogPostSummary[]
 }
 
 export interface PostFilters {

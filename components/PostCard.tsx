@@ -1,18 +1,19 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
-import { blogPageContent } from '@/content/pages/blog'
 import { formatPostDate } from '@/lib/format'
-import type { BlogPostSummary, Locale } from '@/content/types'
+import { lookupOwn } from '@/lib/lookup'
+import type { BlogPageContent, BlogPostSummary, Locale } from '@/content/types'
 
 interface PostCardProps {
   post: BlogPostSummary
   locale: Locale
+  categoryLabels: BlogPageContent['categoryLabels']
+  readPostLabel: string
 }
 
-export default function PostCard({ post, locale }: PostCardProps) {
-  const labels = blogPageContent[locale]
+export default function PostCard({ post, locale, categoryLabels, readPostLabel }: PostCardProps) {
   const href = `/blog/${post.slug}`
-  const labelFor = (name: string) => labels.categoryLabels[name] ?? name
+  const labelFor = (name: string) => lookupOwn(categoryLabels, name) ?? name
   const primaryTag = post.tags[0]
   const secondaryTag = post.tags[1]
 
@@ -50,7 +51,7 @@ export default function PostCard({ post, locale }: PostCardProps) {
         </div>
         <Link
           href={href}
-          aria-label={`${labels.archive.readPostLabel}: ${post.title}`}
+          aria-label={`${readPostLabel}: ${post.title}`}
           className="flex size-[40px] shrink-0 items-center justify-center rounded border border-tan bg-white text-tan transition-colors hover:bg-smoke hover:text-ink"
         >
           <ArrowUpRight aria-hidden="true" className="size-5" />

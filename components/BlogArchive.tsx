@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import PageContainer from '@/components/PageContainer'
 import PostCard from '@/components/PostCard'
 import { ALL_CATEGORY, filterPostsList } from '@/lib/post-filter'
+import { lookupOwn } from '@/lib/lookup'
 import { cn } from '@/lib/utils'
 import type { BlogPageContent, BlogPostSummary, Locale } from '@/content/types'
 
@@ -63,7 +64,7 @@ export default function BlogArchive({
                     active ? 'bg-ink text-white' : 'bg-white text-saddle-brown hover:bg-wheat/60',
                   )}
                 >
-                  {categoryLabels[item] ?? item}
+                  {lookupOwn(categoryLabels, item) ?? item}
                 </button>
               )
             })}
@@ -106,7 +107,13 @@ export default function BlogArchive({
         ) : (
           <div className="grid gap-6 md:grid-cols-2">
             {filtered.map((post) => (
-              <PostCard key={post.slug} post={post} locale={locale} />
+              <PostCard
+                key={post.slug}
+                post={post}
+                locale={locale}
+                categoryLabels={categoryLabels}
+                readPostLabel={labels.readPostLabel}
+              />
             ))}
           </div>
         )}

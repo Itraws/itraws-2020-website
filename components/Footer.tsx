@@ -1,11 +1,15 @@
 import { Link } from '@/i18n/navigation'
 import BrandLogo from '@/components/BrandLogo'
 import PageContainer from '@/components/PageContainer'
-import { footerContent } from '@/content/site'
-import type { Locale } from '@/content/types'
+import { visibleSocials } from '@/lib/social-links'
+import type { SiteFooterContent } from '@/content/types'
 
-export default function Footer({ locale }: { locale: Locale }) {
-  const content = footerContent[locale]
+interface FooterProps {
+  footer: SiteFooterContent
+}
+
+export default function Footer({ footer }: FooterProps) {
+  const content = footer
 
   return (
     <footer className="bg-ink text-white">
@@ -23,7 +27,7 @@ export default function Footer({ locale }: { locale: Locale }) {
           <div className="flex flex-col items-start gap-[11px]">
             <p className="type-label text-wheat">{content.findLabel}</p>
             <ul className="flex items-start gap-[22px] font-sans text-[16px] leading-[1.4] tracking-[-0.02em] text-white">
-              {content.socials.map((social) => (
+              {visibleSocials(content.socials).map((social) => (
                 <li key={social.href}>
                   <a
                     href={social.href}

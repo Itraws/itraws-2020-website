@@ -5,11 +5,11 @@ import PageContainer from '@/components/PageContainer'
 import EditorialIllustration from '@/components/EditorialIllustration'
 import BlogArchive from '@/components/BlogArchive'
 import { Button } from '@/components/ui/button'
-import { blogPageContent, blogPostPageContent } from '@/content/pages/blog'
 import { formatPostDate } from '@/lib/format'
-import { getAllPosts, getBlogCategories, getFeaturedPost } from '@/lib/posts'
 import { resolveLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
+import { getFeaturedPost } from '@/lib/strapi/articles'
+import { getCaller } from '@/trpc/server'
 
 interface BlogPageProps {
   params: Promise<{ locale: string }>
@@ -18,10 +18,15 @@ interface BlogPageProps {
 export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
   const { locale: rawLocale } = await params
   const locale = resolveLocale(rawLocale)
-  const content = blogPageContent[locale]
+  const caller = await getCaller()
+  const [settings, content] = await Promise.all([
+    caller.content.getSiteSettings({ locale }),
+    caller.content.getBlogPage({ locale }),
+  ])
 
   return buildPageMetadata({
     locale,
+    site: settings.meta,
     title: content.metaTitle,
     description: content.metaDescription,
     path: '/blog',
@@ -33,11 +38,15 @@ export default async function BlogPage({ params }: BlogPageProps) {
   const locale = resolveLocale(rawLocale)
   setRequestLocale(locale)
 
-  const posts = getAllPosts()
-  const featured = getFeaturedPost()
-  const categories = getBlogCategories()
-  const content = blogPageContent[locale]
-  const postContent = blogPostPageContent[locale]
+  const caller = await getCaller()
+  const [postsContent, content, postContent] = await Promise.all([
+    caller.content.getPosts({ locale }),
+    caller.content.getBlogPage({ locale }),
+    caller.content.getBlogPostPage({ locale }),
+  ])
+  const posts = postsContent.posts
+  const categories = postsContent.categories
+  const featured = getFeaturedPost(posts)
   const featuredHref = featured ? `/blog/${featured.slug}` : '/blog'
 
   return (

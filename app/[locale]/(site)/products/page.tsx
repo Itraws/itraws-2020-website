@@ -6,7 +6,7 @@ import PageContainer from '@/components/PageContainer'
 import PhotoPanel from '@/components/PhotoPanel'
 import ProductLogo from '@/components/ProductLogo'
 import { Button } from '@/components/ui/button'
-import { productsContent } from '@/content/pages/products'
+import { getCaller } from '@/trpc/server'
 import { resolveLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
 import { cn } from '@/lib/utils'
@@ -18,10 +18,15 @@ interface ProductsPageProps {
 export async function generateMetadata({ params }: ProductsPageProps): Promise<Metadata> {
   const { locale: rawLocale } = await params
   const locale = resolveLocale(rawLocale)
-  const content = productsContent[locale]
+  const caller = await getCaller()
+  const [settings, content] = await Promise.all([
+    caller.content.getSiteSettings({ locale }),
+    caller.content.getProducts({ locale }),
+  ])
 
   return buildPageMetadata({
     locale,
+    site: settings.meta,
     title: content.metaTitle,
     description: content.metaDescription,
     path: '/products',
@@ -33,7 +38,8 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
   const locale = resolveLocale(rawLocale)
   setRequestLocale(locale)
 
-  const content = productsContent[locale]
+  const caller = await getCaller()
+  const content = await caller.content.getProducts({ locale })
 
   return (
     <>

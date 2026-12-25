@@ -2,7 +2,7 @@
 
 > Itraws new website for 2020
 
-Built with Next.js (App Router), React, Tailwind CSS, next-intl and Bun.
+Built with Next.js (App Router), React, Tailwind CSS, next-intl, tRPC, Strapi CMS and Bun.
 
 ## Requirements
 
@@ -25,6 +25,8 @@ $ bun run build
 $ bun run start
 ```
 
+For local development, copy `.env.example` to `.env.local` and set `STRAPI_URL` and `STRAPI_API_TOKEN`; CMS-backed routes fail with a configuration error when either is missing.
+
 ## Toolchain
 
 | Command             | Purpose                               |
@@ -41,16 +43,24 @@ $ bun run start
 
 ## Content
 
-- Blog posts live in `content/blog/*.md` as plain Markdown with YAML front-matter (`title`, `excerpt`, `date`, `featured`, `feature_image`, `tags`, `authors`). Loaders in `lib/posts.ts` parse and validate them with `gray-matter` and `zod`; Markdown bodies render with `next-mdx-remote/rsc`.
-- Page copy (home, about, products, blog, blog post chrome, privacy) lives in typed modules under `content/pages/` with `en` and `fr` variants.
-- Site metadata, navigation, footer content, social links and language labels live in `content/site.ts`.
+Content is managed in Strapi CMS (localized `en`/`fr` entries for site settings, the home/about/products/blog/blog-post/privacy single types, and published articles). Page copy and articles can be edited in Strapi without changing code.
+
+```
+user -> Next.js page -> tRPC (/api/trpc or server caller) -> Strapi REST Content API -> tRPC -> page
+```
+
+- **tRPC**: `trpc/init.ts`, `trpc/routers/content.ts` (`getSiteSettings`, `getHome`, `getAbout`, `getProducts`, `getBlogPage`, `getBlogPostPage`, `getPrivacy`, `getPosts`, `getArticleBySlug`, `getArticleAlternates`), `trpc/routers/_app.ts`, client/server bindings in `trpc/client.tsx` and `trpc/server.tsx`, and the HTTP handler at `app/api/trpc/[trpc]/route.ts`.
+- **Strapi client**: `lib/strapi/` contains the server-side fetch client with explicit populate paths (`client.ts`, `populate.ts`), raw response types (`types.ts`), mappers to the domain types in `content/types.ts` (`mappers.ts`), and article helpers (`articles.ts`). Published reads use `next: { revalidate: 60, tags: ['strapi'] }` and paginate through every Strapi page. Missing `STRAPI_URL`/`STRAPI_API_TOKEN` raises a configuration error instead of falling back to static content.
+- **Rendering**: the `(site)` layout, pages and `generateMetadata` call tRPC server procedures; `BlogArchive` filters the server-provided posts client-side. The `(site)` layout seeds the header language switcher from the request pathname through `getArticleAlternates` and the header refreshes the `getArticleAlternates` query on the client, falling back to `/blog` when no counterpart exists. `app/sitemap.ts` is dynamic and reads each locale's article slugs from Strapi. `/design-system` and `/api/subscribe` stay independent of Strapi.
+- **Static modules**: `content/pages/`, `content/site.ts` and `content/blog/*.md` are kept only as seed/migration source for bootstrap tooling that loads content into Strapi (`lib/posts.ts` exposes the front-matter parser for that tooling); CMS-backed `(site)` pages do not import them. The static design-system layout (`app/[locale]/(design-system)/layout.tsx`) intentionally imports `navigation`, `languageLabel` and `footerContent` from `content/site.ts` for its showcase chrome.
+- **Markdown**: article bodies and the privacy policy are stored as Markdown in Strapi and rendered with `next-mdx-remote/rsc` in Markdown mode (`format: 'md'`) through `lib/markdown.ts` and `components/Markdown.tsx`, so CMS HTML/JSX is discarded rather than evaluated.
 - UI messages for next-intl (navigation chrome, 404) live in `i18n/messages/en.json` and `i18n/messages/fr.json`.
 
-Pages are rendered statically for English (`/`) and French (`/fr/...`). Only the newsletter endpoint (`/api/subscribe`) is dynamic.
+All CMS-backed pages and the sitemap are rendered dynamically per request (the CI build runs without Strapi env or network access) and cache Strapi reads for 60 seconds. `/api/trpc` and `/api/subscribe` are dynamic route handlers.
 
 ## Content CMS
 
-Content is being migrated to the hosted Strapi 5 CMS (`STRAPI_URL`). Phase 1 keeps the repo modules as the migration source and provides two idempotent scripts:
+Content is hosted in the Strapi 5 CMS (`STRAPI_URL`). Two idempotent scripts keep its schema and content in sync with the repo modules:
 
 ```bash
 # create/update components and content types, remove unused starter types
@@ -60,7 +70,7 @@ $ bun run cms:sync
 $ bun run cms:seed
 ```
 
-Both scripts read `STRAPI_ADMIN_TOKEN` (Content-Type Builder + Content Manager) or fall back to the local admin token file; the token is never printed. `bun run cms:sync --check` reports schema drift without mutating Strapi. `bun scripts/strapi-seed-content.ts --skip-single-types` seeds media and articles only. Strapi's upload security denylist rejects SVG, so the GoLooka SVG logos are uploaded from pre-rendered transparent PNGs (`public/images/products/golooka-logo*.png`). `STRAPI_API_TOKEN` is the read-only Content API token for the site (Phase 2).
+Both scripts read `STRAPI_ADMIN_TOKEN` (Content-Type Builder + Content Manager) or fall back to the local admin token file; the token is never printed. `bun run cms:sync --check` reports schema drift without mutating Strapi. `bun scripts/strapi-seed-content.ts --skip-single-types` seeds media and articles only. Strapi's upload security denylist rejects SVG, so the GoLooka SVG logos are uploaded from pre-rendered transparent PNGs (`public/images/products/golooka-logo*.png`). `STRAPI_API_TOKEN` is the read-only Content API token for the site.
 
 ## Routes
 
@@ -70,13 +80,14 @@ Both scripts read `STRAPI_ADMIN_TOKEN` (Content-Type Builder + Content Manager) 
 | `/about`                      | About: mission, how we build, our work                          |
 | `/products`                   | Products: Victoria Analytica, GoLooka (`#overview`, `#golooka`) |
 | `/blog`                       | Journal archive: featured story, category chips, search         |
-| `/blog/<slug>`                | Article page for each of the 8 posts in `content/blog/*.md`     |
+| `/blog/<slug>`                | Article page for each published article in Strapi               |
 | `/privacy`                    | Privacy policy (`prose-journal prose-legal`)                    |
 | `/fr/...`                     | French equivalents of every route above                         |
-| `/design-system`              | Noindex design-system showcase (excluded from sitemap)          |
-| `/sitemap.xml`, `/robots.txt` | Generated metadata routes                                       |
+| `/design-system`              | Noindex static design-system showcase (excluded from sitemap)   |
+| `/sitemap.xml`, `/robots.txt` | Dynamic sitemap from Strapi articles and robots route           |
+| `/api/trpc/*`                 | tRPC HTTP endpoint (batch link + superjson)                     |
 | `/api/subscribe`              | POST newsletter endpoint (Resend integration)                   |
-| unknown paths                 | Localized 404 page (`app/[locale]/not-found.tsx`)               |
+| unknown paths                 | Localized 404 page (`app/[locale]/(site)/not-found.tsx`)        |
 
 ## Page designs
 
@@ -84,7 +95,7 @@ The marketing pages implement the Phase 3 Figma frames, adapted responsively (no
 
 - **Shared chrome** (`components/Header.tsx`, `components/Footer.tsx`): smoke navigation bar with a current-page indicator on home, underlined active links, locale switch, and a mobile sheet; dark footer with brand signature, slogan and social links. Shared primitives: `PageContainer`, `SectionKicker`, `PhotoPanel`, `AfricaMapPanel`, `ProductLogo`, `JournalCard`, `PostCard`, `EditorialIllustration`.
 - **Home** (`/`): hero split with mountain photograph, About Itraws (Africa map panel + mission + three principles), GoLooka featured product dark split, Journal (three latest posts + View all articles).
-- **Blog** (`/blog`): masthead, featured story with the layered editorial illustration, archive heading with live post count, category chips and search (client island in `components/BlogArchive.tsx`), two-column grid of all posts, and an empty state.
+- **Blog** (`/blog`): masthead, featured story with the layered editorial illustration, archive heading with live post count, category chips and search (client filtering island in `components/BlogArchive.tsx`), two-column grid of all posts, and an empty state.
 - **Blog post** (`/blog/[slug]`): breadcrumb hero, publishing details (date, authors, share links), Markdown article body styled with the `prose-journal` layer in `app/globals.css`, and two related posts.
 - **Products** (`/products`): Victoria Analytica and GoLooka sections, each with a product logo hero, "How it helps" overview, and related journal entry.
 - **About** (`/about`): mission split, How we build principles, Our work dark feature.
@@ -105,11 +116,15 @@ The marketing pages implement the Phase 3 Figma frames, adapted responsively (no
 
 The repository is imported in Vercel, which detects Next.js automatically (`bun run build`, Bun 1.4.5; `vercel.json` pins the framework). Every branch/PR gets a Vercel preview deployment; production uses the project's configured domain and settings. The `/api/subscribe` endpoint accepts newsletter signups and emails submissions through Resend. Configure these environment variables in the Vercel project (Preview and Production):
 
-| Variable          | Example                          | Purpose                                                        |
-| ----------------- | -------------------------------- | -------------------------------------------------------------- |
-| `RESEND_API_KEY`  | `re_...`                         | Resend API key                                                 |
-| `NEWSLETTER_TO`   | `hello@itraws.com`               | Destination inbox                                              |
-| `NEWSLETTER_FROM` | `Itraws <newsletter@itraws.com>` | Verified sender (defaults to `Itraws <onboarding@resend.dev>`) |
+| Variable           | Example                                             | Purpose                                                                                          |
+| ------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `STRAPI_URL`       | `https://strapi-7nqfttxqa8e2c0izi9td905q.sambea.ca` | Strapi base URL (server-side only)                                                               |
+| `STRAPI_API_TOKEN` | read-only Content API token                         | Strapi Bearer token used by the tRPC content procedures (server-side only, never `NEXT_PUBLIC_`) |
+| `RESEND_API_KEY`   | `re_...`                                            | Resend API key                                                                                   |
+| `NEWSLETTER_TO`    | `hello@itraws.com`                                  | Destination inbox                                                                                |
+| `NEWSLETTER_FROM`  | `Itraws <newsletter@itraws.com>`                    | Verified sender (defaults to `Itraws <onboarding@resend.dev>`)                                   |
+
+`STRAPI_URL` and `STRAPI_API_TOKEN` are required at runtime for every CMS-backed route; when they are missing, requests fail with a clear configuration error rather than serving stale static content. Next.js image optimization allows the Strapi hosts over HTTPS (`strapi-7nqfttxqa8e2c0izi9td905q.sambea.ca`, `strapi.itraws.com`) plus the `STRAPI_URL` host over its configured protocol when set.
 
 Until `RESEND_API_KEY` and `NEWSLETTER_TO` are set the endpoint responds `503` (`Newsletter signup is not configured`), so the site degrades gracefully with no provider call. The endpoint validates JSON/name/email with `400`, uses a `website` honeypot field (silent `200` without sending), applies basic in-memory per-IP rate limiting (5 requests per minute, `429` + `Retry-After`), and returns a generic `502` without leaking Resend error details. `NEWSLETTER_FROM` defaults to `Itraws <onboarding@resend.dev>`.
 

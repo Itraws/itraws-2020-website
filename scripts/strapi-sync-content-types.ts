@@ -164,6 +164,7 @@ export const DESIRED_COMPONENTS: Record<string, DesiredComponent> = {
     attributes: {
       label: string(true),
       href: string(true),
+      display: boolean(false),
     },
   },
   'shared.captioned-image': {
@@ -246,7 +247,7 @@ export const DESIRED_COMPONENTS: Record<string, DesiredComponent> = {
     description: '',
     attributes: {
       // Strapi reserves `id` for system keys, so the author's slug/id is
-      // stored as `authorId`. The Phase 2 mapper maps it back to `id`.
+      // stored as `authorId`. lib/strapi/mappers.ts maps it back to `id`.
       authorId: string(true),
       name: string(true),
     },
@@ -286,10 +287,10 @@ export const DESIRED_COMPONENTS: Record<string, DesiredComponent> = {
     description: '',
     attributes: {
       kicker: string(),
-      logo: component('shared.logo'),
+      logo: component('shared.logo', { required: true }),
       description: text(true),
       action: component('shared.link'),
-      image: component('shared.captioned-image'),
+      image: component('shared.captioned-image', { required: true }),
     },
   },
   'shared.home-journal': {
@@ -339,7 +340,7 @@ export const DESIRED_COMPONENTS: Record<string, DesiredComponent> = {
       title: string(true),
       description: text(true),
       action: component('shared.link'),
-      image: component('shared.captioned-image'),
+      image: component('shared.captioned-image', { required: true }),
     },
   },
   'shared.product-showcase': {
@@ -446,7 +447,8 @@ export const DESIRED_CONTENT_TYPES: Record<string, DesiredContentType> = {
       metaImageHeight: integer(),
       navigation: component('shared.nav-link', { repeatable: true }),
       languageLabel: string(),
-      footer: component('shared.site-footer'),
+      footer: component('shared.site-footer', { required: true }),
+      socialLinks: component('shared.social-link', { repeatable: true }),
     },
   },
   'api::home.home': {
@@ -460,10 +462,10 @@ export const DESIRED_CONTENT_TYPES: Record<string, DesiredContentType> = {
     attributes: {
       metaTitle: string(true),
       metaDescription: text(),
-      hero: component('shared.home-hero'),
-      mission: component('shared.home-mission'),
-      product: component('shared.home-product'),
-      journal: component('shared.home-journal'),
+      hero: component('shared.home-hero', { required: true }),
+      mission: component('shared.home-mission', { required: true }),
+      product: component('shared.home-product', { required: true }),
+      journal: component('shared.home-journal', { required: true }),
     },
   },
   'api::about.about': {
@@ -477,9 +479,9 @@ export const DESIRED_CONTENT_TYPES: Record<string, DesiredContentType> = {
     attributes: {
       metaTitle: string(true),
       metaDescription: text(),
-      hero: component('shared.about-hero'),
-      approach: component('shared.about-approach'),
-      work: component('shared.about-work'),
+      hero: component('shared.about-hero', { required: true }),
+      approach: component('shared.about-approach', { required: true }),
+      work: component('shared.about-work', { required: true }),
     },
   },
   'api::products-page.products-page': {
@@ -510,9 +512,9 @@ export const DESIRED_CONTENT_TYPES: Record<string, DesiredContentType> = {
     attributes: {
       metaTitle: string(true),
       metaDescription: text(),
-      masthead: component('shared.blog-masthead'),
-      featured: component('shared.blog-featured'),
-      archive: component('shared.blog-archive'),
+      masthead: component('shared.blog-masthead', { required: true }),
+      featured: component('shared.blog-featured', { required: true }),
+      archive: component('shared.blog-archive', { required: true }),
       categoryLabels: component('shared.key-label', { repeatable: true }),
     },
   },
@@ -546,7 +548,7 @@ export const DESIRED_CONTENT_TYPES: Record<string, DesiredContentType> = {
     attributes: {
       metaTitle: string(true),
       metaDescription: text(),
-      hero: component('shared.privacy-hero'),
+      hero: component('shared.privacy-hero', { required: true }),
       markdown: text(true),
     },
   },
