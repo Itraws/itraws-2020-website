@@ -245,6 +245,38 @@
   overflow-wrap: break-word;
 }
 
+.type-h3 {
+  font-weight: var(--text-h3--font-weight);
+}
+
+.type-h3-sm {
+  font-weight: var(--text-h3-sm--font-weight);
+}
+
+.type-h4 {
+  font-weight: var(--text-h4--font-weight);
+}
+
+.type-h4-sm {
+  font-weight: var(--text-h4-sm--font-weight);
+}
+
+.type-h5 {
+  font-weight: var(--text-h5--font-weight);
+}
+
+.type-h5-sm {
+  font-weight: var(--text-h5-sm--font-weight);
+}
+
+.type-h6 {
+  font-weight: var(--text-h6--font-weight);
+}
+
+.type-h6-sm {
+  font-weight: var(--text-h6-sm--font-weight);
+}
+
 .ds-prose h1,
 .ds-prose h2 {
   font-family: var(--font-display);
@@ -256,6 +288,22 @@
 .ds-prose h6 {
   font-family: var(--font-sans);
   overflow-wrap: break-word;
+}
+
+.ds-prose h3 {
+  font-weight: var(--text-h3--font-weight);
+}
+
+.ds-prose h4 {
+  font-weight: var(--text-h4--font-weight);
+}
+
+.ds-prose h5 {
+  font-weight: var(--text-h5--font-weight);
+}
+
+.ds-prose h6 {
+  font-weight: var(--text-h6--font-weight);
 }
 
 /* ITRAWS guide type roles (Brand/Typography). */

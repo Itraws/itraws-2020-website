@@ -3,9 +3,12 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import postcss from 'postcss'
 import tailwind from '@tailwindcss/postcss'
+import * as React from 'react'
 import { BRAND_PALETTE, PALETTE_GROUPS, TYPE_SCALE } from '../lib/design-tokens'
+import { cn } from '../lib/utils'
 import { badgeVariants } from '../components/ui/badge'
 import { buttonVariants } from '../components/ui/button'
+import { Card } from '../components/ui/card'
 
 const root = path.join(import.meta.dir, '..')
 const globalsPath = path.join(root, 'app', 'globals.css')
@@ -258,6 +261,78 @@ describe('ITRAWS design tokens', () => {
       expect(rule).toBeDefined()
       expect(resolveVars(rule?.[utility.property] ?? '', vars)).toBe(utility.value)
     }
+  })
+
+  test('craft-ds headings resolve to the guide bold weight', async () => {
+    const { vars, rules } = await compileGlobals()
+
+    const headings = [
+      '.type-h3',
+      '.type-h3-sm',
+      '.type-h4',
+      '.type-h4-sm',
+      '.type-h5',
+      '.type-h5-sm',
+      '.type-h6',
+      '.type-h6-sm',
+      '.ds-prose h3',
+      '.ds-prose h4',
+      '.ds-prose h5',
+      '.ds-prose h6',
+    ]
+
+    for (const selector of headings) {
+      const rule = rules.get(selector)
+      expect(rule).toBeDefined()
+      expect(resolveVars(rule?.['font-weight'] ?? '', vars)).toBe('700')
+    }
+  })
+})
+
+describe('card radius', () => {
+  function cardClasses(props: Parameters<typeof Card>[0]): string {
+    const element = Card(props) as React.ReactElement<{ className: string }>
+    return element.props.className
+  }
+
+  test('primary and secondary cards render with the 24px guide radius', async () => {
+    const { vars, rules } = await compileGlobals()
+    const radiusTokens = new Set(
+      [...rules.keys()]
+        .map((selector) => selector.replace(/^\./, ''))
+        .filter((name) => name === 'rounded' || name.startsWith('rounded-')),
+    )
+    for (const variant of ['primary', 'secondary'] as const) {
+      const radiusClasses = cardClasses({ variant })
+        .split(/\s+/)
+        .filter(
+          (token) =>
+            radiusTokens.has(token) &&
+            !token.startsWith('rounded-t-') &&
+            !token.startsWith('rounded-b-'),
+        )
+
+      expect(radiusClasses).toEqual(['rounded-card'])
+    }
+
+    const radius = rules.get('.rounded-card')?.['border-radius'] ?? ''
+    expect(resolveVars(radius, vars)).toBe('1.5rem')
+
+    const defaultRadiusClasses = cardClasses({})
+      .split(/\s+/)
+      .filter(
+        (token) =>
+          radiusTokens.has(token) &&
+          !token.startsWith('rounded-t-') &&
+          !token.startsWith('rounded-b-'),
+      )
+    expect(defaultRadiusClasses).toEqual(['rounded-xl'])
+  })
+
+  test('theme token overrides merge deterministically in cn', () => {
+    expect(cn('rounded-xl', 'rounded-card')).toBe('rounded-card')
+    expect(cn('rounded-input', 'rounded-none')).toBe('rounded-none')
+    expect(cn('max-w-5xl', 'max-w-page')).toBe('max-w-page')
   })
 })
 
