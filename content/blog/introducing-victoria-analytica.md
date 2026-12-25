@@ -3,7 +3,7 @@ title: 'Introducing Victoria Analytica'
 excerpt: 'A first look at our analytics platform for teams that need clear answers from messy data.'
 date: '2020-06-10'
 featured: false
-feature_image: '/images/uploads/screenshot_2020-06-18-create-a-palette-coolors.png'
+feature_image: ''
 tags:
   - name: 'Publication'
     slug: 'publication'

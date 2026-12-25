@@ -29,7 +29,7 @@ export default function Footer({ locale }: { locale: Locale }) {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="transition-colors hover:text-wheat"
+                    className="text-trim -my-2 block py-2 transition-colors hover:text-wheat"
                   >
                     {social.label}
                   </a>
@@ -42,10 +42,10 @@ export default function Footer({ locale }: { locale: Locale }) {
         <div aria-hidden="true" className="h-px w-full bg-grey" />
 
         <div className="flex flex-col gap-2 font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-wheat uppercase sm:flex-row sm:items-center sm:justify-between">
-          <p>{content.copyright}</p>
+          <p className="text-trim">{content.copyright}</p>
           <Link
             href={content.privacyLink.href}
-            className="self-start transition-colors hover:text-white sm:self-auto"
+            className="text-trim -my-2 self-start py-2 transition-colors hover:text-white sm:self-auto"
           >
             {content.privacyLink.label}
           </Link>

@@ -48,7 +48,7 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
       <section className="bg-white pt-12 pb-16 lg:pt-[72px] lg:pb-[86px]">
         <PageContainer>
           <div className="max-w-[720px]">
-            <Markdown source={content.markdown} className="prose-journal" />
+            <Markdown source={content.markdown} className="prose-journal prose-legal" />
           </div>
         </PageContainer>
       </section>

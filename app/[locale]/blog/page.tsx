@@ -46,10 +46,10 @@ export default async function BlogPage({ params }: BlogPageProps) {
         <PageContainer className="flex flex-col gap-[9px]">
           <p className="flex items-center gap-[11px] font-mono text-[16px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
             <span aria-hidden="true" className="h-[2px] w-[22px] shrink-0 bg-tomato" />
-            {content.masthead.label}
+            <span className="text-trim">{content.masthead.label}</span>
           </p>
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <h1 className="font-display text-[48px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[64px] md:text-[80px] xl:text-[96px]">
+            <h1 className="text-trim font-display text-[48px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[64px] md:text-[80px] xl:text-[96px]">
               {content.masthead.title}
             </h1>
             <p className="font-sans text-[20px] leading-[1.16] tracking-[-0.02em] text-grey sm:text-[24px] lg:w-[485px] lg:pb-[5px]">

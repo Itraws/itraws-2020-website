@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Menu, X } from 'lucide-react'
 import { Link, usePathname } from '@/i18n/navigation'
@@ -15,6 +15,10 @@ export default function Header() {
   const t = useTranslations('nav')
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const mobileNavRef = useRef<HTMLElement>(null)
+  const restoreFocusRef = useRef(false)
 
   const items = navigation[locale].main
   const otherLocale: Locale = LOCALES.find((item) => item !== locale) ?? DEFAULT_LOCALE
@@ -24,16 +28,60 @@ export default function Header() {
   )?.href
 
   useEffect(() => {
-    if (!open) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+    if (!open) {
+      if (restoreFocusRef.current) {
+        restoreFocusRef.current = false
+        toggleRef.current?.focus()
+      }
+      return
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+
+    mobileNavRef.current?.querySelector<HTMLElement>('a[href]')?.focus()
+
+    const getFocusable = () => {
+      const scope = headerRef.current
+      if (!scope) return []
+      return Array.from(
+        scope.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
+      ).filter(
+        (element) =>
+          element.tabIndex >= 0 &&
+          element.getAttribute('aria-hidden') !== 'true' &&
+          element.getClientRects().length > 0,
+      )
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        restoreFocusRef.current = true
+        setOpen(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      const focusable = getFocusable()
+      if (focusable.length === 0) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement
+      const insideHeader = headerRef.current?.contains(active)
+
+      if (event.shiftKey && (active === first || !insideHeader)) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && (active === last || !insideHeader)) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
   }, [open])
 
   return (
-    <header className="sticky top-0 z-40 bg-smoke">
+    <header ref={headerRef} className="sticky top-0 z-40 bg-smoke">
       <div className="mx-auto flex h-[84px] w-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 2xl:px-0">
         <Link
           href="/"
@@ -61,7 +109,7 @@ export default function Header() {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'font-sans text-[16px] leading-[1.4] tracking-[-0.02em] whitespace-nowrap text-ink transition-colors hover:text-peru',
+                  'text-trim py-2 font-sans text-[16px] leading-[1.4] tracking-[-0.02em] whitespace-nowrap text-ink transition-colors hover:text-peru',
                   active && 'font-bold underline decoration-2 underline-offset-[3px]',
                 )}
               >
@@ -76,14 +124,15 @@ export default function Header() {
             href={pathname}
             locale={otherLocale}
             aria-label={t('languageSwitchLabel')}
-            className="flex items-center gap-[12px] font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink sm:min-w-[174px] sm:justify-end"
+            className="flex min-h-[44px] items-center gap-[12px] font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink sm:min-w-[174px] sm:justify-end"
           >
-            <span>{languageLabel[locale]}</span>
-            <span aria-hidden="true" className="text-[16px] leading-none">
+            <span className="text-trim">{languageLabel[locale]}</span>
+            <span aria-hidden="true" className="text-trim text-[16px] leading-none">
               ↗
             </span>
           </Link>
           <button
+            ref={toggleRef}
             type="button"
             className="inline-flex size-[40px] shrink-0 items-center justify-center rounded border border-tan bg-white text-ink transition-colors hover:bg-smoke md:hidden"
             aria-expanded={open}
@@ -102,6 +151,7 @@ export default function Header() {
 
       {open ? (
         <nav
+          ref={mobileNavRef}
           id="mobile-navigation"
           aria-label={t('mobileLabel')}
           className="border-t border-wheat bg-smoke px-5 py-3 sm:px-8 md:hidden"

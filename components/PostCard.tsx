@@ -17,30 +17,30 @@ export default function PostCard({ post, locale }: PostCardProps) {
   const secondaryTag = post.tags[1]
 
   return (
-    <article className="flex h-full flex-col gap-[13px] rounded-[10px] border border-wheat bg-white px-[25px] py-[23px]">
+    <article className="flex h-full flex-col gap-[13px] rounded-[10px] border border-wheat bg-white px-[25px] py-[23px] md:min-h-[190px] 2xl:h-[190px]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-[10px]">
           {primaryTag ? (
-            <span className="rounded-[4px] bg-smoke px-[9px] py-[4px] font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown">
+            <span className="text-trim rounded-[4px] bg-smoke px-[9px] py-[4px] font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown">
               {labelFor(primaryTag.name)}
             </span>
           ) : null}
           {secondaryTag ? (
-            <span className="font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-grey">
+            <span className="text-trim font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-grey">
               {labelFor(secondaryTag.name)}
             </span>
           ) : null}
         </div>
         <time
           dateTime={post.date}
-          className="font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-grey uppercase"
+          className="text-trim font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-grey uppercase"
         >
           {formatPostDate(post.date, locale)}
         </time>
       </div>
 
       <div className="flex items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-[8px]">
+        <div className="flex min-w-0 max-w-[545px] flex-col gap-[8px]">
           <h3 className="font-sans text-[24px] leading-[1.16] font-bold tracking-[-0.02em] text-ink sm:text-[28px] xl:text-[32px]">
             <Link href={href} className="transition-colors hover:text-peru">
               {post.title}

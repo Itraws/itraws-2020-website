@@ -52,14 +52,14 @@ describe('blog content loaders', () => {
     expect(getPostBySlug('does-not-exist')).toBeNull()
   })
 
-  test('derives archive categories from first tags', () => {
+  test('derives archive categories from first tags in the design order', () => {
     expect(getBlogCategories()).toEqual([
       'All',
-      'Blog post',
-      'News',
-      'Publication',
-      'Open source',
       'Podcast',
+      'Blog post',
+      'Publication',
+      'News',
+      'Open source',
     ])
   })
 
@@ -102,11 +102,30 @@ describe('blog content loaders', () => {
     expect(filterPosts({ search: 'zzzz-no-match' })).toHaveLength(0)
   })
 
+  test('searches tag names and slugs case-insensitively', () => {
+    expect(filterPosts({ search: 'engineering' }).map((post) => post.slug)).toEqual([
+      'open-source-at-itraws',
+      'designing-resilient-data-pipelines',
+    ])
+    expect(filterPosts({ search: 'culture' }).map((post) => post.slug)).toEqual([
+      'podcast-the-climb-to-the-summit',
+      'why-we-write-in-the-open',
+      'remote-work-from-the-mountain',
+    ])
+    expect(filterPosts({ search: 'product' }).map((post) => post.slug)).toEqual([
+      'introducing-victoria-analytica',
+      'golooka-discovery-for-local-commerce',
+    ])
+  })
+
   test('combines search and category filters', () => {
     expect(
       filterPosts({ search: 'open', category: 'Open source' }).map((post) => post.slug),
     ).toEqual(['open-source-at-itraws', 'why-we-write-in-the-open'])
     expect(filterPosts({ search: 'pipeline', category: 'News' })).toHaveLength(0)
+    expect(
+      filterPosts({ search: 'engineering', category: 'Open source' }).map((post) => post.slug),
+    ).toEqual(['open-source-at-itraws'])
   })
 
   test('paginates posts with a default of 6 per page', () => {

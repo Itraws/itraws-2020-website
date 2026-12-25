@@ -83,15 +83,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <PageContainer wide className="flex flex-col gap-[28px]">
             <Link
               href="/blog"
-              className="flex items-center gap-[11px] self-start font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink"
+              className="-my-2 flex items-center gap-[11px] self-start py-2 font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink"
             >
               <span aria-hidden="true" className="h-[2px] w-[22px] shrink-0 bg-tomato" />
-              {content.breadcrumb}
+              <span className="text-trim">{content.breadcrumb}</span>
             </Link>
 
             <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[872fr_720fr] lg:items-center lg:gap-[40px]">
               <div className="flex min-w-0 flex-col items-start gap-[19px] lg:pr-[6px]">
-                <p className="font-mono text-[12px] leading-[1.35] tracking-[0.05em] whitespace-pre text-saddle-brown uppercase">
+                <p className="text-trim font-mono text-[12px] leading-[1.35] tracking-[0.05em] whitespace-pre text-saddle-brown uppercase">
                   {categoryLine}
                 </p>
                 <h1 className="font-display text-[36px] leading-[1.05] tracking-[-0.02em] text-ink sm:text-[48px] xl:text-[64px] xl:leading-[64px]">
@@ -179,12 +179,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <div aria-hidden="true" className="h-px w-full bg-wheat" />
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="font-display text-[28px] leading-[1.05] tracking-[-0.02em] text-ink capitalize sm:text-[38px] xl:text-[48px]">
+            <h2 className="font-display text-[28px] leading-[1.05] tracking-[-0.02em] text-ink capitalize sm:text-[38px] xl:text-[48px] xl:leading-[53px]">
               {content.relatedHeading}
             </h2>
             <Link
               href="/blog"
-              className="self-start font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink sm:self-auto"
+              className="-my-2 text-trim self-start py-2 font-mono text-[12px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase transition-colors hover:text-ink sm:self-auto"
             >
               {content.viewAllLabel}
             </Link>

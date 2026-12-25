@@ -48,6 +48,22 @@ $ bun run start
 
 Pages are rendered statically for English (`/`) and French (`/fr/...`). Only the newsletter endpoint (`/api/subscribe`) is dynamic.
 
+## Routes
+
+| Route                         | Description                                                   |
+| ----------------------------- | ------------------------------------------------------------- |
+| `/`                           | Home: hero, mission, Victoria Analytica, latest journal posts |
+| `/about`                      | About: mission, how we build, our work                        |
+| `/products`                   | Victoria Analytica project page (`#overview` anchor)          |
+| `/blog`                       | Journal archive: featured story, category chips, search       |
+| `/blog/<slug>`                | Article page for each of the 8 posts in `content/blog/*.md`   |
+| `/privacy`                    | Privacy policy (`prose-journal prose-legal`)                  |
+| `/fr/...`                     | French equivalents of every route above                       |
+| `/design-system`              | Noindex design-system showcase (excluded from sitemap)        |
+| `/sitemap.xml`, `/robots.txt` | Generated metadata routes                                     |
+| `/api/subscribe`              | POST newsletter endpoint (Resend integration)                 |
+| unknown paths                 | Localized 404 page (`app/[locale]/not-found.tsx`)             |
+
 ## Page designs
 
 The marketing pages implement the Phase 3 Figma frames, adapted responsively (no mobile/tablet frames exist, so 390px and 768px layouts follow the desktop hierarchy):
@@ -64,6 +80,7 @@ The marketing pages implement the Phase 3 Figma frames, adapted responsively (no
 ## Design system
 
 - **Tokens**: ITRAWS brand colors, type scale, radii, and shadcn/ui semantic variables live in `app/globals.css` (`@theme` blocks mapped to CSS variables). Brand palette metadata for the showcase lives in `lib/design-tokens.ts`.
+- **Text-box trimming**: the Figma frames use `text-box-trim: trim-both` / `text-box-edge: cap alphabetic` on labels, 16px body copy, article paragraphs and list items. `@utility text-trim`, the `type-label`/`type-body` overrides, and `.prose-journal` reproduce that so section geometry and typography align with the 1920px references. Display headings keep the guide's `leading-[0.95]` scale. `prefers-reduced-motion` disables smooth scrolling.
 - **Fonts**: Rufina, Sintony, and Fragment Mono are loaded through `next/font/google` in `app/fonts.ts` with `display: 'swap'` and the latin subset, then mapped to the `--font-display`, `--font-sans`, and `--font-mono` theme tokens in `app/globals.css`.
 - **shadcn/ui**: `components.json` configures Tailwind v4 CSS variables and `lib/utils.ts` exposes `cn`. Primitives live in `components/ui` with Button and Badge variants mapped to the brand guide.
 - **craft-ds**: `craft-ds/ds.css` is imported after Tailwind and its typography is overridden to the ITRAWS scale. Layout primitives (`Nav`, `Main`, `Section`, `Container`) and `Prose` are wired into the App Router shell and Markdown renderer.
@@ -72,9 +89,7 @@ The marketing pages implement the Phase 3 Figma frames, adapted responsively (no
 
 ## Deployment (Vercel)
 
-Push the repository to GitHub and import it in Vercel. Vercel detects Next.js automatically (`bun run build`).
-
-The `/api/subscribe` endpoint accepts newsletter signups and emails submissions through Resend. Configure these environment variables in the Vercel project:
+The repository is imported in Vercel, which detects Next.js automatically (`bun run build`, Bun 1.4.5; `vercel.json` pins the framework). Every branch/PR gets a Vercel preview deployment; production uses the project's configured domain and settings. The `/api/subscribe` endpoint accepts newsletter signups and emails submissions through Resend. Configure these environment variables in the Vercel project (Preview and Production):
 
 | Variable          | Example                          | Purpose                                                        |
 | ----------------- | -------------------------------- | -------------------------------------------------------------- |
@@ -82,4 +97,6 @@ The `/api/subscribe` endpoint accepts newsletter signups and emails submissions 
 | `NEWSLETTER_TO`   | `hello@itraws.com`               | Destination inbox                                              |
 | `NEWSLETTER_FROM` | `Itraws <newsletter@itraws.com>` | Verified sender (defaults to `Itraws <onboarding@resend.dev>`) |
 
-Until `RESEND_API_KEY` and `NEWSLETTER_TO` are set the endpoint responds `503` (`Newsletter signup is not configured`). The endpoint also supports a `website` honeypot field and basic in-memory per-IP rate limiting (5 requests per minute).
+Until `RESEND_API_KEY` and `NEWSLETTER_TO` are set the endpoint responds `503` (`Newsletter signup is not configured`), so the site degrades gracefully with no provider call. The endpoint validates JSON/name/email with `400`, uses a `website` honeypot field (silent `200` without sending), applies basic in-memory per-IP rate limiting (5 requests per minute, `429` + `Retry-After`), and returns a generic `502` without leaking Resend error details. `NEWSLETTER_FROM` defaults to `Itraws <onboarding@resend.dev>`.
+
+The redesigned page frames in Figma do not include a public newsletter form, so the current marketing pages do not render one; the API and the design-system `SubscribeInput` pattern remain available for future use.

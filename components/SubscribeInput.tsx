@@ -42,7 +42,7 @@ export default function SubscribeInput({
         type="email"
         autoComplete="email"
         placeholder={placeholder}
-        className="h-auto flex-1 rounded-none border-0 bg-transparent px-0 py-0 placeholder:text-tan focus-visible:ring-0"
+        className="h-full flex-1 rounded-none border-0 bg-transparent px-0 py-0 placeholder:text-tan focus-visible:ring-0"
       />
       <Button type="button" variant="emphasis" className="shrink-0">
         {buttonLabel}

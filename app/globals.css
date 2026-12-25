@@ -239,6 +239,18 @@
   }
 }
 
+/* Match the Figma text-box trimming used on labels, body copy and article text. */
+@utility text-trim {
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+/* craft-ds `type-body` is 16px Sintony; Figma trims its leading box. */
+.type-body {
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
 /* craft-ds type roles inherit the guide's typefaces. */
 .type-h1,
 .type-h1-sm,
@@ -359,6 +371,8 @@
   letter-spacing: var(--text-label--letter-spacing);
   font-weight: var(--text-label--font-weight);
   text-transform: uppercase;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
 }
 
 @utility type-data {
@@ -381,11 +395,15 @@
 }
 
 .ds-prose.prose-journal > :not([hidden]) ~ :not([hidden]) {
-  margin-block-start: 1.2rem;
+  margin-block-start: 1.1875rem;
 }
 
 .ds-prose.prose-journal > :not([hidden]) ~ :is(h1, h2, h3, h4):not([hidden]) {
   margin-block-start: 2.375rem;
+}
+
+.ds-prose.prose-journal > :not([hidden]):is(h1, h2, h3, h4) ~ :not([hidden]):is(p) {
+  margin-block-start: 1rem;
 }
 
 .ds-prose.prose-journal p,
@@ -394,6 +412,8 @@
   line-height: 1.6;
   letter-spacing: -0.004em;
   color: var(--brand-black);
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
 }
 
 .ds-prose.prose-journal h1,
@@ -436,7 +456,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding-block: 0;
+  padding-block: 3px 1px;
 }
 
 .ds-prose.prose-journal ul > li::before {
@@ -483,4 +503,21 @@
   margin-block: 2.5rem;
   border: 0;
   border-block-start: 1px solid var(--brand-wheat);
+}
+
+/* Privacy policy section headings keep the compact sans style of the legal copy. */
+.ds-prose.prose-legal h2 {
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  text-transform: none;
+  color: var(--brand-black);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

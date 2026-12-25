@@ -74,6 +74,19 @@ describe('localized page content', () => {
     expect(labels.All).not.toBe('All')
   })
 
+  test('privacy markdown uses level-2 section headings without skipping levels', () => {
+    for (const locale of ['en', 'fr'] as const) {
+      const levels = [...privacyContent[locale].markdown.matchAll(/^(#{1,6}) /gm)].map(
+        (match) => match[1]!.length,
+      )
+      expect(levels.length).toBeGreaterThan(0)
+      expect(levels[0]).toBe(2)
+      for (let index = 1; index < levels.length; index += 1) {
+        expect(levels[index]! - levels[index - 1]!).toBeLessThanOrEqual(1)
+      }
+    }
+  })
+
   test('French category labels cover every tag on every post', () => {
     const labels = blogPageContent.fr.categoryLabels
     const tags = new Set(getAllPosts().flatMap((post) => post.tags.map((tag) => tag.name)))

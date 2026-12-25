@@ -41,7 +41,7 @@ export default function BlogArchive({
           </h2>
           <p
             aria-live="polite"
-            className="font-mono text-[16px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase"
+            className="text-trim font-mono text-[16px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase"
           >
             {countLabel}
           </p>
@@ -94,7 +94,7 @@ export default function BlogArchive({
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder={labels.searchPlaceholder}
-              className="type-body w-full min-w-0 bg-transparent text-ink outline-none placeholder:text-grey/70"
+              className="type-body h-full w-full min-w-0 bg-transparent text-ink outline-none placeholder:text-grey/70"
             />
           </div>
         </div>
