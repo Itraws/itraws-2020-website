@@ -1,41 +1,22 @@
 import type { MetadataRoute } from 'next'
-import { LOCALES } from '@/lib/locale'
-import { getAllPosts } from '@/lib/posts'
-import { SITE_URL, localizedPath } from '@/lib/seo'
+import { buildSitemapEntries } from '@/lib/sitemap'
+import { getCaller } from '@/trpc/server'
 
-const STATIC_PATHS = ['/', '/about', '/privacy', '/products', '/blog'] as const
+export const dynamic = 'force-dynamic'
 
-function urlFor(path: string): string {
-  return new URL(path, SITE_URL).toString()
-}
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const caller = await getCaller()
+  const [en, fr] = await Promise.all([
+    caller.content.getPosts({ locale: 'en' }),
+    caller.content.getPosts({ locale: 'fr' }),
+  ])
 
-export function buildSitemap(): MetadataRoute.Sitemap {
-  const entries: MetadataRoute.Sitemap = []
-
-  for (const path of STATIC_PATHS) {
-    for (const locale of LOCALES) {
-      entries.push({
-        url: urlFor(localizedPath(locale, path)),
-        changeFrequency: 'monthly',
-        priority: path === '/' ? 1 : 0.8,
-      })
+  const posts = new Map<string, { slug: string; date: string }>()
+  for (const post of [...en.posts, ...fr.posts]) {
+    if (!posts.has(post.slug)) {
+      posts.set(post.slug, { slug: post.slug, date: post.date })
     }
   }
 
-  for (const post of getAllPosts()) {
-    for (const locale of LOCALES) {
-      entries.push({
-        url: urlFor(localizedPath(locale, `/blog/${post.slug}`)),
-        lastModified: post.date,
-        changeFrequency: 'yearly',
-        priority: 0.6,
-      })
-    }
-  }
-
-  return entries
-}
-
-export default function sitemap(): MetadataRoute.Sitemap {
-  return buildSitemap()
+  return buildSitemapEntries([...posts.values()])
 }

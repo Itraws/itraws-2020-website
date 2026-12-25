@@ -106,7 +106,13 @@ export default function BlogArchive({
         ) : (
           <div className="grid gap-6 md:grid-cols-2">
             {filtered.map((post) => (
-              <PostCard key={post.slug} post={post} locale={locale} />
+              <PostCard
+                key={post.slug}
+                post={post}
+                locale={locale}
+                categoryLabels={categoryLabels}
+                readPostLabel={labels.readPostLabel}
+              />
             ))}
           </div>
         )}

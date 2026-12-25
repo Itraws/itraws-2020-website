@@ -6,9 +6,11 @@ import PhotoPanel from '@/components/PhotoPanel'
 import AfricaMapPanel from '@/components/AfricaMapPanel'
 import SectionKicker from '@/components/SectionKicker'
 import { Button } from '@/components/ui/button'
-import { aboutContent } from '@/content/pages/about'
+import { getCaller } from '@/trpc/server'
 import { resolveLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
+
+export const dynamic = 'force-dynamic'
 
 interface AboutPageProps {
   params: Promise<{ locale: string }>
@@ -17,10 +19,15 @@ interface AboutPageProps {
 export async function generateMetadata({ params }: AboutPageProps): Promise<Metadata> {
   const { locale: rawLocale } = await params
   const locale = resolveLocale(rawLocale)
-  const content = aboutContent[locale]
+  const caller = await getCaller()
+  const [settings, content] = await Promise.all([
+    caller.content.getSiteSettings({ locale }),
+    caller.content.getAbout({ locale }),
+  ])
 
   return buildPageMetadata({
     locale,
+    site: settings.meta,
     title: content.metaTitle,
     description: content.metaDescription,
     path: '/about',
@@ -32,7 +39,8 @@ export default async function AboutPage({ params }: AboutPageProps) {
   const locale = resolveLocale(rawLocale)
   setRequestLocale(locale)
 
-  const content = aboutContent[locale]
+  const caller = await getCaller()
+  const content = await caller.content.getAbout({ locale })
 
   return (
     <>

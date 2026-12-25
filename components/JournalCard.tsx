@@ -1,19 +1,24 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
-import { blogPageContent } from '@/content/pages/blog'
 import { formatPostDate } from '@/lib/format'
-import type { BlogPostSummary, Locale } from '@/content/types'
+import type { BlogPageContent, BlogPostSummary, Locale } from '@/content/types'
 
 interface JournalCardProps {
   post: BlogPostSummary
   locale: Locale
+  categoryLabels: BlogPageContent['categoryLabels']
+  readPostLabel: string
 }
 
-export default function JournalCard({ post, locale }: JournalCardProps) {
-  const labels = blogPageContent[locale]
+export default function JournalCard({
+  post,
+  locale,
+  categoryLabels,
+  readPostLabel,
+}: JournalCardProps) {
   const href = `/blog/${post.slug}`
   const category = post.tags[1]?.name ?? post.tags[0]?.name ?? ''
-  const categoryLabel = labels.categoryLabels[category] ?? category
+  const categoryLabel = categoryLabels[category] ?? category
 
   return (
     <article className="flex h-full min-h-[280px] flex-col items-start justify-between gap-6 rounded-journal border border-wheat bg-white px-[28px] py-[26px]">
@@ -35,7 +40,7 @@ export default function JournalCard({ post, locale }: JournalCardProps) {
         </time>
         <Link
           href={href}
-          aria-label={`${labels.archive.readPostLabel}: ${post.title}`}
+          aria-label={`${readPostLabel}: ${post.title}`}
           className="flex size-[36px] items-center justify-center rounded-[18px] bg-smoke text-ink transition-colors hover:bg-wheat"
         >
           <ArrowUpRight aria-hidden="true" className="size-4" />

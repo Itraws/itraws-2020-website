@@ -11,17 +11,33 @@ export function matchesPost(post: BlogPostSummary, filters: PostFilters = {}): b
     post.title.toLowerCase().includes(search) ||
     post.excerpt.toLowerCase().includes(search) ||
     post.tags.some((tag) => {
-      const label = filters.tagLabels?.[tag.name]
+      const canonicalName = tag.canonicalName ?? ''
+      const nameLabel = filters.tagLabels?.[tag.name]
+      const canonicalLabel = canonicalName ? filters.tagLabels?.[canonicalName] : undefined
       return (
         tag.name.toLowerCase().includes(search) ||
         tag.slug.toLowerCase().includes(search) ||
-        (label !== undefined && label.toLowerCase().includes(search))
+        canonicalName.toLowerCase().includes(search) ||
+        (nameLabel !== undefined && nameLabel.toLowerCase().includes(search)) ||
+        (canonicalLabel !== undefined && canonicalLabel.toLowerCase().includes(search))
       )
     })
 
-  const firstTag = (post.tags[0]?.name ?? '').toLowerCase()
+  const firstTag = post.tags[0]
+  const firstCategoryLabels = firstTag
+    ? [
+        firstTag.name,
+        firstTag.canonicalName,
+        filters.tagLabels?.[firstTag.name],
+        firstTag.canonicalName ? filters.tagLabels?.[firstTag.canonicalName] : undefined,
+      ]
+        .filter((value): value is string => Boolean(value))
+        .map((value) => value.toLowerCase())
+    : []
   const matchesCategory =
-    category.length === 0 || category === ALL_CATEGORY.toLowerCase() || firstTag === category
+    category.length === 0 ||
+    category === ALL_CATEGORY.toLowerCase() ||
+    firstCategoryLabels.includes(category)
 
   return matchesSearch && matchesCategory
 }

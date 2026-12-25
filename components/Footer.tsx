@@ -1,11 +1,14 @@
 import { Link } from '@/i18n/navigation'
 import BrandLogo from '@/components/BrandLogo'
 import PageContainer from '@/components/PageContainer'
-import { footerContent } from '@/content/site'
-import type { Locale } from '@/content/types'
+import type { SiteFooterContent } from '@/content/types'
 
-export default function Footer({ locale }: { locale: Locale }) {
-  const content = footerContent[locale]
+interface FooterProps {
+  footer: SiteFooterContent
+}
+
+export default function Footer({ footer }: FooterProps) {
+  const content = footer
 
   return (
     <footer className="bg-ink text-white">

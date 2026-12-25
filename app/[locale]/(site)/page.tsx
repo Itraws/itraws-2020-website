@@ -8,10 +8,11 @@ import ProductLogo from '@/components/ProductLogo'
 import SectionKicker from '@/components/SectionKicker'
 import JournalCard from '@/components/JournalCard'
 import { Button } from '@/components/ui/button'
-import { homeContent } from '@/content/pages/home'
-import { getLatestPosts } from '@/lib/posts'
+import { getCaller } from '@/trpc/server'
 import { resolveLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
+
+export const dynamic = 'force-dynamic'
 
 interface HomePageProps {
   params: Promise<{ locale: string }>
@@ -20,10 +21,15 @@ interface HomePageProps {
 export async function generateMetadata({ params }: HomePageProps): Promise<Metadata> {
   const { locale: rawLocale } = await params
   const locale = resolveLocale(rawLocale)
-  const content = homeContent[locale]
+  const caller = await getCaller()
+  const [settings, content] = await Promise.all([
+    caller.content.getSiteSettings({ locale }),
+    caller.content.getHome({ locale }),
+  ])
 
   return buildPageMetadata({
     locale,
+    site: settings.meta,
     title: content.metaTitle,
     description: content.metaDescription,
     path: '/',
@@ -35,8 +41,13 @@ export default async function HomePage({ params }: HomePageProps) {
   const locale = resolveLocale(rawLocale)
   setRequestLocale(locale)
 
-  const content = homeContent[locale]
-  const latestPosts = getLatestPosts(3)
+  const caller = await getCaller()
+  const [content, postsContent, blogContent] = await Promise.all([
+    caller.content.getHome({ locale }),
+    caller.content.getPosts({ locale }),
+    caller.content.getBlogPage({ locale }),
+  ])
+  const latestPosts = postsContent.posts.slice(0, 3)
 
   return (
     <>
@@ -151,7 +162,13 @@ export default async function HomePage({ params }: HomePageProps) {
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {latestPosts.map((post) => (
-              <JournalCard key={post.slug} post={post} locale={locale} />
+              <JournalCard
+                key={post.slug}
+                post={post}
+                locale={locale}
+                categoryLabels={blogContent.categoryLabels}
+                readPostLabel={blogContent.archive.readPostLabel}
+              />
             ))}
           </div>
         </PageContainer>

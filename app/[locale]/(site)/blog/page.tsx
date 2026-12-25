@@ -5,11 +5,12 @@ import PageContainer from '@/components/PageContainer'
 import EditorialIllustration from '@/components/EditorialIllustration'
 import BlogArchive from '@/components/BlogArchive'
 import { Button } from '@/components/ui/button'
-import { blogPageContent, blogPostPageContent } from '@/content/pages/blog'
 import { formatPostDate } from '@/lib/format'
-import { getAllPosts, getBlogCategories, getFeaturedPost } from '@/lib/posts'
 import { resolveLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
+import { HydrateClient, getCaller, prefetch, trpc } from '@/trpc/server'
+
+export const dynamic = 'force-dynamic'
 
 interface BlogPageProps {
   params: Promise<{ locale: string }>
@@ -18,10 +19,15 @@ interface BlogPageProps {
 export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
   const { locale: rawLocale } = await params
   const locale = resolveLocale(rawLocale)
-  const content = blogPageContent[locale]
+  const caller = await getCaller()
+  const [settings, content] = await Promise.all([
+    caller.content.getSiteSettings({ locale }),
+    caller.content.getBlogPage({ locale }),
+  ])
 
   return buildPageMetadata({
     locale,
+    site: settings.meta,
     title: content.metaTitle,
     description: content.metaDescription,
     path: '/blog',
@@ -33,15 +39,26 @@ export default async function BlogPage({ params }: BlogPageProps) {
   const locale = resolveLocale(rawLocale)
   setRequestLocale(locale)
 
-  const posts = getAllPosts()
-  const featured = getFeaturedPost()
-  const categories = getBlogCategories()
-  const content = blogPageContent[locale]
-  const postContent = blogPostPageContent[locale]
+  void Promise.all([
+    prefetch(trpc.content.getPosts.queryOptions({ locale })),
+    prefetch(trpc.content.getFeaturedPost.queryOptions({ locale })),
+    prefetch(trpc.content.getBlogPage.queryOptions({ locale })),
+    prefetch(trpc.content.getBlogPostPage.queryOptions({ locale })),
+  ]).catch(() => {})
+
+  const caller = await getCaller()
+  const [postsContent, featured, content, postContent] = await Promise.all([
+    caller.content.getPosts({ locale }),
+    caller.content.getFeaturedPost({ locale }),
+    caller.content.getBlogPage({ locale }),
+    caller.content.getBlogPostPage({ locale }),
+  ])
+  const posts = postsContent.posts
+  const categories = postsContent.categories
   const featuredHref = featured ? `/blog/${featured.slug}` : '/blog'
 
   return (
-    <>
+    <HydrateClient>
       <section className="bg-smoke pt-10 pb-11 lg:pt-[52px] lg:pb-[44px]">
         <PageContainer className="flex flex-col gap-[9px]">
           <p className="flex items-center gap-[11px] font-mono text-[16px] leading-[1.35] tracking-[0.05em] text-saddle-brown uppercase">
@@ -100,6 +117,6 @@ export default async function BlogPage({ params }: BlogPageProps) {
         labels={content.archive}
         categoryLabels={content.categoryLabels}
       />
-    </>
+    </HydrateClient>
   )
 }

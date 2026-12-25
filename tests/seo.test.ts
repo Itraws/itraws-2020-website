@@ -1,0 +1,111 @@
+import { describe, expect, test } from 'bun:test'
+import type { SiteMetaSettings } from '../content/types'
+import {
+  SITE_URL,
+  absoluteLocalizedUrl,
+  absoluteUrl,
+  buildPageMetadata,
+  localizedPath,
+} from '../lib/seo'
+
+const site: SiteMetaSettings = {
+  title: 'Itraws',
+  slogan: 'Software and business tools for Africa.',
+  description: 'Itraws develops and markets software and business tools that help Africa succeed.',
+  keywords: 'software, data, business tools, Africa',
+  author: 'Itraws',
+  metaImage: 'https://strapi.example.test/uploads/og-image.png',
+  metaImageWidth: 2039,
+  metaImageHeight: 1115,
+}
+
+describe('URL helpers', () => {
+  test('localizedPath prefixes non-default locales only', () => {
+    expect(localizedPath('en', '/about')).toBe('/about')
+    expect(localizedPath('fr', '/about')).toBe('/fr/about')
+    expect(localizedPath('fr', '/')).toBe('/fr')
+  })
+
+  test('absoluteUrl keeps absolute URLs unchanged and resolves relative paths', () => {
+    expect(absoluteUrl(site.metaImage)).toBe(site.metaImage)
+    expect(absoluteUrl('/images/og-image.png')).toBe(`${SITE_URL}/images/og-image.png`)
+    expect(absoluteLocalizedUrl('fr', '/blog')).toBe(`${SITE_URL}/fr/blog`)
+  })
+})
+
+describe('buildPageMetadata', () => {
+  test('uses Strapi-backed site metadata and keeps remote metaImage URLs absolute', () => {
+    const metadata = buildPageMetadata({
+      locale: 'en',
+      site,
+      title: 'Home',
+      description: 'Home description',
+      path: '/',
+    })
+
+    expect(metadata.title).toEqual({ absolute: 'Home' })
+    expect(metadata.description).toBe('Home description')
+    expect(metadata.keywords).toBe(site.keywords)
+    expect(metadata.authors).toEqual([{ name: 'Itraws' }])
+    expect(metadata.alternates).toEqual({
+      canonical: `${SITE_URL}/`,
+      languages: {
+        en: `${SITE_URL}/`,
+        fr: `${SITE_URL}/fr`,
+      },
+    })
+    expect(metadata.openGraph?.images).toEqual([
+      {
+        url: site.metaImage,
+        width: 2039,
+        height: 1115,
+        alt: 'Itraws',
+      },
+    ])
+    expect(metadata.twitter).toMatchObject({
+      card: 'summary_large_image',
+      title: 'Home',
+      description: 'Home description',
+      images: [site.metaImage],
+    })
+  })
+
+  test('builds article metadata with canonical FR URL, authors, tags and published time', () => {
+    const metadata = buildPageMetadata({
+      locale: 'fr',
+      site,
+      title: 'Article title - Itraws',
+      description: 'Article excerpt',
+      path: '/blog/sample-post',
+      type: 'article',
+      publishedTime: '2020-06-18',
+      authors: ['Carlo Moleka Sambea'],
+      tags: ['Blog post', 'News'],
+    })
+
+    expect(metadata.alternates?.canonical).toBe(`${SITE_URL}/fr/blog/sample-post`)
+    expect(metadata.alternates?.languages).toEqual({
+      en: `${SITE_URL}/blog/sample-post`,
+      fr: `${SITE_URL}/fr/blog/sample-post`,
+    })
+    expect(metadata.openGraph).toEqual({
+      type: 'article',
+      siteName: 'Itraws',
+      title: 'Article title - Itraws',
+      description: 'Article excerpt',
+      url: `${SITE_URL}/fr/blog/sample-post`,
+      locale: 'fr_FR',
+      images: [
+        {
+          url: site.metaImage,
+          width: 2039,
+          height: 1115,
+          alt: 'Itraws',
+        },
+      ],
+      publishedTime: '2020-06-18',
+      authors: ['Carlo Moleka Sambea'],
+      tags: ['Blog post', 'News'],
+    })
+  })
+})
