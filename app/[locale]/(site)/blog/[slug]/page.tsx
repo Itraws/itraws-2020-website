@@ -10,6 +10,7 @@ import type { Locale } from '@/content/types'
 import { authorInitials, formatPostDate } from '@/lib/format'
 import { lookupOwn } from '@/lib/lookup'
 import { LOCALES, resolveLocale } from '@/lib/locale'
+import { getPreviewState } from '@/lib/preview-server'
 import { absoluteLocalizedUrl, buildPageMetadata } from '@/lib/seo'
 import { buildShareLinks } from '@/lib/share'
 import { getCaller } from '@/trpc/server'
@@ -22,16 +23,20 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const { locale: rawLocale, slug } = await params
   const locale = resolveLocale(rawLocale)
   const caller = await getCaller()
+  const preview = await getPreviewState()
+  const previewToken = preview.previewToken
+  const noindex = preview.isPreview || preview.expired
   const [articlePage, settings, alternates] = await Promise.all([
-    caller.content.getArticleBySlug({ locale, slug }),
-    caller.content.getSiteSettings({ locale }),
-    caller.content.getArticleAlternates({ locale, slug }),
+    caller.content.getArticleBySlug({ locale, slug, previewToken }),
+    caller.content.getSiteSettings({ locale, previewToken }),
+    caller.content.getArticleAlternates({ locale, slug, previewToken }),
   ])
   const post = articlePage?.article
 
   if (!post) {
     return {
       title: `Page not found - ${settings.meta.title}`,
+      ...(noindex ? { robots: { index: false, follow: false } } : {}),
     }
   }
 
@@ -52,6 +57,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     authors: post.authors.map((author) => author.name),
     tags: post.tags.map((tag) => tag.name),
     alternatePaths,
+    noindex,
   })
 }
 
@@ -61,10 +67,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   setRequestLocale(locale)
 
   const caller = await getCaller()
+  const preview = await getPreviewState()
+  const previewToken = preview.previewToken
   const [articlePage, content, blogLabels] = await Promise.all([
-    caller.content.getArticleBySlug({ locale, slug }),
-    caller.content.getBlogPostPage({ locale }),
-    caller.content.getBlogPage({ locale }),
+    caller.content.getArticleBySlug({ locale, slug, previewToken }),
+    caller.content.getBlogPostPage({ locale, previewToken }),
+    caller.content.getBlogPage({ locale, previewToken }),
   ])
   if (!articlePage) notFound()
 

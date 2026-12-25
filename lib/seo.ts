@@ -72,6 +72,7 @@ interface PageMetadataOptions {
   authors?: string[]
   tags?: string[]
   alternatePaths?: Partial<Record<Locale, string>>
+  noindex?: boolean
 }
 
 export function buildPageMetadata({
@@ -85,6 +86,7 @@ export function buildPageMetadata({
   authors,
   tags,
   alternatePaths,
+  noindex = false,
 }: PageMetadataOptions): Metadata {
   const canonical = absoluteLocalizedUrl(locale, path)
   const languagePaths: Partial<Record<Locale, string>> = alternatePaths
@@ -139,6 +141,6 @@ export function buildPageMetadata({
       description,
       ...(image ? { images: [image.url] } : {}),
     },
-    robots: { index: true, follow: true },
+    robots: { index: !noindex, follow: !noindex },
   }
 }
