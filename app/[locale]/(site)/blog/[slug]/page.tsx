@@ -14,8 +14,6 @@ import { absoluteLocalizedUrl, buildPageMetadata } from '@/lib/seo'
 import { buildShareLinks } from '@/lib/share'
 import { getCaller } from '@/trpc/server'
 
-export const dynamic = 'force-dynamic'
-
 interface BlogPostPageProps {
   params: Promise<{ locale: string; slug: string }>
 }

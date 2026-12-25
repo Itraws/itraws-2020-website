@@ -12,8 +12,6 @@ import { getCaller } from '@/trpc/server'
 import { resolveLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
 
-export const dynamic = 'force-dynamic'
-
 interface HomePageProps {
   params: Promise<{ locale: string }>
 }

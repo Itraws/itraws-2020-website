@@ -11,8 +11,6 @@ import { buildPageMetadata } from '@/lib/seo'
 import { getFeaturedPost } from '@/lib/strapi/articles'
 import { getCaller } from '@/trpc/server'
 
-export const dynamic = 'force-dynamic'
-
 interface BlogPageProps {
   params: Promise<{ locale: string }>
 }

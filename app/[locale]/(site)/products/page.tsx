@@ -11,8 +11,6 @@ import { resolveLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
-export const dynamic = 'force-dynamic'
-
 interface ProductsPageProps {
   params: Promise<{ locale: string }>
 }

@@ -11,8 +11,6 @@ import { DEFAULT_LOCALE, isLocale } from '@/lib/locale'
 import { SITE_URL, buildOgImage, buildSiteJsonLd } from '@/lib/seo'
 import { getCaller } from '@/trpc/server'
 
-export const dynamic = 'force-dynamic'
-
 export async function generateMetadata({
   params,
 }: {
