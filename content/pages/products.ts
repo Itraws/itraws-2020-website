@@ -13,10 +13,15 @@ export const productsContent: Localized<ProductsContent> = {
         anchor: 'overview',
         hero: {
           category: 'PRODUCT / BUSINESS ANALYTICS',
-          title: 'Victoria Analytica',
           description:
             'An analytics platform that brings data from everyday business tools together and helps teams turn it into clear answers.',
           action: { label: 'EXPLORE THE PROJECT →', href: '#overview' },
+          logo: {
+            src: '/images/products/victoria-analytica-logo.png',
+            alt: 'Victoria Analytica',
+            width: 820,
+            height: 400,
+          },
           image: {
             src: '/images/shared/port-infrastructure.jpg',
             alt: 'Port cranes standing over a busy harbour at dusk',
@@ -62,11 +67,15 @@ export const productsContent: Localized<ProductsContent> = {
         anchor: 'golooka',
         hero: {
           category: 'PRODUCT / HIRING ACROSS AFRICA',
-          title: 'GoLooka',
           description:
             'Built for Africa. Connected to opportunity. GoLooka connects ambitious job seekers with employers across Africa — search thousands of jobs, apply in minutes, and communicate directly with recruiters.',
           action: { label: 'VISIT GOLOOKA →', href: 'https://www.golooka.com/' },
-          logo: { src: '/images/products/golooka-logo.svg', alt: 'GoLooka' },
+          logo: {
+            src: '/images/products/golooka-logo.svg',
+            alt: 'GoLooka',
+            width: 200,
+            height: 48.052,
+          },
           imagePosition: 'top',
           image: {
             src: '/images/products/golooka-hero-screenshot.png',
@@ -123,10 +132,15 @@ export const productsContent: Localized<ProductsContent> = {
         anchor: 'overview',
         hero: {
           category: 'PRODUIT / ANALYSE MÉTIER',
-          title: 'Victoria Analytica',
           description:
             'Une plateforme d’analyse qui rassemble les données des outils métier du quotidien et aide les équipes à en tirer des réponses claires.',
           action: { label: 'EXPLORER LE PROJET →', href: '#overview' },
+          logo: {
+            src: '/images/products/victoria-analytica-logo.png',
+            alt: 'Victoria Analytica',
+            width: 820,
+            height: 400,
+          },
           image: {
             src: '/images/shared/port-infrastructure.jpg',
             alt: 'Grues portuaires au-dessus d’un port animé au crépuscule',
@@ -172,11 +186,15 @@ export const productsContent: Localized<ProductsContent> = {
         anchor: 'golooka',
         hero: {
           category: 'PRODUIT / RECRUTEMENT EN AFRIQUE',
-          title: 'GoLooka',
           description:
             'Pensé pour l’Afrique. Ouvert aux opportunités. GoLooka relie les chercheurs d’emploi ambitieux aux employeurs partout en Afrique — parcourez des milliers d’offres d’emploi, postulez en quelques minutes et échangez directement avec les recruteurs.',
           action: { label: 'VOIR GOLOOKA →', href: 'https://www.golooka.com/' },
-          logo: { src: '/images/products/golooka-logo.svg', alt: 'GoLooka' },
+          logo: {
+            src: '/images/products/golooka-logo.svg',
+            alt: 'GoLooka',
+            width: 200,
+            height: 48.052,
+          },
           imagePosition: 'top',
           image: {
             src: '/images/products/golooka-hero-screenshot.png',

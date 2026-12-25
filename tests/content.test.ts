@@ -98,13 +98,30 @@ describe('localized page content', () => {
   })
 })
 
+describe('site navigation', () => {
+  test('labels the products page as Products & Services in both locales', () => {
+    expect(navigation.en.main).toContainEqual({
+      label: 'Products & Services',
+      href: '/products',
+    })
+    expect(navigation.fr.main).toContainEqual({
+      label: 'Produits et services',
+      href: '/products',
+    })
+  })
+})
+
 describe('products page content', () => {
   test('presents both Itraws products with distinct anchors and destinations', () => {
     for (const locale of ['en', 'fr'] as const) {
       const { products } = productsContent[locale]
-      expect(products.map((product) => product.hero.title)).toEqual([
+      expect(products.map((product) => product.hero.logo.alt)).toEqual([
         'Victoria Analytica',
         'GoLooka',
+      ])
+      expect(products.map((product) => product.hero.logo.src)).toEqual([
+        '/images/products/victoria-analytica-logo.png',
+        '/images/products/golooka-logo.svg',
       ])
       expect(products.map((product) => product.anchor)).toEqual(['overview', 'golooka'])
       expect(new Set(products.map((product) => product.anchor)).size).toBe(products.length)
@@ -113,6 +130,11 @@ describe('products page content', () => {
       expect(victoria!.hero.action.href).toBe('#overview')
       expect(goLooka!.hero.action.href).toBe('https://www.golooka.com/')
       expect(goLooka!.journal.action.href).toBe('/blog/golooka-discovery-for-local-commerce')
+      for (const product of products) {
+        expect(product.hero.logo.width).toBeGreaterThan(0)
+        expect(product.hero.logo.height).toBeGreaterThan(0)
+        expect('title' in product.hero).toBe(false)
+      }
     }
   })
 
@@ -124,9 +146,39 @@ describe('products page content', () => {
     for (let index = 0; index < en.length; index += 1) {
       expect(shapeOf(fr[index])).toEqual(shapeOf(en[index]))
       expect(fr[index]!.anchor).toBe(en[index]!.anchor)
+      expect(fr[index]!.hero.logo).toEqual(en[index]!.hero.logo)
       expect(fr[index]!.hero.action.href).toBe(en[index]!.hero.action.href)
       expect(fr[index]!.journal.action.href).toBe(en[index]!.journal.action.href)
     }
+  })
+})
+
+describe('home featured product', () => {
+  test('features GoLooka with its light logo and links to its showcase', () => {
+    for (const locale of ['en', 'fr'] as const) {
+      const { product } = homeContent[locale]
+      expect(product.logo).toEqual({
+        src: '/images/products/golooka-logo-light.svg',
+        alt: 'GoLooka',
+        width: 200,
+        height: 48.052,
+      })
+      expect(product.action.href).toBe('/products#golooka')
+      expect(product.image).toMatchObject({
+        src: '/images/products/golooka-hero-screenshot.png',
+        width: 2736,
+        height: 1824,
+      })
+      expect(JSON.stringify(product)).not.toContain('Victoria Analytica')
+      expect(JSON.stringify(product)).not.toContain('port-infrastructure')
+    }
+
+    expect(homeContent.en.product.kicker).toBe('02 / FEATURED PRODUCT')
+    expect(homeContent.en.product.action.label).toBe('Meet GoLooka')
+    expect(homeContent.en.product.image.caption).toBe('JOBS / TALENT / OPPORTUNITY')
+    expect(homeContent.fr.product.kicker).toBe('02 / PRODUIT PHARE')
+    expect(homeContent.fr.product.action.label).toBe('Découvrir GoLooka')
+    expect(homeContent.fr.product.image.caption).toBe('EMPLOIS / TALENTS / OPPORTUNITÉ')
   })
 })
 

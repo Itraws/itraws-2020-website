@@ -33,14 +33,21 @@ export const homeContent: Localized<HomeContent> = {
     },
     product: {
       kicker: '02 / FEATURED PRODUCT',
-      name: 'Victoria Analytica',
+      logo: {
+        src: '/images/products/golooka-logo-light.svg',
+        alt: 'GoLooka',
+        width: 200,
+        height: 48.052,
+      },
       description:
-        'An analytics platform that brings data from everyday business tools together and helps teams turn it into clear answers.',
-      action: { label: 'Meet Victoria Analytica', href: '/products' },
+        'GoLooka connects ambitious job seekers with employers across Africa — search thousands of jobs, apply in minutes, and communicate directly with recruiters.',
+      action: { label: 'Meet GoLooka', href: '/products#golooka' },
       image: {
-        src: '/images/shared/port-infrastructure.jpg',
-        alt: 'Port cranes standing over a busy harbour at dusk',
-        caption: 'DATA / OPERATIONS / DECISIONS',
+        src: '/images/products/golooka-hero-screenshot.png',
+        alt: 'GoLooka job search interface showing job listings from cities across Africa',
+        caption: 'JOBS / TALENT / OPPORTUNITY',
+        width: 2736,
+        height: 1824,
       },
     },
     journal: {
@@ -82,14 +89,21 @@ export const homeContent: Localized<HomeContent> = {
     },
     product: {
       kicker: '02 / PRODUIT PHARE',
-      name: 'Victoria Analytica',
+      logo: {
+        src: '/images/products/golooka-logo-light.svg',
+        alt: 'GoLooka',
+        width: 200,
+        height: 48.052,
+      },
       description:
-        'Une plateforme d’analyse qui rassemble les données des outils métier du quotidien et aide les équipes à en tirer des réponses claires.',
-      action: { label: 'Découvrir Victoria Analytica', href: '/products' },
+        'GoLooka relie les chercheurs d’emploi ambitieux aux employeurs partout en Afrique — parcourez des milliers d’offres d’emploi, postulez en quelques minutes et échangez directement avec les recruteurs.',
+      action: { label: 'Découvrir GoLooka', href: '/products#golooka' },
       image: {
-        src: '/images/shared/port-infrastructure.jpg',
-        alt: 'Grues portuaires au-dessus d’un port animé au crépuscule',
-        caption: 'DONNÉES / OPÉRATIONS / DÉCISIONS',
+        src: '/images/products/golooka-hero-screenshot.png',
+        alt: 'Interface de recherche d’emploi GoLooka affichant des offres dans plusieurs villes d’Afrique',
+        caption: 'EMPLOIS / TALENTS / OPPORTUNITÉ',
+        width: 2736,
+        height: 1824,
       },
     },
     journal: {
