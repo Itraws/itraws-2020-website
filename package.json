@@ -14,7 +14,9 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "typecheck": "tsrs --noEmit",
-    "test": "bun test"
+    "test": "bun test",
+    "cms:sync": "bun scripts/strapi-sync-content-types.ts",
+    "cms:seed": "bun scripts/strapi-seed-content.ts"
   },
   "dependencies": {
     "@tailwindcss/postcss": "4.3.5",

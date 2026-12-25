@@ -48,6 +48,20 @@ $ bun run start
 
 Pages are rendered statically for English (`/`) and French (`/fr/...`). Only the newsletter endpoint (`/api/subscribe`) is dynamic.
 
+## Content CMS
+
+Content is being migrated to the hosted Strapi 5 CMS (`STRAPI_URL`). Phase 1 keeps the repo modules as the migration source and provides two idempotent scripts:
+
+```bash
+# create/update components and content types, remove unused starter types
+$ bun run cms:sync
+
+# upload media, then create/update/publish all localized content
+$ bun run cms:seed
+```
+
+Both scripts read `STRAPI_ADMIN_TOKEN` (Content-Type Builder + Content Manager) or fall back to the local admin token file; the token is never printed. `bun run cms:sync --check` reports schema drift without mutating Strapi. `bun scripts/strapi-seed-content.ts --skip-single-types` seeds media and articles only. Strapi's upload security denylist rejects SVG, so the GoLooka SVG logos are uploaded from pre-rendered transparent PNGs (`public/images/products/golooka-logo*.png`). `STRAPI_API_TOKEN` is the read-only Content API token for the site (Phase 2).
+
 ## Routes
 
 | Route                         | Description                                                     |
