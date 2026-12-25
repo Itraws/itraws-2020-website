@@ -108,4 +108,60 @@ describe('buildPageMetadata', () => {
       tags: ['Blog post', 'News'],
     })
   })
+
+  test('article alternates use each counterpart locale slug', () => {
+    const metadata = buildPageMetadata({
+      locale: 'fr',
+      site,
+      title: 'Article title - Itraws',
+      description: 'Article excerpt',
+      path: '/blog/article-fr',
+      type: 'article',
+      alternatePaths: { en: '/blog/article-en', fr: '/blog/article-fr' },
+    })
+
+    expect(metadata.alternates).toEqual({
+      canonical: `${SITE_URL}/fr/blog/article-fr`,
+      languages: {
+        en: `${SITE_URL}/blog/article-en`,
+        fr: `${SITE_URL}/fr/blog/article-fr`,
+      },
+    })
+  })
+
+  test('article alternates omit locales without a counterpart', () => {
+    const metadata = buildPageMetadata({
+      locale: 'fr',
+      site,
+      title: 'Article title - Itraws',
+      description: 'Article excerpt',
+      path: '/blog/article-fr',
+      type: 'article',
+      alternatePaths: { fr: '/blog/article-fr' },
+    })
+
+    expect(metadata.alternates).toEqual({
+      canonical: `${SITE_URL}/fr/blog/article-fr`,
+      languages: {
+        fr: `${SITE_URL}/fr/blog/article-fr`,
+      },
+    })
+  })
+
+  test('always includes the current locale path when alternatePaths is partial', () => {
+    const metadata = buildPageMetadata({
+      locale: 'en',
+      site,
+      title: 'Article title - Itraws',
+      description: 'Article excerpt',
+      path: '/blog/article-en',
+      type: 'article',
+      alternatePaths: { fr: '/blog/article-fr' },
+    })
+
+    expect(metadata.alternates?.languages).toEqual({
+      en: `${SITE_URL}/blog/article-en`,
+      fr: `${SITE_URL}/fr/blog/article-fr`,
+    })
+  })
 })

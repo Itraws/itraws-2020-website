@@ -230,6 +230,8 @@ export interface BlogAuthor {
 
 export interface BlogPostSummary {
   slug: string
+  documentId: string
+  locale: Locale
   title: string
   excerpt: string
   date: string

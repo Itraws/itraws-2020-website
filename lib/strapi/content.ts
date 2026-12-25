@@ -4,7 +4,6 @@ import type {
   BlogPageContent,
   BlogPost,
   BlogPostPageContent,
-  BlogPostSummary,
   HomeContent,
   Locale,
   PostsContent,
@@ -12,14 +11,9 @@ import type {
   ProductsContent,
   SiteSettingsContent,
 } from '@/content/types'
-import { getArticleBySlug, getArticles, getSingle } from './client'
-import {
-  getBlogCategories,
-  getFeaturedPost,
-  getRelatedPosts,
-  sortPosts,
-  toPostSummary,
-} from './articles'
+import { LOCALES } from '@/lib/locale'
+import { getArticleByDocumentId, getArticleBySlug, getArticles, getSingle } from './client'
+import { getBlogCategories, getRelatedPosts, sortPosts, toPostSummary } from './articles'
 import {
   mapAbout,
   mapArticle,
@@ -98,7 +92,7 @@ export async function fetchPrivacy(locale: Locale): Promise<PrivacyContent> {
 
 export async function fetchPosts(locale: Locale): Promise<BlogPost[]> {
   const raw = await getArticles({ locale })
-  return sortPosts(raw.map(mapArticle))
+  return sortPosts(raw.map((article) => mapArticle(article, locale)))
 }
 
 export async function fetchPostsContent(locale: Locale): Promise<PostsContent> {
@@ -109,11 +103,6 @@ export async function fetchPostsContent(locale: Locale): Promise<PostsContent> {
   }
 }
 
-export async function fetchFeaturedPost(locale: Locale): Promise<BlogPostSummary | null> {
-  const posts = (await fetchPosts(locale)).map(toPostSummary)
-  return getFeaturedPost(posts)
-}
-
 export async function fetchArticleBySlug(
   locale: Locale,
   slug: string,
@@ -121,9 +110,32 @@ export async function fetchArticleBySlug(
   const raw = await getArticleBySlug(slug, { locale })
   if (!raw) return null
 
-  const article = mapArticle(raw)
+  const article = mapArticle(raw, locale)
   const all = await fetchPosts(locale)
   const related = getRelatedPosts(all.map(toPostSummary), slug, 2)
 
   return { article, related }
+}
+
+export async function fetchArticleAlternates(
+  locale: Locale,
+  slug: string,
+): Promise<Partial<Record<Locale, string>>> {
+  const current = await getArticleBySlug(slug, { locale })
+  if (!current) return {}
+
+  const alternates: Partial<Record<Locale, string>> = { [locale]: current.slug ?? slug }
+  const documentId = current.documentId
+  if (!documentId) return alternates
+
+  const others = await Promise.all(
+    LOCALES.filter((code) => code !== locale).map(async (code) => {
+      const article = await getArticleByDocumentId(documentId, { locale: code })
+      return [code, article?.slug ?? null] as const
+    }),
+  )
+  for (const [code, alternateSlug] of others) {
+    if (alternateSlug) alternates[code] = alternateSlug
+  }
+  return alternates
 }

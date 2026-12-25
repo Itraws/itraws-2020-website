@@ -59,8 +59,15 @@ describe('content tRPC router contract', () => {
     expect(en.languageLabel).toBe('FRANÇAIS')
     expect(en.footer.privacyLink).toEqual({ label: 'Privacy policy ↗', href: '/privacy' })
     expect(en.socialLinks).toEqual([
-      { name: 'LinkedIn', url: 'https://linkedin.com/company/itraws', display: true },
-      { name: 'GitHub', url: 'https://github.com/itraws', display: true },
+      { name: 'Twitter', url: 'https://twitter.com/itraws', display: true },
+      { name: 'Facebook', url: 'https://facebook.com/itraws', display: false },
+      { name: 'Linkedin', url: 'https://linkedin.com/company/itraws', display: true },
+      {
+        name: 'Youtube',
+        url: 'https://www.youtube.com/channel/UCtJSf86amJEgOnVWtfgGuTA',
+        display: true,
+      },
+      { name: 'Github', url: 'https://github.com/itraws', display: true },
     ])
 
     const fr = await caller().content.getSiteSettings({ locale: 'fr' })
@@ -76,6 +83,7 @@ describe('content tRPC router contract', () => {
       'fr',
     ])
     expect(siteSettingCalls[0]!.url.searchParams.get('populate[0]')).toBe('metaImage')
+    expect(siteSettingCalls[0]!.url.searchParams.get('populate[5]')).toBe('socialLinks')
     const headers = new Headers(siteSettingCalls[0]!.init?.headers)
     expect(headers.get('Authorization')).toBe(`Bearer ${TOKEN}`)
     expect(siteSettingCalls[0]!.init?.next).toEqual({ revalidate: 60, tags: ['strapi'] })
@@ -151,30 +159,6 @@ describe('content tRPC router contract', () => {
     expect(fr.categories).toEqual(en.categories)
   })
 
-  test('getFeaturedPost returns the most recent featured post for the locale', async () => {
-    const en = await caller().content.getFeaturedPost({ locale: 'en' })
-    expect(en?.slug).toBe('building-infrastructural-technology-for-africa')
-    expect(en?.featured).toBe(true)
-
-    const fr = await caller().content.getFeaturedPost({ locale: 'fr' })
-    expect(fr?.title).toBe('FR - Building infrastructural technology for Africa')
-  })
-
-  test('getFeaturedPost returns null when no article is featured', async () => {
-    globalThis.fetch = (async (input: string | URL | Request) => {
-      const url = input instanceof Request ? new URL(input.url) : new URL(String(input))
-      if (url.pathname === '/api/articles') {
-        return Response.json({
-          data: ARTICLE_FIXTURES.en.map((article) => ({ ...article, featured: false })),
-          meta: { pagination: { page: 1, pageSize: 100, pageCount: 1, total: 8 } },
-        })
-      }
-      return Response.json({ error: 'Not found' }, { status: 404 })
-    }) as unknown as typeof fetch
-
-    expect(await caller().content.getFeaturedPost({ locale: 'en' })).toBeNull()
-  })
-
   test('getArticleBySlug returns the article and related summaries, or null when missing', async () => {
     const existing = await caller().content.getArticleBySlug({
       locale: 'en',
@@ -202,10 +186,38 @@ describe('content tRPC router contract', () => {
     expect(articleCalls[0]!.url.searchParams.get('filters[slug][$eq]')).toBe('does-not-exist')
   })
 
+  test('getArticleAlternates resolves localized slugs by documentId and omits missing counterparts', async () => {
+    const base = ARTICLE_FIXTURES.en.find((article) => article.slug === 'introducing-victoria-analytica')!
+    const second = ARTICLE_FIXTURES.en.find((article) => article.slug === 'open-source-at-itraws')!
+    const frBase = ARTICLE_FIXTURES.fr.find((article) => article.slug === 'introducing-victoria-analytica')!
+    globalThis.fetch = createStrapiFetchHandler({
+      en: [
+        { ...base, documentId: 'doc-shared', slug: 'en-article', locale: 'en' },
+        { ...second, documentId: 'doc-en-only', slug: 'en-only', locale: 'en' },
+      ],
+      fr: [{ ...frBase, documentId: 'doc-shared', slug: 'fr-article', locale: 'fr' }],
+    }).fetchImpl as unknown as typeof fetch
+
+    const c = caller().content
+    expect(await c.getArticleAlternates({ locale: 'en', slug: 'en-article' })).toEqual({
+      en: 'en-article',
+      fr: 'fr-article',
+    })
+    expect(await c.getArticleAlternates({ locale: 'fr', slug: 'fr-article' })).toEqual({
+      fr: 'fr-article',
+      en: 'en-article',
+    })
+    expect(await c.getArticleAlternates({ locale: 'en', slug: 'en-only' })).toEqual({
+      en: 'en-only',
+    })
+    expect(await c.getArticleAlternates({ locale: 'en', slug: 'missing' })).toEqual({})
+  })
+
   test('validates locale and slug inputs', async () => {
     const c = caller()
     await expect(c.content.getHome({ locale: 'de' as 'en' })).rejects.toThrow()
     await expect(c.content.getArticleBySlug({ locale: 'en', slug: '' })).rejects.toThrow()
+    await expect(c.content.getArticleAlternates({ locale: 'en', slug: '' })).rejects.toThrow()
   })
 
   test('propagates Strapi auth failures instead of rendering stale content', async () => {

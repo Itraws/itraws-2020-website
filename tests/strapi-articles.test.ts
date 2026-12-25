@@ -36,7 +36,9 @@ afterEach(() => {
 })
 
 function summariesFor(locale: Locale): BlogPostSummary[] {
-  return sortPosts(ARTICLE_FIXTURES[locale].map(mapArticle)).map(toPostSummary)
+  return sortPosts(ARTICLE_FIXTURES[locale].map((article) => mapArticle(article, locale))).map(
+    toPostSummary,
+  )
 }
 
 function slugs(posts: BlogPostSummary[]): string[] {
@@ -53,11 +55,13 @@ describe('Strapi article summaries', () => {
     expect(dates).toEqual([...dates].sort((a, b) => b - a))
   })
 
-  test('toPostSummary strips the markdown body', () => {
+  test('toPostSummary strips the markdown body but keeps documentId and locale', () => {
     const post = mapArticle(ARTICLE_FIXTURES.en[0]!)
     const summary = toPostSummary(post)
     expect('body' in summary).toBe(false)
     expect(summary.slug).toBe(post.slug)
+    expect(summary.documentId).toBe(post.documentId)
+    expect(summary.locale).toBe('en')
   })
 
   test('selects the most recent featured article or null', () => {
